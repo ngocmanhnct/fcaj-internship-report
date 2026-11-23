@@ -1,115 +1,131 @@
 ---
 title: "Proposal"
-date: 2024-01-01
+date: 2026-11-23
 weight: 2
 chapter: false
 pre: " <b> 2. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Note:** The information below is for reference purposes only. Please **do not copy verbatim** for your report, including this warning.
-{{% /notice %}}
 
-In this section, you need to summarize the contents of the workshop that you **plan** to conduct.
-
-# IoT Weather Platform for Lab Research
-## A Unified AWS Serverless Solution for Real-Time Weather Monitoring
+# Internal Document Q&A Assistant on AWS
+## A Serverless RAG Solution for Employees to Look Up Company Processes and Policies
 
 ### 1. Executive Summary
-The IoT Weather Platform is designed for the ITea Lab team in Ho Chi Minh City to enhance weather data collection and analysis. It supports up to 5 weather stations, with potential scalability to 10-15, utilizing Raspberry Pi edge devices with ESP32 sensors to transmit data via MQTT. The platform leverages AWS Serverless services to deliver real-time monitoring, predictive analytics, and cost efficiency, with access restricted to 5 lab members via Amazon Cognito.
+This project builds a question-answering assistant for a hypothetical company of about 200 employees. Employees ask questions in Vietnamese about internal processes and policies (leave, travel expenses, IT rules, etc.), and the system answers based on the company's document repository with **source citations**. Administrators only need to upload new documents for the system to update its knowledge.
+
+The solution applies Retrieval-Augmented Generation (RAG) on AWS serverless services: Amazon Bedrock Knowledge Bases manages chunking, embedding and retrieval; Amazon S3 Vectors stores vectors at low cost; AWS Lambda and Amazon API Gateway provide the API; and a static web interface is delivered through Amazon CloudFront. The system has no always-on servers, and cost scales with usage.
 
 ### 2. Problem Statement
-### What’s the Problem?
-Current weather stations require manual data collection, becoming unmanageable with multiple units. There is no centralized system for real-time data or analytics, and third-party platforms are costly and overly complex.
+*Current problem*
+The HR and IT teams spend a lot of time answering repetitive questions whose answers already exist in documents. Documents are scattered across many files, so employees struggle to find the right information and often ask directly instead of looking it up themselves.
 
-### The Solution
-The platform uses AWS IoT Core to ingest MQTT data, AWS Lambda and API Gateway for processing, Amazon S3 for storage (including a data lake), and AWS Glue Crawlers and ETL jobs to extract, transform, and load data from the S3 data lake to another S3 bucket for analysis. AWS Amplify with Next.js provides the web interface, and Amazon Cognito ensures secure access. Similar to Thingsboard and CoreIoT, users can register new devices and manage connections, though this platform operates on a smaller scale and is designed for private use. Key features include real-time dashboards, trend analysis, and low operational costs.
+*Solution*
+A chat-style Q&A assistant: employees ask in natural language, the system finds the most relevant document passages and uses a large language model to compose an answer, together with the source document names so users can verify it. Answers are grounded only in company documents, reducing the risk of the model making up information.
 
-### Benefits and Return on Investment
-The solution establishes a foundational resource for lab members to develop a larger IoT platform, serving as a study resource, and provides a data foundation for AI enthusiasts for model training or analysis. It reduces manual reporting for each station via a centralized platform, simplifying management and maintenance, and improves data reliability. Monthly costs are $0.66 USD per the AWS Pricing Calculator, with a 12-month total of $7.92 USD. All IoT equipment costs are covered by the existing weather station setup, eliminating additional development expenses. The break-even period of 6-12 months is achieved through significant time savings from reduced manual work.
+*Data scope*
+The project uses **simulated data**: a sample employee handbook written by the student and some public documents. In a real deployment, the company only needs to replace them with its own documents in the S3 bucket.
+
+*Benefits*
+- Fewer repetitive questions sent to HR/IT.
+- Employees can look up information 24/7 with clear source citations.
+- Low operating cost thanks to the serverless architecture and an S3-based vector store.
 
 ### 3. Solution Architecture
-The platform employs a serverless AWS architecture to manage data from 5 Raspberry Pi-based stations, scalable to 15. Data is ingested via AWS IoT Core, stored in an S3 data lake, and processed by AWS Glue Crawlers and ETL jobs to transform and load it into another S3 bucket for analysis. Lambda and API Gateway handle additional processing, while Amplify with Next.js hosts the dashboard, secured by Cognito. The architecture is detailed below:
 
-![IoT Weather Station Architecture](/images/2-Proposal/edge_architecture.jpeg)
+![Internal document Q&A assistant architecture](/images/2-Proposal/architecture.drawio.png)
 
-![IoT Weather Platform Architecture](/images/2-Proposal/platform_architecture.jpeg)
+*Question-answering flow*
+1. The user opens the web interface (S3 + CloudFront) and submits a question.
+2. API Gateway receives the request and invokes Lambda.
+3. Lambda calls Bedrock Knowledge Bases (`RetrieveAndGenerate`): the Knowledge Base retrieves relevant passages from S3 Vectors, then the model generates an answer with citations.
+4. Lambda returns the answer and the list of sources to the interface.
 
-### AWS Services Used
-- **AWS IoT Core**: Ingests MQTT data from 5 stations, scalable to 15.
-- **AWS Lambda**: Processes data and triggers Glue jobs (two functions).
-- **Amazon API Gateway**: Facilitates web app communication.
-- **Amazon S3**: Stores raw data in a data lake and processed outputs (two buckets).
-- **AWS Glue**: Crawlers catalog data, and ETL jobs transform and load it.
-- **AWS Amplify**: Hosts the Next.js web interface.
-- **Amazon Cognito**: Secures access for lab users.
+*Document ingestion flow*
+1. The administrator uploads documents (PDF, DOCX, TXT) to the source S3 bucket.
+2. A Knowledge Base sync runs: documents are chunked, embedded and stored in S3 Vectors.
 
-### Component Design
-- **Edge Devices**: Raspberry Pi collects and filters sensor data, sending it to IoT Core.
-- **Data Ingestion**: AWS IoT Core receives MQTT messages from the edge devices.
-- **Data Storage**: Raw data is stored in an S3 data lake; processed data is stored in another S3 bucket.
-- **Data Processing**: AWS Glue Crawlers catalog the data, and ETL jobs transform it for analysis.
-- **Web Interface**: AWS Amplify hosts a Next.js app for real-time dashboards and analytics.
-- **User Management**: Amazon Cognito manages user access, allowing up to 5 active accounts.
+*AWS services used and rationale*
+- *Amazon S3*: stores source documents and hosts the static web interface. Durable, low-cost, and a data source natively supported by Bedrock Knowledge Bases.
+- *Amazon Bedrock Knowledge Bases*: a managed RAG service (chunking, embedding, retrieval), so no custom pipeline has to be operated.
+- *Amazon S3 Vectors*: the vector store. Chosen over Amazon OpenSearch Serverless because OpenSearch Serverless has a fixed baseline cost even with no queries, which does not suit low traffic; S3 Vectors is billed by storage and number of queries. Trade-off: higher query latency, which is acceptable for a chat application.
+- *Amazon Bedrock (foundation models)*: Cohere Embed Multilingual for embeddings (good Vietnamese support) and Amazon Nova Lite for answer generation (a small, low-cost model). Pay per token, no GPU servers to run.
+- *AWS Lambda*: handles Q&A requests, builds the Vietnamese prompt and formats citations. Billed only when it runs.
+- *Amazon API Gateway (HTTP API)*: provides the API for the web interface, cheaper than REST API, with throttling to prevent abuse.
+- *Amazon CloudFront*: delivers the interface over HTTPS; the S3 bucket stays private using Origin Access Control (OAC).
+- *Amazon CloudWatch + Amazon SNS*: logs, metrics, and email alerts when Lambda fails or latency rises.
+- *AWS IAM*: each component has its own role following the principle of least privilege.
+
+*Extensions if time permits*: Amazon Cognito (sign-in), Amazon DynamoDB (conversation history), automatic Knowledge Base sync when new documents arrive.
+
+*Alignment with the AWS Well-Architected Framework*
+- *Security*: private bucket, CloudFront OAC, least-privilege IAM role for Lambda (allowed to call only the required Knowledge Base), no hard-coded credentials.
+- *Reliability*: all services are AWS-managed and scale automatically; Lambda retries and logs errors.
+- *Performance Efficiency*: serverless scales with request volume; CloudFront caches the interface.
+- *Cost Optimization*: S3 Vectors instead of OpenSearch Serverless, a small generation model, no always-on resources, AWS Budgets cost alerts.
+- *Operational Excellence*: CloudWatch dashboard, alarms and a complete clean-up guide.
 
 ### 4. Technical Implementation
-**Implementation Phases**
-This project has two parts—setting up weather edge stations and building the weather platform—each following 4 phases:
-- Build Theory and Draw Architecture: Research Raspberry Pi setup with ESP32 sensors and design the AWS serverless architecture (1 month pre-internship)
-- Calculate Price and Check Practicality: Use AWS Pricing Calculator to estimate costs and adjust if needed (Month 1).
-- Fix Architecture for Cost or Solution Fit: Tweak the design (e.g., optimize Lambda with Next.js) to stay cost-effective and usable (Month 2).
-- Develop, Test, and Deploy: Code the Raspberry Pi setup, AWS services with CDK/SDK, and Next.js app, then test and release to production (Months 2-3).
+*Phases*
+1. *Research and design*: learn Lambda, API Gateway and Bedrock; draw the architecture; write the proposal.
+2. *Build the RAG core*: create the S3 bucket and the Knowledge Base with S3 Vectors, ingest sample documents, write the Lambda function and API.
+3. *Interface and monitoring*: Q&A web interface, CloudFront, CloudWatch alarms, SNS.
+4. *Evaluation, cost and documentation*: test with a set of sample questions, estimate cost, record a demo video, write the guide and clean-up steps.
 
-**Technical Requirements**
-- Weather Edge Station: Sensors (temperature, humidity, rainfall, wind speed), a microcontroller (ESP32), and a Raspberry Pi as the edge device. Raspberry Pi runs Raspbian, handles Docker for filtering, and sends 1 MB/day per station via MQTT over Wi-Fi.
-- Weather Platform: Practical knowledge of AWS Amplify (hosting Next.js), Lambda (minimal use due to Next.js), AWS Glue (ETL), S3 (two buckets), IoT Core (gateway and rules), and Cognito (5 users). Use AWS CDK/SDK to code interactions (e.g., IoT Core rules to S3). Next.js reduces Lambda workload for the fullstack web app.
+*Technical requirements*
+- Region: Asia Pacific (Sydney) `ap-southeast-2`.
+- Lambda written in Python using the AWS SDK (boto3).
+- Static HTML/JavaScript web interface calling the API via `fetch`.
 
 ### 5. Timeline & Milestones
-**Project Timeline**
-- Pre-Internship (Month 0): 1 month for planning and old station review.
-- Internship (Months 1-3): 3 months.
-    - Month 1: Study AWS and upgrade hardware.
-    - Month 2: Design and adjust architecture.
-    - Month 3: Implement, test, and launch.
-- Post-Launch: Up to 1 year for research.
+- *Week of 23–29/11*: learn Lambda and API Gateway, draw the architecture, finalize the proposal.
+- *Week of 30/11–06/12*: Knowledge Base + S3 Vectors + Lambda + API Gateway; Q&A working through the API.
+- *Week of 07–13/12*: web interface, CloudFront, CloudWatch alarms, cost estimate.
+- *Week of 14–20/12*: testing, demo video, bilingual workshop guide, clean-up.
 
 ### 6. Budget Estimation
-You can find the budget estimation on the [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=621f38b12a1ef026842ba2ddfe46ff936ed4ab01).  
-Or you can download the [Budget Estimation File](../attachments/budget_estimation.pdf).
+The estimate was created with AWS Pricing Calculator for the Asia Pacific (Sydney) Region:
+[View the estimate on AWS Pricing Calculator](https://calculator.aws/#/estimate?id=ab348f8ed6510ef82eb36e600d19a17de452e1fd)
 
-### Infrastructure Costs
-- AWS Services:
-    - AWS Lambda: $0.00/month (1,000 requests, 512 MB storage).
-    - S3 Standard: $0.15/month (6 GB, 2,100 requests, 1 GB scanned).
-    - Data Transfer: $0.02/month (1 GB inbound, 1 GB outbound).
-    - AWS Amplify: $0.35/month (256 MB, 500 ms requests).
-    - Amazon API Gateway: $0.01/month (2,000 requests).
-    - AWS Glue ETL Jobs: $0.02/month (2 DPUs).
-    - AWS Glue Crawlers: $0.07/month (1 crawler).
-    - MQTT (IoT Core): $0.08/month (5 devices, 45,000 messages).
+*Load scenario*
+- 200 employees, each asking about 5 questions per working day, roughly 22,000 questions per month.
+- Per question: about 2,000 input tokens (question, prompt and retrieved passages) and 300 output tokens.
+- About 50 documents, roughly 1,500 vectors with 1,024 dimensions, updated a few times per month.
 
-Total: $0.7/month, $8.40/12 months
+*Monthly infrastructure cost*
 
-- Hardware: $265 one-time (Raspberry Pi 5 and sensors).
+| Service | Main configuration | Cost/month |
+|---|---|---|
+| Amazon Bedrock – Amazon Nova Lite | 22,000 requests, 2,000 input / 300 output tokens per request | 4.72 USD |
+| Amazon Bedrock – Cohere Embed Multilingual | Embeddings for questions and documents (Vietnamese) | 0.14 USD |
+| AWS Lambda | Arm, 512 MB, 22,000 requests × 5 seconds | 0.00 USD (within Free Tier) |
+| Amazon API Gateway (HTTP API) | 22,000 requests | 0.08 USD |
+| Amazon S3 Standard | 1 GB of documents and frontend | 0.05 USD |
+| Amazon S3 Vectors | 1 index, 1,500 vectors, 22,000 queries | 0.06 USD |
+| Amazon CloudFront | 1 GB data transfer | 0.18 USD |
+| Amazon CloudWatch | 1 GB logs, 3 alarms | 0.97 USD |
+| **Total** | | **6.20 USD/month (74.40 USD/12 months)** |
+
+*Observation*: the text generation model accounts for about 76% of the total cost, so it is the main focus of optimization. Without the Free Tier, Lambda would cost an estimated less than 1 USD/month.
+
+*Cost optimization*
+- Use **Amazon S3 Vectors** instead of Amazon OpenSearch Serverless: OpenSearch Serverless has a minimum baseline of several hundred USD per month even with no queries, while S3 Vectors costs about 0.06 USD/month at this project's load.
+- Choose a small generation model (Nova Lite); switch to Nova Micro if answer quality remains acceptable.
+- Limit the number of retrieved passages and the answer length to reduce tokens per request.
+- Use **HTTP API** instead of REST API and **Arm (Graviton)** Lambda to reduce cost.
+- Set a CloudWatch log retention period instead of the default never-expire setting.
+- Configure AWS Budgets alerts when spending exceeds a threshold.
 
 ### 7. Risk Assessment
-#### Risk Matrix
-- Network Outages: Medium impact, medium probability.
-- Sensor Failures: High impact, low probability.
-- Cost Overruns: Medium impact, low probability.
+*Risk matrix*
+- Incorrect answers or answers not found in the documents: high impact, medium likelihood.
+- Bedrock costs higher than expected: medium impact, low likelihood.
+- A required model not available in the Sydney Region: medium impact, low likelihood.
 
-#### Mitigation Strategies
-- Network: Local storage on Raspberry Pi with Docker.
-- Sensors: Regular checks and spares.
-- Cost: AWS budget alerts and optimization.
-
-#### Contingency Plans
-- Revert to manual methods if AWS fails.
-- Use CloudFormation for cost-related rollbacks.
+*Mitigation strategies*
+- The prompt instructs the model to answer only from documents and say "not found" when information is missing; sources are always shown.
+- AWS Budgets cost alerts; API Gateway throttling; a small generation model.
+- Check model availability in the Region before deployment, with an alternative model ready.
 
 ### 8. Expected Outcomes
-#### Technical Improvements: 
-Real-time data and analytics replace manual processes.  
-Scalable to 10-15 stations.
-#### Long-term Value
-1-year data foundation for AI research.  
-Reusable for future projects.
+- A working Q&A system that answers in Vietnamese with source citations.
+- A step-by-step workshop guide that others can follow to redeploy the solution.
+- A cost estimate and lessons learned on cost optimization for RAG applications on AWS.
