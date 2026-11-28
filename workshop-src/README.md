@@ -13,6 +13,8 @@ Mã nguồn cho hệ thống RAG serverless: giao diện web (S3 + CloudFront) �
 | `backend/iam-policy.json` | Inline policy quyền tối thiểu cho role của Lambda (thay `<ACCOUNT_ID>`, `<KB_ID>`) |
 | `frontend/` | Giao diện chat: `index.html`, `app.js`, `style.css` |
 | `monitoring/logs-insights-queries.md` | Câu truy vấn CloudWatch Logs Insights: độ trễ, lỗi, câu trả lời không có nguồn |
+| `deploy/deploy-aws-cli.sh` | Script AWS CLI dựng Lambda, HTTP API, giao diện S3 + CloudFront và phần giám sát |
+| `sample-docs/` | Tài liệu mẫu (dữ liệu mô phỏng) để nạp vào Knowledge Base |
 
 ## Triển khai (tóm tắt, chi tiết xem tài liệu kế hoạch)
 
@@ -24,6 +26,18 @@ Mã nguồn cho hệ thống RAG serverless: giao diện web (S3 + CloudFront) �
 5. **HTTP API**: route `POST /ask` tích hợp Lambda; bật CORS; throttling rate 5, burst 10.
 6. **Frontend**: trong `frontend/app.js`, thay `API_URL` bằng Invoke URL của API + `/ask`; upload 3 file lên bucket frontend;
    phân phối qua CloudFront với Origin Access Control; mỗi lần sửa file thì tạo invalidation `/*`.
+
+## Triển khai nhanh bằng AWS CLI (tùy chọn)
+
+`deploy/deploy-aws-cli.sh` dựng các bước 1–6 ở trên và phần giám sát bằng AWS CLI, dành cho người đã tạo xong Knowledge Base (mục 5.4). Chạy trong AWS CloudShell ở Region Sydney:
+
+```bash
+git clone --depth 1 https://github.com/ngocmanhnct/fcaj-internship-report.git repo
+KB_ID=<ID Knowledge Base> FE_BUCKET=rag-frontend-<tên>-<số> ALERT_EMAIL=<email nhận cảnh báo> \
+  bash repo/workshop-src/deploy/deploy-aws-cli.sh
+```
+
+Script chạy lại nhiều lần vẫn an toàn. Cuối cùng nó in địa chỉ API và địa chỉ CloudFront (lưu ở `~/rag-outputs.txt`) và chạy vài ca kiểm thử nhanh. Sau khi chạy, mở email và bấm **Confirm subscription** để nhận cảnh báo.
 
 ## Chạy kiểm thử trên máy
 
