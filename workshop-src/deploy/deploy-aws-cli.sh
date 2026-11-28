@@ -62,7 +62,7 @@ else
         --timeout 25 --memory-size 512 --environment "$ENV_JSON" >/dev/null 2>"$WORK/err.txt"; then
       break
     fi
-    echo "   Role chưa sẵn sàng, thử lại sau 10 giây (lần $i): $(tail -1 "$WORK/err.txt")"
+    echo "   Role chưa sẵn sàng, thử lại sau 10 giây (lần $i): $(grep -m1 -o 'An error occurred.*' "$WORK/err.txt" || tail -1 "$WORK/err.txt")"
     [ "$i" = 6 ] && exit 1
     sleep 10
   done
@@ -202,11 +202,12 @@ sleep 5
 echo "Câu hỏi rỗng, mong đợi 400: $(code '{"question":""}')"
 LONG=$(python3 -c 'print("a" * 600)')
 echo "Câu hỏi 600 ký tự, mong đợi 400: $(code "{\"question\":\"$LONG\"}")"
-echo "Câu hỏi thật (chưa có quota Bedrock nên mong đợi 429 hoặc 502):"
+echo "Câu hỏi thật (cần Knowledge Base đã Sync xong và quota Bedrock):"
 curl -s -X POST "$API_URL" -H "content-type: application/json" \
   -d '{"question":"Nhân viên chính thức được bao nhiêu ngày phép năm?"}'
 echo
-echo "Gửi dồn 30 request, mong đợi có 429 và không có 500 (số lần, mã HTTP):"
+echo "Gửi dồn 30 request, mong đợi có 429 và không có 500 (số lần, mã HTTP)."
+echo "Tài khoản mới chỉ cho 10 Lambda chạy cùng lúc nên có thể thấy thêm 503:"
 for i in $(seq 1 30); do code '{"question":"Phép năm có bao nhiêu ngày?"}' & done | sort | uniq -c
 
 log "10. Chờ CloudFront triển khai xong (thường 3–10 phút)"

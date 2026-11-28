@@ -14,6 +14,7 @@ Mã nguồn cho hệ thống RAG serverless: giao diện web (S3 + CloudFront) �
 | `frontend/` | Giao diện chat: `index.html`, `app.js`, `style.css` |
 | `monitoring/logs-insights-queries.md` | Câu truy vấn CloudWatch Logs Insights: độ trễ, lỗi, câu trả lời không có nguồn |
 | `deploy/deploy-aws-cli.sh` | Script AWS CLI dựng Lambda, HTTP API, giao diện S3 + CloudFront và phần giám sát |
+| `tests/e2e_test.py` | Kiểm thử đầu cuối 17 ca của mục 5.8 qua API thật, ghi bảng kết quả `e2e-results.md` |
 | `sample-docs/` | Tài liệu mẫu (dữ liệu mô phỏng) để nạp vào Knowledge Base |
 
 ## Triển khai (tóm tắt, chi tiết xem tài liệu kế hoạch)
@@ -45,6 +46,15 @@ Script chạy lại nhiều lần vẫn an toàn. Cuối cùng nó in địa ch�
 pip install boto3
 cd backend
 python -m unittest -v test_lambda_function.py
+```
+
+## Kiểm thử đầu cuối trên hệ thống thật
+
+Chỉ cần Python 3, không cần cài thêm thư viện. Ca 17 cần upload `sample-docs/upload-later/quy-dinh-gio-lam-viec.md` và Sync, nên chạy riêng trước và sau khi Sync:
+
+```bash
+python3 tests/e2e_test.py https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/ask
+python3 tests/e2e_test.py <địa chỉ API> --only 17
 ```
 
 ## Ghi chú thiết kế
