@@ -1,33 +1,30 @@
 ---
 title: "Workshop"
-date: 2024-01-01
+date: 2026-11-28
 weight: 5
 chapter: false
 pre: " <b> 5. </b> "
 ---
 
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
-{{% /notice %}}
-
-
-# Đảm bảo truy cập Hybrid an toàn đến S3 bằng cách sử dụng VPC endpoint
+# Trợ lý hỏi đáp tài liệu nội bộ trên AWS
 
 #### Tổng quan
 
-**AWS PrivateLink** cung cấp kết nối riêng tư đến các dịch vụ aws từ VPCs hoặc trung tâm dữ liệu (on-premise) mà không làm lộ lưu lượng truy cập ra ngoài public internet.
+Workshop này hướng dẫn xây dựng một trợ lý hỏi đáp dạng chat cho nhân viên công ty. Nhân viên hỏi bằng tiếng Việt về nghỉ phép, công tác phí, quy định IT…; hệ thống tìm các đoạn tài liệu liên quan và sinh câu trả lời **kèm nguồn trích dẫn**. Kỹ thuật sử dụng là RAG (Retrieval-Augmented Generation) trên các dịch vụ serverless của AWS, không có máy chủ nào chạy thường trực.
 
-Trong bài lab này, chúng ta sẽ học cách tạo, cấu hình, và kiểm tra VPC endpoints để cho phép workload của bạn tiếp cận các dịch vụ AWS mà không cần đi qua Internet công cộng.
+Dịch vụ chính: Amazon S3, Amazon Bedrock Knowledge Bases, Amazon S3 Vectors, AWS Lambda, Amazon API Gateway (HTTP API), Amazon CloudFront, Amazon CloudWatch, Amazon SNS và AWS IAM. Toàn bộ chạy ở Region Asia Pacific (Sydney) `ap-southeast-2`.
 
-Chúng ta sẽ tạo hai loại endpoints để truy cập đến Amazon S3: gateway vpc endpoint và interface vpc endpoint. Hai loại vpc endpoints này mang đến nhiều lợi ích tùy thuộc vào việc bạn truy cập đến S3 từ môi trường cloud hay từ trung tâm dữ liệu (on-premise).
-+ **Gateway** - Tạo gateway endpoint để gửi lưu lượng đến Amazon S3 hoặc DynamoDB using private IP addresses. Bạn điều hướng lưu lượng từ VPC của bạn đến gateway endpoint bằng các bảng định tuyến (route tables)
-+ **Interface** - Tạo interface endpoint để gửi lưu lượng đến các dịch vụ điểm cuối (endpoints) sử dụng Network Load Balancer để phân phối lưu lượng. Lưu lượng dành cho dịch vụ điểm cuối được resolved bằng DNS.
+Dữ liệu trong workshop là **dữ liệu mô phỏng**: bộ sổ tay nhân viên của công ty giả định AnyCompany Việt Nam.
 
 #### Nội dung
 
-1. [Tổng quan về workshop](5.1-Workshop-overview/)
-2. [Chuẩn bị](5.2-Prerequiste/)
-3. [Truy cập đến S3 từ VPC](5.3-S3-vpc/)
-4. [Truy cập đến S3 từ TTDL On-premises](5.4-S3-onprem/)
-5. [VPC Endpoint Policies (làm thêm)](5.5-Policy/)
-6. [Dọn dẹp tài nguyên](5.6-Cleanup/)
+1. [Tổng quan workshop](5.1-workshop-overview/)
+2. [Chuẩn bị](5.2-prerequisite/)
+3. [Kiến trúc và luồng dữ liệu](5.3-architecture/)
+4. [Bước 1: Tạo Knowledge Base](5.4-knowledge-base/)
+5. [Bước 2: Backend với Lambda và HTTP API](5.5-backend/)
+6. [Bước 3: Giao diện web với S3 và CloudFront](5.6-frontend/)
+7. [Bước 4: Giám sát với CloudWatch và SNS](5.7-monitoring/)
+8. [Kiểm thử và đo lường](5.8-testing/)
+9. [Chi phí và tối ưu chi phí](5.9-cost/)
+10. [Dọn dẹp tài nguyên](5.10-cleanup/)

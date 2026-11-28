@@ -1,0 +1,84 @@
+# Danh sách ảnh và kết quả cần bổ sung cho mục 5. Workshop
+
+Mỗi khung **Cần bổ sung** trên website là một việc dưới đây. Khi làm đến bước nào trên console, chụp ảnh của bước đó ngay.
+
+Cách chèn ảnh:
+
+1. Lưu ảnh đúng tên vào thư mục ghi ở dòng **Thư mục ảnh** của từng mục bên dưới.
+2. Trong file `_index.vi.md` và `_index.md` của mục đó, ngay dưới khung **Cần bổ sung** có sẵn một dòng ảnh dạng `<!-- ![...](/images/...) -->`. Xóa `<!--` và `-->` để ảnh hiện ra.
+3. Xóa khung `{{% notice note %}} ... {{% /notice %}}` tương ứng ở cả hai file.
+4. Chạy `hugo server` để xem lại trước khi commit.
+
+Không chụp lộ Account ID đầy đủ, access key, email cá nhân nếu không cần; có thể che bớt bằng công cụ chỉnh ảnh.
+
+## 5.1 Tổng quan workshop
+
+Thư mục ảnh: `static/images/5-Workshop/5.1-Workshop-overview/`
+
+- [ ] Cần bổ sung: link giao diện đang chạy (`https://<id>.cloudfront.net`) và link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
+
+## 5.4 Bước 1: Tạo Knowledge Base
+
+Thư mục ảnh: `static/images/5-Workshop/5.4-Knowledge-Base/`
+
+- [ ] Cần bổ sung ảnh: tab Properties của bucket, thấy Bucket Versioning là Enabled và Default encryption là SSE-S3 (`01-bucket-properties.png`).
+- [ ] Cần bổ sung ảnh: danh sách 4 file trong bucket (`02-uploaded-docs.png`).
+- [ ] Cần bổ sung ảnh: trang chi tiết Knowledge Base, thấy embeddings model là Cohere Embed Multilingual v3 và vector store là Amazon S3 Vectors (`03-kb-config.png`).
+- [ ] Cần bổ sung ảnh: lịch sử Sync hoàn tất, thấy số tài liệu đã nạp (`04-sync-complete.png`).
+- [ ] Cần bổ sung ảnh: một câu trả lời trên console có mở chi tiết nguồn (`05-kb-test.png`).
+- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+
+## 5.5 Bước 2: Backend với Lambda và HTTP API
+
+Thư mục ảnh: `static/images/5-Workshop/5.5-Backend/`
+
+- [ ] Cần bổ sung ảnh: trang General configuration của Lambda: arm64, 512 MB, timeout 25 giây (`01-lambda-config.png`).
+- [ ] Cần bổ sung ảnh: inline policy `rag-bedrock-query` trong role của Lambda (`02-iam-policy.png`).
+- [ ] Cần bổ sung ảnh: kết quả Test thành công của event `ask-ok` (`03-lambda-test.png`).
+- [ ] Cần bổ sung ảnh: một dòng log JSON trong log stream (`04-log-json.png`).
+- [ ] Cần bổ sung ảnh: route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
+- [ ] Cần bổ sung ảnh: cấu hình CORS và throttling của stage `$default` (`06-cors-throttling.png`).
+- [ ] Cần bổ sung ảnh: kết quả gọi API bằng curl hoặc Postman cho câu hỏi đúng (`07-curl-result.png`).
+- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+
+## 5.6 Bước 3: Giao diện web với S3 và CloudFront
+
+Thư mục ảnh: `static/images/5-Workshop/5.6-Frontend/`
+
+- [ ] Cần bổ sung ảnh: cấu hình origin của distribution, thấy Origin access control (`01-cloudfront-oac.png`).
+- [ ] Cần bổ sung ảnh: bucket policy của bucket giao diện (`02-bucket-policy.png`).
+- [ ] Cần bổ sung ảnh: cấu hình CORS mới với domain CloudFront (`03-cors-cloudfront.png`).
+- [ ] Cần bổ sung ảnh: giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`) và lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`).
+- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+
+## 5.7 Bước 4: Giám sát với CloudWatch và SNS
+
+Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
+
+- [ ] Cần bổ sung ảnh: subscription email ở trạng thái Confirmed (`01-sns-confirmed.png`).
+- [ ] Cần bổ sung ảnh: danh sách 3 alarm (`02-alarms.png`).
+- [ ] Cần bổ sung ảnh: dashboard `rag-dashboard` có số liệu từ các lần gọi API (`03-dashboard.png`).
+- [ ] Cần bổ sung ảnh: kết quả câu truy vấn độ trễ (`04-logs-insights.png`).
+- [ ] Cần bổ sung ảnh: email cảnh báo nhận được (`05-alarm-email.png`) và lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
+- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+
+## 5.8 Kiểm thử và đo lường
+
+Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
+
+- [ ] Cần bổ sung ảnh: kết quả chạy kiểm thử đơn vị trên máy bạn (`01-unit-tests.png`).
+- [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200 và 429) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17 (`03-knowledge-update.png`).
+- [ ] Cần bổ sung: bảng kết quả đo thực tế: số ca đúng trên 11, độ trễ trung bình, p90, chậm nhất (giây), số mã 200/429 ở ca 16, kèm ảnh kết quả Logs Insights.
+- [ ] Cần bổ sung: những lần đã sửa (nếu có): câu nào chưa đạt, đã sửa gì, kết quả sau khi sửa.
+
+## 5.9 Chi phí và tối ưu chi phí
+
+Thư mục ảnh: `static/images/5-Workshop/5.9-Cost/`
+
+- [ ] Cần bổ sung: chi phí thực tế sau khi làm workshop: ảnh trang **Billing and Cost Management → Bills** hoặc **Cost Explorer** lọc theo dịch vụ (`01-actual-cost.png`).
+
+## 5.10 Dọn dẹp tài nguyên
+
+Thư mục ảnh: `static/images/5-Workshop/5.10-Cleanup/`
+
+- [ ] Cần bổ sung ảnh: trang Billing sau khi dọn dẹp, không còn chi phí phát sinh mới (`01-billing-after-cleanup.png`).

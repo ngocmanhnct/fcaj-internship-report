@@ -1,6 +1,6 @@
-baseURL = "https://workshop-sample.awsfcaj.com/"
+baseURL = "https://ngocmanhnct.github.io/fcaj-internship-report/"
 relativeURLs = false
-canonifyURLs = false
+canonifyURLs = true
 defaultContentLanguage = "en"
 
 # Change the default theme to be use when building the site with Hugo

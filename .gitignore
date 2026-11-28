@@ -2,3 +2,6 @@ public/*
 
 # draw.io backup files
 *.bkp
+# Thư mục tạm, không đưa lên GitHub
+Claude outputs/
+_to_delete/

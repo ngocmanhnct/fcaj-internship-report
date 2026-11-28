@@ -1,0 +1,45 @@
+# Trợ lý hỏi đáp tài liệu nội bộ trên AWS – mã nguồn Workshop FCAJ
+
+Mã nguồn cho hệ thống RAG serverless: giao diện web (S3 + CloudFront) → Amazon API Gateway (HTTP API)
+→ AWS Lambda → Amazon Bedrock Knowledge Bases (S3 Vectors + Amazon Nova Lite). Region: Asia Pacific (Sydney) `ap-southeast-2`.
+
+## Cấu trúc thư mục
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `backend/lambda_function.py` | Lambda `rag-query-handler`: kiểm tra câu hỏi, gọi `RetrieveAndGenerate`, trả `answer` + `sources` |
+| `backend/test_lambda_function.py` | 10 ca kiểm thử đơn vị, chạy trên máy, không cần tài khoản AWS |
+| `backend/events/*.json` | Test event dán vào tab **Test** của console Lambda |
+| `backend/iam-policy.json` | Inline policy quyền tối thiểu cho role của Lambda (thay `<ACCOUNT_ID>`, `<KB_ID>`) |
+| `frontend/` | Giao diện chat: `index.html`, `app.js`, `style.css` |
+| `monitoring/logs-insights-queries.md` | Câu truy vấn CloudWatch Logs Insights: độ trễ, lỗi, câu trả lời không có nguồn |
+
+## Triển khai (tóm tắt, chi tiết xem tài liệu kế hoạch)
+
+1. **Lambda**: tạo function `rag-query-handler`, runtime Python 3.13, kiến trúc arm64, 512 MB, timeout 25 giây.
+   Dán nội dung `backend/lambda_function.py` vào `lambda_function.py` trên console rồi bấm **Deploy**.
+2. **Biến môi trường**: `KB_ID` = ID Knowledge Base; `MODEL_ARN` = `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0`; `MAX_RESULTS` = `5`.
+3. **Quyền**: thêm inline policy từ `backend/iam-policy.json` vào execution role của Lambda.
+4. **Thử trên console**: tab **Test**, dán `backend/events/ask-ok.json`, bấm **Test**, kết quả phải có `statusCode: 200`.
+5. **HTTP API**: route `POST /ask` tích hợp Lambda; bật CORS; throttling rate 5, burst 10.
+6. **Frontend**: trong `frontend/app.js`, thay `API_URL` bằng Invoke URL của API + `/ask`; upload 3 file lên bucket frontend;
+   phân phối qua CloudFront với Origin Access Control; mỗi lần sửa file thì tạo invalidation `/*`.
+
+## Chạy kiểm thử trên máy
+
+```bash
+pip install boto3
+cd backend
+python -m unittest -v test_lambda_function.py
+```
+
+## Ghi chú thiết kế
+
+- **Prompt giữ `$output_format_instructions$`**: thiếu biến này thì `RetrieveAndGenerate` không trả về citations, giao diện sẽ không có nguồn.
+- **Mã lỗi rõ ràng**: 400 câu hỏi không hợp lệ (không gọi Bedrock, không tốn tiền), 429 Bedrock quá tải, 502 Bedrock lỗi, 504 chờ quá lâu.
+- **Hai loại lỗi, hai alarm**: lỗi Bedrock được bắt và trả 502, nên alarm `rag-api-5xx` sẽ báo. Thiếu biến môi trường, crash hoặc timeout
+  làm Lambda báo lỗi thật, nên alarm `rag-lambda-errors` sẽ báo. Muốn thử alarm Lambda: tạm xóa trắng `KB_ID`.
+- **Log**: mỗi request in một dòng JSON (độ trễ, số nguồn, mã lỗi). Không ghi nội dung câu hỏi vào log.
+- **Không có access key trong code**: Lambda dùng quyền của IAM role; ID cấu hình đặt ở biến môi trường.
+- **Chống XSS ở giao diện**: mọi nội dung trả về được gán bằng `textContent`, không dùng `innerHTML`.
+- **Thử lại**: boto3 tự thử lại khi Bedrock bận (retry mode `standard`); giao diện tự thử lại một lần với 429, 503, 504.

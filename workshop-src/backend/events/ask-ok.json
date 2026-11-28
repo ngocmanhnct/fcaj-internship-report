@@ -1,0 +1,16 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /ask",
+  "rawPath": "/ask",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "requestContext": {
+    "http": {
+      "method": "POST",
+      "path": "/ask"
+    }
+  },
+  "body": "{\"question\": \"Nhân viên chính thức được bao nhiêu ngày phép năm?\"}",
+  "isBase64Encoded": false
+}
