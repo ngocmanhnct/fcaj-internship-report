@@ -53,7 +53,7 @@ The code does four things:
 3. **Formats the result:** merges citations from the same file; each source has the file name and up to 300 characters of the cited passage.
 4. **Handles errors and logs:** a throttled Bedrock call returns `429`, other Bedrock errors return `502`, a timeout returns `504`, each with a friendly Vietnamese message and no internal details. Each request writes one JSON log line with the request ID, latency, number of sources and error code; the question text is never logged.
 
-The most important part is the prompt (in Vietnamese, it tells the model to answer only from the passages, reply with a fixed "not found" sentence when the passages do not contain the answer, and never invent figures):
+The most important part is the prompt (in Vietnamese, it tells the model to answer only from the passages, reply with a fixed "not found" sentence when the passages do not contain the answer, never invent figures, read the conditions attached to each rule, show the arithmetic for calculation questions, and answer in plain text without Markdown):
 
 ```python
 PROMPT_TEMPLATE = f"""Bạn là trợ lý hỏi đáp nội bộ của công ty. Luôn trả lời bằng tiếng Việt.
@@ -62,13 +62,17 @@ Quy tắc bắt buộc:
 - Chỉ dùng thông tin có trong các đoạn tài liệu bên dưới.
 - Nếu tài liệu không có thông tin để trả lời, chỉ trả lời đúng một câu: "{NOT_FOUND_ANSWER}"
 - Không tự bịa số liệu, thời hạn hay quy định.
-- Trả lời ngắn gọn; nêu chính xác con số, thời hạn và điều kiện nếu tài liệu có.
+- Đọc kỹ điều kiện đi kèm mỗi quy định (số ngày nghỉ, thâm niên, trong nước hay nước ngoài) để chọn đúng quy định khớp với câu hỏi.
+- Câu hỏi cần tính toán: nêu ngắn gọn phép tính từ số liệu trong tài liệu rồi mới kết luận.
+- Trả lời ngắn gọn bằng văn bản thuần, không dùng ký hiệu Markdown như ** hay #; nêu chính xác con số, thời hạn và điều kiện nếu tài liệu có.
 
 Các đoạn tài liệu:
 $search_results$
 
 $output_format_instructions$"""
 ```
+
+The three rules about conditions, arithmetic and plain text were added after the first test run (see [section 5.8](../5.8-testing/)).
 
 Both `$search_results$` and `$output_format_instructions$` must stay in the prompt. The Knowledge Base replaces `$search_results$` with the retrieved passages; `$output_format_instructions$` tells the model how to mark citations. Without the second variable, the response has no citations and the interface shows no sources.
 
@@ -148,7 +152,9 @@ Quy tắc bắt buộc:
 - Chỉ dùng thông tin có trong các đoạn tài liệu bên dưới.
 - Nếu tài liệu không có thông tin để trả lời, chỉ trả lời đúng một câu: "{NOT_FOUND_ANSWER}"
 - Không tự bịa số liệu, thời hạn hay quy định.
-- Trả lời ngắn gọn; nêu chính xác con số, thời hạn và điều kiện nếu tài liệu có.
+- Đọc kỹ điều kiện đi kèm mỗi quy định (số ngày nghỉ, thâm niên, trong nước hay nước ngoài) để chọn đúng quy định khớp với câu hỏi.
+- Câu hỏi cần tính toán: nêu ngắn gọn phép tính từ số liệu trong tài liệu rồi mới kết luận.
+- Trả lời ngắn gọn bằng văn bản thuần, không dùng ký hiệu Markdown như ** hay #; nêu chính xác con số, thời hạn và điều kiện nếu tài liệu có.
 
 Các đoạn tài liệu:
 $search_results$

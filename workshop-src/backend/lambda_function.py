@@ -72,7 +72,9 @@ Quy tắc bắt buộc:
 - Chỉ dùng thông tin có trong các đoạn tài liệu bên dưới.
 - Nếu tài liệu không có thông tin để trả lời, chỉ trả lời đúng một câu: "{NOT_FOUND_ANSWER}"
 - Không tự bịa số liệu, thời hạn hay quy định.
-- Trả lời ngắn gọn; nêu chính xác con số, thời hạn và điều kiện nếu tài liệu có.
+- Đọc kỹ điều kiện đi kèm mỗi quy định (số ngày nghỉ, thâm niên, trong nước hay nước ngoài) để chọn đúng quy định khớp với câu hỏi.
+- Câu hỏi cần tính toán: nêu ngắn gọn phép tính từ số liệu trong tài liệu rồi mới kết luận.
+- Trả lời ngắn gọn bằng văn bản thuần, không dùng ký hiệu Markdown như ** hay #; nêu chính xác con số, thời hạn và điều kiện nếu tài liệu có.
 
 Các đoạn tài liệu:
 $search_results$
