@@ -16,4 +16,4 @@ Kiểm tra lần cuối:
 - [ ] Sơ đồ khớp đúng hệ thống đang chạy (dịch vụ, tên, luồng).
 - [ ] Không còn chỗ `[TO FILL]` hoặc `[CẦN ĐIỀN]` trong file nộp.
 - [ ] Link Workshop (GitHub Pages) và link video mở được ở chế độ ẩn danh.
-- [ ] Số liệu chi phí khớp với bảng trong Proposal và mục 5.9.
+- [ ] Số liệu chi phí khớp với bảng trong Proposal và mục 5.10.

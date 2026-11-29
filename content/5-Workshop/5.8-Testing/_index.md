@@ -10,12 +10,12 @@ This section tests the system at two levels: unit tests for the Lambda code (run
 
 #### 1. Unit tests for the Lambda code
 
-`workshop-src/backend/test_lambda_function.py` contains 10 test cases. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
+`workshop-src/backend/test_lambda_function.py` contains 10 test cases for the base system and 12 for the extension (section 5.9); `test_kb_sync_function.py` contains 3 for the automatic sync function. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
 
 ```bash
 pip install boto3
 cd workshop-src/backend
-python -m unittest -v test_lambda_function.py
+python -m unittest -v test_lambda_function.py test_kb_sync_function.py
 ```
 
 | # | Test case | Expected |
@@ -31,7 +31,27 @@ python -m unittest -v test_lambda_function.py
 | 9 | Answer without citations | `200`, empty source list |
 | 10 | Missing `KB_ID` environment variable | Lambda raises an error (so the `rag-lambda-errors` alarm catches it) |
 
-Expected last lines: `Ran 10 tests` and `OK`.
+The extension cases (each one turns on only the feature it tests, so the 10 cases above are unaffected):
+
+| # | Test case | Expected |
+| --- | --- | --- |
+| 11 | Read the groups from the token's `cognito:groups` claim | Correct groups, even when the claim is the string `[nhan-vien quan-ly]` |
+| 12 | A manager asks with access control on | The retrieval filter contains `all` and `manager` |
+| 13 | An employee asks with access control on | The retrieval filter contains only `all` |
+| 14 | Not signed in with `REQUIRE_AUTH` on | `401`, Bedrock not called |
+| 15 | Wrong `x-origin-verify` header, then the right one | `403`, then `200` |
+| 16 | Daily limit already reached | `429` with `code: "DAILY_LIMIT"`, Bedrock not called |
+| 17 | Questions left today | The DynamoDB counter is incremented before Bedrock is called |
+| 18 | Guardrails blocks the answer | `blocked: true`, no sources |
+| 19 | Guardrails masks an ID number | The answer still shows its sources |
+| 20 | Send 👎 | Rating, role, question and answer stored in `rag-feedback` |
+| 21 | Invalid rating | `400` |
+| 22 | A passage with `effective_date` metadata | The source carries the effective date |
+| 23 | Automatic sync: a sync already started after the file changed | Skipped |
+| 24 | Automatic sync: no sync running | A sync is started |
+| 25 | Automatic sync: an earlier sync still running | Waits for it, then starts a new one |
+
+Expected last lines: `Ran 25 tests` and `OK`.
 
 {{% notice note %}}
 **Screenshot to add:** the unit test run on your computer (`01-unit-tests.png`).
@@ -123,3 +143,5 @@ Fixes made in this workshop:
 5. **Whole table rerun: 11/11.**
 
 About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.
+
+After the extension in [section 5.9](../5.9-security/) is deployed, the API requires sign-in: add `--employee <email>` (and `--manager <email>`) when running `e2e_test.py`. The script gets tokens from Cognito, reruns the cases above as an employee and also runs the extension cases 18–27.

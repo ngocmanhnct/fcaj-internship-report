@@ -10,12 +10,12 @@ Phần này kiểm tra hệ thống ở hai mức: kiểm thử đơn vị cho c
 
 #### 1. Kiểm thử đơn vị code Lambda
 
-`workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
+`workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử cho bản cơ bản và 12 ca cho phần mở rộng (mục 5.9); `test_kb_sync_function.py` có 3 ca cho Lambda tự Sync. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
 
 ```bash
 pip install boto3
 cd workshop-src/backend
-python -m unittest -v test_lambda_function.py
+python -m unittest -v test_lambda_function.py test_kb_sync_function.py
 ```
 
 | # | Ca kiểm thử | Mong đợi |
@@ -31,7 +31,27 @@ python -m unittest -v test_lambda_function.py
 | 9 | Câu trả lời không có trích dẫn | `200`, danh sách nguồn rỗng |
 | 10 | Thiếu biến môi trường `KB_ID` | Lambda báo lỗi (để alarm `rag-lambda-errors` phát hiện) |
 
-Kết quả mong đợi ở dòng cuối: `Ran 10 tests` và `OK`.
+Các ca của phần mở rộng (mỗi ca chỉ bật đúng tính năng đang kiểm tra, nên không ảnh hưởng 10 ca trên):
+
+| # | Ca kiểm thử | Mong đợi |
+| --- | --- | --- |
+| 11 | Đọc nhóm từ claim `cognito:groups` của token | Nhận đúng nhóm, kể cả khi claim là chuỗi `[nhan-vien quan-ly]` |
+| 12 | Quản lý hỏi khi bật phân quyền | Bộ lọc truy xuất gồm `all` và `manager` |
+| 13 | Nhân viên hỏi khi bật phân quyền | Bộ lọc chỉ gồm `all` |
+| 14 | Chưa đăng nhập khi bật `REQUIRE_AUTH` | `401`, không gọi Bedrock |
+| 15 | Header `x-origin-verify` sai, rồi đúng | `403`, rồi `200` |
+| 16 | Đã hỏi đủ giới hạn trong ngày | `429` với `code: "DAILY_LIMIT"`, không gọi Bedrock |
+| 17 | Còn lượt hỏi | Tăng bộ đếm trong DynamoDB rồi mới gọi Bedrock |
+| 18 | Guardrails chặn câu trả lời | `blocked: true`, không hiện nguồn |
+| 19 | Guardrails che số CCCD | Câu trả lời vẫn hiện nguồn |
+| 20 | Gửi 👎 | Lưu đánh giá, vai trò, câu hỏi và câu trả lời vào `rag-feedback` |
+| 21 | Đánh giá không hợp lệ | `400` |
+| 22 | Đoạn trích có metadata `effective_date` | Nguồn có ngày hiệu lực |
+| 23 | Tự Sync: đã có lần Sync bắt đầu sau khi file đổi | Bỏ qua |
+| 24 | Tự Sync: không có lần Sync nào đang chạy | Bắt đầu Sync |
+| 25 | Tự Sync: lần Sync trước đang chạy | Chờ xong rồi mới bắt đầu |
+
+Kết quả mong đợi ở dòng cuối: `Ran 25 tests` và `OK`.
 
 {{% notice note %}}
 **Cần bổ sung ảnh:** kết quả chạy kiểm thử đơn vị trên máy bạn (`01-unit-tests.png`).
@@ -123,3 +143,5 @@ Những lần đã sửa trong Workshop này:
 5. **Chạy lại toàn bộ bảng: 11/11.**
 
 Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
+
+Sau khi dựng phần mở rộng ở [mục 5.9](../5.9-security/), API bắt buộc đăng nhập: thêm `--employee <email>` (và `--manager <email>`) khi chạy `e2e_test.py`. Script lấy token từ Cognito, chạy lại các ca trên với tài khoản nhân viên và chạy thêm các ca 18–27 của phần mở rộng.

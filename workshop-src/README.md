@@ -2,20 +2,27 @@
 
 Mã nguồn cho hệ thống RAG serverless: giao diện web (S3 + CloudFront) → Amazon API Gateway (HTTP API)
 → AWS Lambda → Amazon Bedrock Knowledge Bases (S3 Vectors + Amazon Nova Lite). Region: Asia Pacific (Sydney) `ap-southeast-2`.
+Phần mở rộng (mục 5.9) thêm Amazon Cognito, Amazon DynamoDB, Amazon Bedrock Guardrails và AWS WAF.
 
 ## Cấu trúc thư mục
 
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `backend/lambda_function.py` | Lambda `rag-query-handler`: kiểm tra câu hỏi, gọi `RetrieveAndGenerate`, trả `answer` + `sources` |
-| `backend/test_lambda_function.py` | 10 ca kiểm thử đơn vị, chạy trên máy, không cần tài khoản AWS |
+| `backend/test_lambda_function.py` | 22 ca kiểm thử đơn vị (10 ca bản cơ bản, 12 ca phần mở rộng), chạy trên máy, không cần tài khoản AWS |
+| `backend/kb_sync_function.py` | Lambda `rag-kb-sync` (mở rộng): nhận sự kiện S3, tự chạy `StartIngestionJob` khi tài liệu đổi |
+| `backend/test_kb_sync_function.py` | 3 ca kiểm thử đơn vị cho `rag-kb-sync` |
 | `backend/events/*.json` | Test event dán vào tab **Test** của console Lambda |
 | `backend/iam-policy.json` | Inline policy quyền tối thiểu cho role của Lambda (thay `<ACCOUNT_ID>`, `<KB_ID>`) |
+| `backend/iam-policy-extension.json` | Quyền thêm cho phần mở rộng: DynamoDB và `bedrock:ApplyGuardrail` |
 | `frontend/` | Giao diện chat: `index.html`, `app.js`, `style.css` |
 | `monitoring/logs-insights-queries.md` | Câu truy vấn CloudWatch Logs Insights: độ trễ, lỗi, câu trả lời không có nguồn |
 | `deploy/deploy-aws-cli.sh` | Script AWS CLI dựng Lambda, HTTP API, giao diện S3 + CloudFront và phần giám sát |
-| `tests/e2e_test.py` | Kiểm thử đầu cuối 17 ca của mục 5.8 qua API thật, ghi bảng kết quả `e2e-results.md` |
+| `deploy/deploy-security.sh` | Script dựng toàn bộ phần mở rộng (mục 5.9), chạy sau `deploy-aws-cli.sh` |
+| `tests/e2e_test.py` | Kiểm thử đầu cuối 17 ca của mục 5.8 và các ca 18–28 của phần mở rộng qua API thật, ghi bảng kết quả `e2e-results.md` |
+| `tests/invoke_as.py` | Gọi thẳng Lambda dưới vai trò nhân viên hoặc quản lý để thử phân quyền, không cần đăng nhập |
 | `sample-docs/` | Tài liệu mẫu (dữ liệu mô phỏng) để nạp vào Knowledge Base |
+| `sample-docs/mo-rong/` | Tài liệu của phần mở rộng (tài liệu chỉ cho quản lý, PDF scan, tài liệu có lệnh cài sẵn) và `metadata/*.metadata.json` gắn nhãn phân quyền |
 
 ## Triển khai (tóm tắt, chi tiết xem tài liệu kế hoạch)
 
@@ -40,13 +47,26 @@ KB_ID=<ID Knowledge Base> FE_BUCKET=rag-frontend-<tên>-<số> ALERT_EMAIL=<emai
 
 Script chạy lại nhiều lần vẫn an toàn. Cuối cùng nó in địa chỉ API và địa chỉ CloudFront (lưu ở `~/rag-outputs.txt`) và chạy vài ca kiểm thử nhanh. Sau khi chạy, mở email và bấm **Confirm subscription** để nhận cảnh báo.
 
+## Phần mở rộng: bảo mật và vận hành (mục 5.9)
+
+`deploy/deploy-security.sh` dựng đăng nhập bằng Cognito, JWT authorizer, phân quyền tài liệu theo nhóm, giới hạn câu hỏi mỗi ngày, Guardrails, phản hồi 👍/👎, tự Sync, parser Nova Lite cho PDF scan, WAF và đưa API về chung domain CloudFront. Chạy sau `deploy-aws-cli.sh`, trong CloudShell ở Region Sydney:
+
+```bash
+KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<email của bạn> \
+  bash repo/workshop-src/deploy/deploy-security.sh
+```
+
+Tùy chọn: `DAILY_LIMIT` (mặc định 50), `ENABLE_GROUNDING=1` bật kiểm tra bám nguồn (mặc định tắt vì tier Classic của Guardrails chưa hỗ trợ tiếng Việt), `ENABLE_FM_PARSING=0` bỏ parser nâng cao, `ENABLE_WAF=0` bỏ WAF (WAF tính phí cố định khoảng 7 USD/tháng). Sau khi dựng phần mở rộng, `deploy-aws-cli.sh` tự dừng để không ghi đè cấu hình bảo mật; chỉ đặt `ALLOW_RESET=1` khi thật sự muốn quay về bản cơ bản.
+
 ## Chạy kiểm thử trên máy
 
 ```bash
 pip install boto3
 cd backend
-python -m unittest -v test_lambda_function.py
+python -m unittest -v test_lambda_function.py test_kb_sync_function.py
 ```
+
+Kết quả mong đợi: `Ran 25 tests`, `OK`.
 
 ## Kiểm thử đầu cuối trên hệ thống thật
 
@@ -55,6 +75,14 @@ Chỉ cần Python 3, không cần cài thêm thư viện. Ca 17 cần upload `s
 ```bash
 python3 tests/e2e_test.py https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/ask
 python3 tests/e2e_test.py <địa chỉ API> --only 17
+```
+
+Sau khi dựng phần mở rộng, API bắt buộc đăng nhập và script mặc định gọi qua CloudFront. Đặt mật khẩu cho 2 user mẫu (đăng nhập một lần trên giao diện) rồi chạy:
+
+```bash
+python3 tests/e2e_test.py --employee <tên>+nhanvien@<domain> --manager <tên>+quanly@<domain>
+python3 tests/e2e_test.py --waf-test --only 28   # gửi dồn khoảng 400 request để thử WAF
+python3 tests/invoke_as.py manager "Xếp loại A được thưởng bao nhiêu tháng lương?"
 ```
 
 ## Ghi chú thiết kế
@@ -66,4 +94,8 @@ python3 tests/e2e_test.py <địa chỉ API> --only 17
 - **Log**: mỗi request in một dòng JSON (độ trễ, số nguồn, mã lỗi). Không ghi nội dung câu hỏi vào log.
 - **Không có access key trong code**: Lambda dùng quyền của IAM role; ID cấu hình đặt ở biến môi trường.
 - **Chống XSS ở giao diện**: mọi nội dung trả về được gán bằng `textContent`, không dùng `innerHTML`.
-- **Thử lại**: boto3 tự thử lại khi Bedrock bận (retry mode `standard`); giao diện tự thử lại một lần với 429, 503, 504.
+- **Thử lại**: boto3 tự thử lại khi Bedrock bận (retry mode `standard`); giao diện tự thử lại một lần với 429, 503, 504 (trừ 429 do hết lượt hỏi trong ngày).
+- **Phân quyền ở bước truy xuất** (mở rộng): Lambda lọc theo `access_level` trong lời gọi `RetrieveAndGenerate`, nên đoạn tài liệu không được xem không bao giờ vào prompt. Tài liệu thiếu nhãn bị loại.
+- **Vai trò lấy từ token đã xác thực** (mở rộng): `requestContext.authorizer.jwt.claims`, không lấy từ dữ liệu giao diện gửi lên.
+- **Chặn đường vòng** (mở rộng): CloudFront gắn header `x-origin-verify` chứa chuỗi bí mật; Lambda trả 403 nếu thiếu. Chuỗi này chỉ nằm trong biến môi trường của Lambda và cấu hình CloudFront, không có trong repo.
+- **Mỗi tính năng mở rộng bật bằng một biến môi trường**: để trống thì Lambda chạy đúng như bản cơ bản.

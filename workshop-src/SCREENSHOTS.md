@@ -73,14 +73,25 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 - [x] Bảng kết quả đo thực tế (đã điền ngày 29/11; ảnh Logs Insights ở dòng trên).
 - [x] Những lần đã sửa (đã điền ngày 29/11).
 
-## 5.9 Chi phí và tối ưu chi phí
+## 5.9 Mở rộng: bảo mật và vận hành
 
-Thư mục ảnh: `static/images/5-Workshop/5.9-Cost/`
+Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
+
+- [ ] Cần bổ sung ảnh: sơ đồ kiến trúc bản mở rộng do bạn tự vẽ (`01-architecture-extended.png`), thêm Cognito, WAF, DynamoDB, Guardrails, Lambda `rag-kb-sync` và luồng sự kiện S3 vào sơ đồ ở mục 5.3.
+- [ ] Cần bổ sung ảnh: danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`, che email); màn hình đăng nhập của trợ lý (`03-login.png`).
+- [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
+- [ ] Cần bổ sung ảnh: câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`), bảng `rag-feedback` (`08-feedback-table.png`), số request bị WAF chặn trong **WAF & Shield** → `rag-web-acl` (`09-waf-blocked.png`).
+- [ ] Cần bổ sung: kết quả ca 19 khi có token (chạy `e2e_test.py --employee … --manager …` sau khi đặt mật khẩu cho 2 user mẫu), điền vào bảng kết quả ở bước 10 của cả hai file.
+- [x] Kết quả các ca 18, 20–28 (đã điền ngày 30/11).
+
+## 5.10 Chi phí và tối ưu chi phí
+
+Thư mục ảnh: `static/images/5-Workshop/5.10-Cost/`
 
 - [ ] Cần bổ sung: chi phí thực tế sau khi làm workshop: ảnh trang **Billing and Cost Management → Bills** hoặc **Cost Explorer** lọc theo dịch vụ (`01-actual-cost.png`).
 
-## 5.10 Dọn dẹp tài nguyên
+## 5.11 Dọn dẹp tài nguyên
 
-Thư mục ảnh: `static/images/5-Workshop/5.10-Cleanup/`
+Thư mục ảnh: `static/images/5-Workshop/5.11-Cleanup/`
 
 - [ ] Cần bổ sung ảnh: trang Billing sau khi dọn dẹp, không còn chi phí phát sinh mới (`01-billing-after-cleanup.png`).

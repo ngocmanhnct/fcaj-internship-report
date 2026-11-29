@@ -35,6 +35,10 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 | Amazon CloudFront | Serves the interface over HTTPS and keeps the bucket private with Origin Access Control |
 | Amazon CloudWatch, Amazon SNS | Logs, metrics, dashboard, alarms and email notifications |
 | AWS IAM | Least-privilege roles for Lambda and the Knowledge Base |
+| Amazon Cognito (extension) | Sign-in, with users split into employee and manager groups |
+| Amazon DynamoDB (extension) | Counts each user's questions per day, stores 👍/👎 feedback |
+| Amazon Bedrock Guardrails (extension) | Blocks prompt attacks, masks ID and phone numbers |
+| AWS WAF (extension) | Limits requests per IP, blocks IPs with a bad reputation |
 
 #### What you will be able to do
 
@@ -44,12 +48,13 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 + Host a static web interface securely with a private S3 bucket and CloudFront OAC.
 + Monitor the system with CloudWatch alarms, a dashboard and email notifications through SNS.
 + Test answer quality, measure latency and estimate running costs.
++ (Extension) Prepare it for real use: sign-in, document access by group, Guardrails, usage limits, WAF, automatic sync when documents change, and reading scanned PDFs.
 
 #### Quick facts
 
 + **Region:** Asia Pacific (Sydney) `ap-southeast-2`.
-+ **Time required:** about 3–4 hours.
-+ **Cost of doing the workshop:** estimated under 1 USD if you clean up right after finishing (details in [section 5.9](../5.9-cost/)).
++ **Time required:** about 3–4 hours, plus about 1 hour for the extension.
++ **Cost of doing the workshop:** estimated under 1 USD if you clean up right after finishing; the extension adds about 0.23 USD for each day you keep WAF (details in [section 5.10](../5.10-cost/)).
 + **Data:** a simulated employee handbook of the fictional company AnyCompany Vietnam.
 + **Source code:** the [workshop-src folder on GitHub](https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src).
 

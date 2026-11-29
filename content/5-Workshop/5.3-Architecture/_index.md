@@ -63,4 +63,4 @@ The MVP API has no sign-in: anyone who knows the API address can call it. Mitiga
 + CORS allows only the CloudFront domain, so other websites cannot embed this API.
 + AWS Budgets sends an email when spending crosses the threshold.
 
-Possible extensions: Amazon Cognito to require sign-in, Amazon DynamoDB to store conversation history, and automatic Knowledge Base sync when new documents arrive.
+The extension in [section 5.9](../5.9-security/) removes this limitation: sign-in with Amazon Cognito, document access by group, a per-user daily question limit in Amazon DynamoDB, Amazon Bedrock Guardrails, AWS WAF and automatic sync when documents change. Storing conversation history remains a further extension.

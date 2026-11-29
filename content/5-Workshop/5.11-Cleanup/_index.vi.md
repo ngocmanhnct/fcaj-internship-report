@@ -1,18 +1,32 @@
 ---
 title : "Dọn dẹp tài nguyên"
 date : 2026-11-28
-weight : 10
+weight : 11
 chapter : false
-pre : " <b> 5.10. </b> "
+pre : " <b> 5.11. </b> "
 ---
 
-Xin chúc mừng bạn đã hoàn thành workshop! Bạn đã xây dựng một trợ lý hỏi đáp tài liệu nội bộ chạy hoàn toàn serverless: Knowledge Base với S3 Vectors, Lambda và HTTP API, giao diện qua CloudFront OAC, cùng hệ thống giám sát bằng CloudWatch và SNS.
+Xin chúc mừng bạn đã hoàn thành workshop! Bạn đã xây dựng một trợ lý hỏi đáp tài liệu nội bộ chạy hoàn toàn serverless: Knowledge Base với S3 Vectors, Lambda và HTTP API, giao diện qua CloudFront OAC, cùng hệ thống giám sát bằng CloudWatch và SNS. Nếu làm cả mục 5.9, hệ thống còn có đăng nhập bằng Cognito, phân quyền tài liệu, Guardrails, giới hạn sử dụng và WAF.
 
 Hãy xóa tài nguyên theo đúng thứ tự dưới đây để không phát sinh chi phí. Thứ tự này đi từ phía người dùng vào trong, để không tài nguyên nào còn trỏ tới một tài nguyên đã bị xóa.
 
 {{% notice warning %}}
 Thao tác xóa không thể hoàn tác. Kiểm tra kỹ tên tài nguyên (tiền tố `rag-`) trước khi bấm xóa, nhất là khi tài khoản có tài nguyên của dự án khác.
 {{% /notice %}}
+
+#### 0. Phần mở rộng (nếu đã làm mục 5.9)
+
+Xóa phần mở rộng trước, bắt đầu từ AWS WAF vì đây là khoản tính phí cố định theo giờ.
+
+1. **Gỡ WAF khỏi CloudFront:** **CloudFront** → chọn distribution → tab **Security** → **Edit** → mục **Web Application Firewall (WAF)** chọn tắt bảo vệ (**Disable AWS WAF protection**) → **Save changes**. Bước này chỉ gỡ web ACL khỏi distribution, chưa xóa web ACL.
+2. **Xóa web ACL:** **WAF & Shield** → **Web ACLs** → chọn danh sách **Global (CloudFront)** → chọn `rag-web-acl` → **Delete**.
+3. **Cognito:** **Cognito** → **User pools** → chọn `rag-users` → **Delete**. Nếu console báo user pool còn domain, mở `rag-users` → **Branding** → **Domain**, xóa domain trước rồi xóa lại user pool.
+4. **DynamoDB:** **DynamoDB** → **Tables** → chọn `rag-usage` và `rag-feedback` → **Delete**.
+5. **Guardrail:** **Bedrock** → **Guardrails** → chọn `rag-guardrail` → **Delete** (các phiên bản đã publish bị xóa theo).
+6. **Lambda tự Sync:** **S3** → bucket tài liệu → tab **Properties** → **Event notifications** → chọn `rag-kb-sync` → **Delete**. Sau đó **Lambda** → `rag-kb-sync` → **Actions** → **Delete**, và **CloudWatch** → **Log groups** → xóa `/aws/lambda/rag-kb-sync`.
+7. **IAM:** **IAM** → **Roles** → xóa `rag-kb-sync-role`.
+
+Các phần còn lại của phần mở rộng mất theo tài nguyên chứa chúng ở các bước sau: origin và behavior `/ask`, `/feedback` theo distribution (bước 1); JWT authorizer và route `/feedback` theo HTTP API (bước 3); data source `rag-docs-nova` theo Knowledge Base (bước 6); file metadata theo bucket tài liệu (bước 8); inline policy `rag-extension` và `rag-kb-parsing` theo role (bước 9).
 
 #### 1. CloudFront
 
@@ -57,8 +71,8 @@ Xóa Knowledge Base không xóa vector store đã tạo bằng Quick create.
 
 #### 9. IAM
 
-1. **IAM** → **Roles** → tìm `rag-query-handler` → xóa role của Lambda (inline policy `rag-bedrock-query` bị xóa theo).
-2. Tìm `AmazonBedrockExecutionRoleForKnowledgeBase` → xóa service role của Knowledge Base.
+1. **IAM** → **Roles** → tìm `rag-query-handler` → xóa role của Lambda (inline policy `rag-bedrock-query`, và `rag-extension` nếu làm phần mở rộng, bị xóa theo).
+2. Tìm `AmazonBedrockExecutionRoleForKnowledgeBase` → xóa service role của Knowledge Base (kèm inline policy `rag-kb-parsing` nếu làm phần mở rộng).
 3. **IAM** → **Policies** → lọc **Customer managed**, tìm các policy có chữ `KnowledgeBase` do Bedrock tạo kèm service role → **Delete**.
 
 #### 10. Kiểm tra lại
@@ -66,8 +80,10 @@ Xóa Knowledge Base không xóa vector store đã tạo bằng Quick create.
 | Nơi kiểm tra | Phải thấy |
 | --- | --- |
 | CloudFront | Không còn distribution và OAC của workshop |
+| WAF & Shield (Global (CloudFront)) | Không còn `rag-web-acl` |
+| Cognito, DynamoDB, Bedrock Guardrails | Không còn `rag-users`, `rag-usage`, `rag-feedback`, `rag-guardrail` |
 | S3 (General purpose buckets và Vector buckets) | Không còn bucket nào bắt đầu bằng `rag-` hoặc vector bucket của Knowledge Base |
-| Lambda, API Gateway, Bedrock Knowledge Bases | Không còn `rag-query-handler`, `rag-api`, `rag-company-kb` |
+| Lambda, API Gateway, Bedrock Knowledge Bases | Không còn `rag-query-handler`, `rag-kb-sync`, `rag-api`, `rag-company-kb` |
 | CloudWatch, SNS | Không còn alarm, dashboard, log group, topic của workshop |
 | IAM | Không còn role và policy của workshop |
 | Billing and Cost Management | Sau 1–2 ngày, không còn chi phí mới phát sinh từ các dịch vụ trên |
@@ -75,4 +91,4 @@ Xóa Knowledge Base không xóa vector store đã tạo bằng Quick create.
 {{% notice note %}}
 **Cần bổ sung ảnh:** trang Billing sau khi dọn dẹp, không còn chi phí phát sinh mới (`01-billing-after-cleanup.png`).
 {{% /notice %}}
-<!-- ![Billing sau khi dọn dẹp](/images/5-Workshop/5.10-Cleanup/01-billing-after-cleanup.png) -->
+<!-- ![Billing sau khi dọn dẹp](/images/5-Workshop/5.11-Cleanup/01-billing-after-cleanup.png) -->

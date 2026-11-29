@@ -35,6 +35,10 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 | Amazon CloudFront | Phân phối giao diện qua HTTPS, giữ bucket private nhờ Origin Access Control |
 | Amazon CloudWatch, Amazon SNS | Log, metric, dashboard, alarm và email cảnh báo |
 | AWS IAM | Role quyền tối thiểu cho Lambda và Knowledge Base |
+| Amazon Cognito (mở rộng) | Đăng nhập, chia người dùng thành nhóm nhân viên và quản lý |
+| Amazon DynamoDB (mở rộng) | Đếm số câu hỏi mỗi người mỗi ngày, lưu phản hồi 👍/👎 |
+| Amazon Bedrock Guardrails (mở rộng) | Chặn tấn công prompt, che số CCCD và số điện thoại |
+| AWS WAF (mở rộng) | Giới hạn số request mỗi IP, chặn IP có tiếng xấu |
 
 #### Sau workshop bạn làm được
 
@@ -44,12 +48,13 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 + Host giao diện web tĩnh an toàn bằng S3 private kết hợp CloudFront OAC.
 + Giám sát hệ thống bằng CloudWatch alarm, dashboard và email qua SNS.
 + Kiểm thử chất lượng câu trả lời, đo độ trễ và ước tính chi phí vận hành.
++ (Mở rộng) Chuẩn bị cho môi trường thật: đăng nhập, phân quyền tài liệu theo nhóm, Guardrails, giới hạn sử dụng, WAF, tự Sync khi tài liệu đổi và đọc PDF scan.
 
 #### Thông tin nhanh
 
 + **Region:** Asia Pacific (Sydney) `ap-southeast-2`.
-+ **Thời gian thực hiện:** khoảng 3–4 giờ.
-+ **Chi phí làm workshop:** ước tính dưới 1 USD nếu dọn dẹp ngay sau khi xong (chi tiết ở [mục 5.9](../5.9-cost/)).
++ **Thời gian thực hiện:** khoảng 3–4 giờ, thêm khoảng 1 giờ nếu làm phần mở rộng.
++ **Chi phí làm workshop:** ước tính dưới 1 USD nếu dọn dẹp ngay sau khi xong; phần mở rộng thêm khoảng 0,23 USD cho mỗi ngày giữ WAF (chi tiết ở [mục 5.10](../5.10-cost/)).
 + **Dữ liệu:** sổ tay nhân viên mô phỏng của công ty giả định AnyCompany Việt Nam.
 + **Mã nguồn:** thư mục [workshop-src trên GitHub](https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src).
 

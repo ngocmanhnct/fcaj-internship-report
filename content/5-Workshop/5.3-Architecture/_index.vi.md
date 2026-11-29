@@ -63,4 +63,4 @@ API của bản MVP chưa có đăng nhập: ai biết địa chỉ API đều g
 + CORS chỉ cho phép domain CloudFront, nên trang web khác không nhúng được API này.
 + AWS Budgets gửi email khi chi phí vượt ngưỡng.
 
-Hướng mở rộng: thêm Amazon Cognito để bắt buộc đăng nhập, Amazon DynamoDB để lưu lịch sử hội thoại, và tự động Sync Knowledge Base khi có tài liệu mới.
+Phần mở rộng ở [mục 5.9](../5.9-security/) giải quyết giới hạn này: bắt buộc đăng nhập bằng Amazon Cognito, phân quyền tài liệu theo nhóm, giới hạn câu hỏi mỗi người mỗi ngày bằng Amazon DynamoDB, Amazon Bedrock Guardrails, AWS WAF và tự động Sync khi tài liệu thay đổi. Lưu lịch sử hội thoại vẫn là hướng mở rộng tiếp theo.

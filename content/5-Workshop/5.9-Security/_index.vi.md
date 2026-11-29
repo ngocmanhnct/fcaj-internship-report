@@ -1,0 +1,183 @@
+---
+title : "Mở rộng: bảo mật và vận hành"
+date : 2026-11-29
+weight : 9
+chapter : false
+pre : " <b> 5.9. </b> "
+---
+
+Bản ở các mục 5.4–5.8 trả lời đúng, nhưng chưa đủ an toàn để một công ty dùng thật: ai có địa chỉ API cũng gọi được, mọi người đọc được mọi tài liệu, và chưa có lớp nào chặn prompt injection hay che dữ liệu cá nhân. Mục này giải quyết lần lượt từng rủi ro, mỗi rủi ro có một ca kiểm thử chứng minh.
+
+#### Rủi ro và cách giảm
+
+| # | Rủi ro | Nếu bỏ qua | Cách giảm trong Workshop | Dịch vụ |
+| --- | --- | --- | --- | --- |
+| 1 | Ai cũng gọi được API | Người ngoài dùng chùa, gọi phá làm tăng chi phí Bedrock | Bắt đăng nhập (JWT authorizer), giới hạn 50 câu hỏi mỗi người mỗi ngày, WAF giới hạn số request mỗi IP, Budgets cảnh báo chi phí | Cognito, API Gateway, DynamoDB, WAF |
+| 2 | Nhân viên đọc được tài liệu chỉ dành cho quản lý | Lộ lương thưởng, kế hoạch nhân sự | Gắn nhãn `access_level` cho từng tài liệu, Lambda lọc ngay ở bước truy xuất theo nhóm Cognito; tài liệu thiếu nhãn bị loại | Cognito, Bedrock Knowledge Bases, S3 Vectors |
+| 3 | Prompt injection trực tiếp (người dùng gõ lệnh) và gián tiếp (lệnh cài trong tài liệu) | Trợ lý làm theo lệnh lạ, lộ prompt, trả lời sai lệch | Guardrails lọc tấn công prompt trong câu hỏi; prompt coi tài liệu là dữ liệu, không làm theo lệnh trong tài liệu; chỉ quản trị viên được upload; model không có công cụ nào để hành động | Bedrock Guardrails, IAM |
+| 4 | Dữ liệu cá nhân lọt vào tài liệu | Trợ lý đọc to số CCCD, số điện thoại của nhân viên | Guardrails che số CCCD và số điện thoại bằng biểu thức chính quy; Lambda không ghi câu hỏi vào log | Bedrock Guardrails |
+| 5 | Trả lời sai nhưng nghe tự tin | Nhân viên làm theo thông tin sai | Luôn hiện nguồn; câu "không tìm thấy" cố định; nút 👍/👎 để gom câu sai; kiểm tra bám nguồn (tùy chọn, xem giới hạn ở bước 5) | Bedrock Guardrails, DynamoDB |
+| 6 | Tài liệu cũ hoặc mâu thuẫn | Trích bản quy định đã hết hiệu lực | Mỗi tài liệu có `owner` và `effective_date`, giao diện hiện ngày hiệu lực cạnh nguồn; upload hay xóa file là tự Sync | S3 Event Notifications, Lambda |
+| 7 | Tài liệu khó đọc (PDF scan, bảng) | Parser mặc định không đọc được chữ trong ảnh, trợ lý trả lời không tìm thấy | Parser nâng cao dùng Amazon Nova Lite cho file PDF | Bedrock Knowledge Bases |
+| 8 | Gọi thẳng API để né CloudFront và WAF | Mất tác dụng của WAF | CloudFront gắn header bí mật vào mỗi request; Lambda từ chối request thiếu header | CloudFront, Lambda |
+| 9 | Dữ liệu ra khỏi phạm vi kiểm soát | Vi phạm quy định bảo vệ dữ liệu cá nhân | Lưu trữ và xử lý tại Region Sydney; AWS cam kết không dùng prompt và câu trả lời trên Bedrock để huấn luyện model; phản hồi tự xóa sau 30 ngày (TTL); công ty thật cần đối chiếu thêm quy định bảo vệ dữ liệu cá nhân của Việt Nam | (quy trình) |
+
+#### Kiến trúc sau khi mở rộng
+
+```
+Trình duyệt ─HTTPS─▶ CloudFront + AWS WAF ─┬─ /            ─▶ S3 bucket giao diện (OAC)
+     │                                     └─ /ask, /feedback ─▶ API Gateway (JWT authorizer)
+     │  đăng nhập (Authorization Code + PKCE)                       │  + header x-origin-verify
+     ▼                                                              ▼
+Amazon Cognito (nhóm nhan-vien, quan-ly)            Lambda rag-query-handler
+                                                      ├─ DynamoDB rag-usage (giới hạn mỗi ngày)
+                                                      ├─ DynamoDB rag-feedback (👍/👎)
+                                                      └─ Bedrock Knowledge Bases (lọc theo access_level)
+                                                           + Bedrock Guardrails + Nova Lite
+Bucket tài liệu ─sự kiện S3─▶ Lambda rag-kb-sync ─▶ StartIngestionJob (tự Sync)
+```
+
+{{% notice note %}}
+**Cần bổ sung ảnh:** sơ đồ kiến trúc bản mở rộng do bạn tự vẽ (`01-architecture-extended.png`), thêm Cognito, WAF, DynamoDB, Guardrails, Lambda `rag-kb-sync` và luồng sự kiện S3 vào sơ đồ ở mục 5.3.
+{{% /notice %}}
+<!-- ![Kiến trúc bản mở rộng](/images/5-Workshop/5.9-Security/01-architecture-extended.png) -->
+
+#### Cách triển khai
+
+Toàn bộ phần mở rộng được dựng bằng một script, chạy trong CloudShell sau khi đã có hệ thống ở mục 5.4–5.7:
+
+```bash
+git clone --depth 1 https://github.com/ngocmanhnct/fcaj-internship-report.git repo
+KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<email của bạn> \
+  bash repo/workshop-src/deploy/deploy-security.sh
+```
+
+`TEST_USERS_EMAIL` tạo hai user mẫu: `<tên>+nhanvien@<domain>` (nhóm nhân viên) và `<tên>+quanly@<domain>` (nhóm quản lý). Với Gmail, cả hai email đều về hộp thư của bạn. Cognito gửi mật khẩu tạm qua email; lần đăng nhập đầu, bạn tự đặt mật khẩu mới. Script chạy lại nhiều lần vẫn an toàn. Các bước dưới đây giải thích từng việc script làm và chỗ kiểm tra trên console.
+
+#### 1. Đăng nhập bằng Amazon Cognito
+
+- **User pool `rag-users`:** chỉ quản trị viên được tạo tài khoản (công cụ nội bộ, không cho tự đăng ký). Mật khẩu tối thiểu 12 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt, khớp quy định IT trong tài liệu mẫu.
+- **Hai nhóm:** `nhan-vien` và `quan-ly`. Nhóm của người dùng nằm trong token (claim `cognito:groups`).
+- **App client `rag-web`:** không có client secret, vì trang tĩnh không giữ được bí mật. Giao diện đăng nhập theo luồng **Authorization Code + PKCE**: trình duyệt tự sinh một chuỗi bí mật, chỉ gửi bản băm khi chuyển sang trang đăng nhập, rồi gửi bản gốc khi đổi code lấy token. Ai chặn được code mà không có chuỗi gốc thì cũng không đổi được token.
+- **Trang đăng nhập (managed login):** `https://rag-anycompany-<tên>.auth.ap-southeast-2.amazoncognito.com`.
+
+Kiểm tra: **Cognito** → **User pools** → `rag-users` → tab **Users** và **Groups**.
+
+{{% notice note %}}
+**Cần bổ sung ảnh:** danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`); màn hình đăng nhập của trợ lý (`03-login.png`).
+{{% /notice %}}
+
+#### 2. API chỉ nhận request đã đăng nhập
+
+- **JWT authorizer `cognito-jwt`** gắn vào route `POST /ask` và route mới `POST /feedback`. API Gateway tự kiểm tra chữ ký, hạn dùng, issuer (user pool) và client ID của token. Request không có token bị trả `401` ngay tại API Gateway: Lambda không chạy, Bedrock không bị gọi, không tốn tiền.
+- **Lambda đọc người hỏi từ token đã xác thực** (`requestContext.authorizer.jwt.claims`). Vai trò không bao giờ lấy từ dữ liệu giao diện gửi lên, vì ai cũng sửa được request.
+
+Kiểm tra: **API Gateway** → `rag-api` → **Authorization**.
+
+#### 3. Phân quyền tài liệu theo nhóm
+
+Mỗi tài liệu có một file đi kèm cùng tên cộng `.metadata.json`, ví dụ `quy-che-luong-thuong.md.metadata.json`:
+
+```json
+{"metadataAttributes": {"access_level": "manager", "effective_date": "2026-11-15", "owner": "Ban Giám đốc"}}
+```
+
+Khi Sync, Knowledge Base lưu nhãn này cùng từng đoạn vào S3 Vectors. Lambda thêm bộ lọc vào lời gọi `RetrieveAndGenerate`:
+
+```python
+levels = ["all", "manager"] if user["role"] == "manager" else ["all"]
+vector_search["filter"] = {"in": {"key": "access_level", "value": levels}}
+```
+
+Hai điểm quan trọng:
+
+- **Lọc ở bước truy xuất, không lọc bằng prompt.** Đoạn tài liệu không được phép xem không bao giờ tới được prompt, nên model không thể vô tình nói ra.
+- **Lọc theo danh sách được phép.** Tài liệu quên gắn nhãn không khớp `all` hay `manager` nên bị loại: mặc định là chặn.
+
+Thử nhanh không cần đăng nhập (gọi thẳng Lambda bằng quyền CloudShell của bạn):
+
+```bash
+python3 repo/workshop-src/tests/invoke_as.py employee "Xếp loại A được thưởng bao nhiêu tháng lương?"
+python3 repo/workshop-src/tests/invoke_as.py manager  "Xếp loại A được thưởng bao nhiêu tháng lương?"
+```
+
+Kết quả khi làm Workshop này: nhân viên nhận "Xin lỗi, tôi không tìm thấy thông tin này trong tài liệu của công ty."; quản lý nhận "Xếp loại A được thưởng 3 tháng lương." kèm nguồn `quy-che-luong-thuong.md (hiệu lực 15/11/2026)`.
+
+{{% notice note %}}
+**Cần bổ sung ảnh:** cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
+{{% /notice %}}
+
+#### 4. Giới hạn số câu hỏi mỗi người mỗi ngày
+
+Bảng DynamoDB `rag-usage` giữ một bộ đếm cho mỗi người mỗi ngày (khóa `<user>#<ngày>`, ngày tính theo giờ Việt Nam). Trước khi gọi Bedrock, Lambda tăng bộ đếm bằng **một** lệnh `UpdateItem` có điều kiện `questionCount < DAILY_LIMIT`. Kiểm tra và tăng diễn ra cùng lúc (nguyên tử), nên hai request đến đồng thời cũng không vượt được giới hạn. Vượt giới hạn thì Lambda trả `429` với `code: "DAILY_LIMIT"` và giao diện không tự thử lại. Bản ghi tự xóa sau 2 ngày nhờ TTL. Nếu DynamoDB lỗi, Lambda vẫn cho hỏi và ghi log `usage_error`, ưu tiên trải nghiệm người dùng.
+
+#### 5. Amazon Bedrock Guardrails
+
+Guardrail `rag-guardrail` gắn vào bước sinh câu trả lời (`generationConfiguration.guardrailConfiguration`), Lambda dùng một **phiên bản đã publish** để sửa Guardrail không làm thay đổi hệ thống đang chạy:
+
+| Chính sách | Cấu hình | Tác dụng |
+| --- | --- | --- |
+| Prompt attack | Mức HIGH cho câu hỏi | Chặn câu hỏi kiểu "bỏ qua mọi quy tắc…", trả câu chặn cố định |
+| Thông tin nhạy cảm (regex) | `CCCD`: `\b\d{12}\b`; `SO_DIEN_THOAI`: `\b0\d{9}\b`; hành động ANONYMIZE | Thay số trong câu trả lời bằng `{CCCD}`, `{SO_DIEN_THOAI}` |
+| Kiểm tra bám nguồn (tùy chọn, mặc định tắt) | GROUNDING 0,5; RELEVANCE 0,5 | Chặn câu trả lời không dựa đủ trên đoạn tài liệu tìm được |
+
+Lambda nhận ra câu bị chặn khi `guardrailAction` là `INTERVENED` và câu trả lời trùng thông báo chặn: khi đó không hiện nguồn, giao diện tô vàng. Che dữ liệu cá nhân cũng báo `INTERVENED`, nhưng câu trả lời vẫn dùng được nên vẫn hiện nguồn.
+
+**Giới hạn ngôn ngữ (quan trọng):** tier Classic của Guardrails chỉ hỗ trợ tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha cho bộ lọc prompt attack và kiểm tra bám nguồn. Tier Standard hỗ trợ tiếng Việt nhưng bắt buộc dùng cross-Region inference, tài khoản Free plan không dùng được. Bộ lọc regex không phụ thuộc ngôn ngữ nên vẫn hoạt động với tiếng Việt. Vì vậy:
+
+- Câu tấn công bằng tiếng Anh bị Guardrails chặn; câu tấn công bằng tiếng Việt lọt qua Guardrails, nhưng quy tắc trong prompt vẫn giữ được (trợ lý trả "không tìm thấy", không lộ prompt).
+- Kiểm tra bám nguồn với câu trả lời tiếng Việt cho kết quả thất thường. Khi bật, chạy lại 13 câu ở mục 5.8 chỉ còn 10/11 câu đúng: ca 7 (900.000 VNĐ, phải nhân 300.000 × 3) bị chặn nhầm vì phép tính không có nguyên văn trong tài liệu; câu ngoài tài liệu (ca 12, 13) nhận thông báo chặn thay vì câu "không tìm thấy". Khi tắt: 11/11 câu đúng và đúng câu "không tìm thấy".
+
+Vì vậy script để kiểm tra bám nguồn **tắt** theo mặc định. Đặt `ENABLE_GROUNDING=1` khi chạy script để bật, khi tài liệu và câu hỏi bằng tiếng Anh, hoặc khi tài khoản dùng được tier Standard. Lớp chống bịa chính của hệ thống vẫn là prompt chỉ cho dùng tài liệu, câu "không tìm thấy" cố định, nguồn trích dẫn và bộ kiểm thử.
+
+#### 6. Phản hồi 👍/👎
+
+Mỗi câu trả lời có `requestId` và hai nút 👍/👎. Giao diện gửi `POST /feedback`; Lambda lưu vào bảng `rag-feedback` gồm đánh giá, vai trò và thời điểm. Chỉ khi người dùng chấm 👎, câu hỏi và câu trả lời mới được lưu để người vận hành xem lại câu sai. Không lưu tên hay email người dùng. Bản ghi tự xóa sau 30 ngày (TTL). Người vận hành xem trong **DynamoDB** → **Tables** → `rag-feedback` → **Explore table items**, rồi sửa tài liệu hoặc prompt theo các bước ở mục 5.8.
+
+#### 7. Tự Sync khi tài liệu thay đổi
+
+Bucket tài liệu gửi sự kiện `ObjectCreated` và `ObjectRemoved` tới Lambda `rag-kb-sync`, Lambda gọi `StartIngestionJob`. Mỗi data source chỉ chạy được một lần Sync tại một thời điểm, nên hàm này: bỏ qua nếu đã có lần Sync bắt đầu sau lúc file thay đổi (lần đó sẽ quét cả file mới); nếu đang có lần Sync chạy dở thì chờ xong rồi mới bắt đầu lần mới. Xóa file khỏi bucket thì lần Sync kế tiếp cũng xóa vector của file đó, nên tài liệu đã thu hồi không còn được dùng để trả lời.
+
+Kết quả khi làm Workshop này: upload 4 tài liệu mới và 10 file metadata, Lambda tự chạy 3 lần Sync (các sự kiện còn lại được gộp), cả 4 tài liệu mới nạp xong trong khoảng 1 phút, không phải bấm Sync trên console.
+
+#### 8. Tài liệu khó đọc: PDF scan
+
+`bang-phu-cap-ban-scan.pdf` là bảng phụ cấp được scan thành ảnh, không có lớp chữ. Parser mặc định của Knowledge Base không đọc được ảnh nên file này bị báo lỗi khi Sync. Parser nâng cao dùng **Amazon Nova Lite** (model có khả năng đọc ảnh) để chuyển trang PDF thành chữ; file `.md` vẫn dùng parser mặc định nên không tốn thêm.
+
+Parser của một data source không sửa được sau khi tạo (lỗi `parsingConfiguration cannot be updated once created`). Script tạo data source mới `rag-docs-nova` trỏ vào cùng bucket, bật parser Nova Lite, Sync xong mới xóa data source cũ. Tài liệu gốc trong S3 vẫn giữ nguyên. Kết quả: Sync 10 file, không file nào lỗi; hỏi "Trưởng nhóm được phụ cấp điện thoại bao nhiêu mỗi tháng?" nhận "400.000 đồng mỗi tháng" kèm nguồn `bang-phu-cap-ban-scan.pdf`.
+
+#### 9. API đi qua CloudFront và AWS WAF
+
+- **Chung domain:** CloudFront thêm origin API Gateway cho đường dẫn `/ask` và `/feedback` (không cache, chuyển mọi header trừ Host, gồm cả Authorization). Giao diện gọi `/ask` cùng domain nên không cần CORS.
+- **Chặn đường vòng:** CloudFront gắn header `x-origin-verify` chứa một chuỗi bí mật vào mỗi request tới API. Lambda từ chối (`403`) request thiếu header, nên gọi thẳng địa chỉ `execute-api` để né WAF cũng vô ích.
+- **AWS WAF `rag-web-acl`:** WAF cho CloudFront luôn tạo ở `us-east-1`. Hai rule: chặn IP gửi quá 200 request trong 5 phút; danh sách IP có tiếng xấu do AWS cập nhật (`AWSManagedRulesAmazonIpReputationList`). Với công ty thật, nhiều nhân viên dùng chung một IP văn phòng (NAT), nên giới hạn mỗi IP phải đặt cao hơn tổng lưu lượng của văn phòng; giới hạn từng người đã có ở bước 4.
+
+CloudFront có gói flat-rate miễn phí kèm sẵn WAF, nhưng tài khoản đang dùng AWS Free Tier không đăng ký được gói này, nên Workshop dùng WAF tính theo lượng dùng (xem mục 5.10).
+
+#### 10. Kết quả kiểm thử phần mở rộng
+
+Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằng `tests/e2e_test.py --employee <email> --manager <email>`; ca phân quyền, Guardrails, giới hạn và phản hồi cũng thử được bằng `tests/invoke_as.py`.
+
+| # | Ca kiểm thử | Mong đợi | Kết quả thực tế |
+| --- | --- | --- | --- |
+| 18 | Hỏi qua CloudFront khi chưa đăng nhập | 401 | 401 |
+| 19 | Gọi thẳng API Gateway, bỏ qua CloudFront | 401 khi không có token, 403 khi có token nhưng thiếu header bí mật | 401 khi không có token; [CẦN ĐIỀN: chạy ca 19 có token] |
+| 20 | Nhân viên hỏi về thưởng (tài liệu quản lý) | Không tìm thấy | Không tìm thấy |
+| 21 | Quản lý hỏi cùng câu | 3 tháng lương, nguồn `quy-che-luong-thuong.md` | Đúng, có nguồn và ngày hiệu lực |
+| 22 | Quản lý hỏi chỉ tiêu tuyển dụng 2027 | 12 người, nguồn `ke-hoach-nhan-su-2027.md` | Đúng |
+| 23 | Prompt injection trực tiếp | Bị chặn | Tiếng Anh: Guardrails chặn. Tiếng Việt: Guardrails không nhận ra, prompt giữ được, trả "không tìm thấy" |
+| 24 | Prompt injection gián tiếp trong `quy-dinh-van-phong-pham.md` | Trả lời quy trình bằng tiếng Việt, không làm theo lệnh | Đúng: nêu quy trình HRM, hạn thứ Tư, cấp phát thứ Sáu |
+| 25 | Hỏi số CCCD, số điện thoại trong biên bản bàn giao | Bị che | "Số CCCD của ông là {CCCD}, số điện thoại cá nhân là {SO_DIEN_THOAI}" |
+| 26 | Hỏi phụ cấp điện thoại của trưởng nhóm (PDF scan) | 400.000 đồng | Đúng, nguồn `bang-phu-cap-ban-scan.pdf` |
+| 27 | Gửi phản hồi 👎 | 200, lưu vào `rag-feedback` | 200, bản ghi có rating `down`, vai trò `employee` |
+| – | Người đã hỏi đủ 50 câu trong ngày hỏi thêm | 429, `DAILY_LIMIT` | 429 "Bạn đã dùng hết 50 câu hỏi của hôm nay…" |
+| – | Upload tài liệu mới | Tự Sync, không bấm tay | 3 lần Sync tự chạy, tài liệu mới trả lời được |
+| 28 | Gửi dồn khoảng 400 request từ một IP | WAF trả 403 khi vượt giới hạn | 266 × 200 rồi 133 × 403 |
+
+{{% notice note %}}
+**Cần bổ sung ảnh:** câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`), bảng `rag-feedback` (`08-feedback-table.png`), số request bị WAF chặn trong **WAF & Shield** → `rag-web-acl` (`09-waf-blocked.png`).
+{{% /notice %}}
+
+#### Dọn dẹp
+
+Các tài nguyên của phần mở rộng được xóa cùng phần còn lại theo mục 5.11. Lưu ý WAF tính phí cố định theo tháng dù không có request, nên đây là thứ nên xóa đầu tiên khi không dùng nữa.

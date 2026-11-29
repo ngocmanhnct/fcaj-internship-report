@@ -18,7 +18,8 @@
 # Tùy chọn:
 #   TEST_USERS_EMAIL=<email của bạn>  tạo 2 user mẫu <tên>+nhanvien@... và <tên>+quanly@...
 #   DAILY_LIMIT=50                    số câu hỏi tối đa mỗi người mỗi ngày
-#   ENABLE_GROUNDING=1                bật kiểm tra bám nguồn của Guardrails (đặt 0 để tắt)
+#   ENABLE_GROUNDING=0                đặt 1 để bật kiểm tra bám nguồn của Guardrails (tier Classic chưa hỗ trợ
+#                                     tiếng Việt, chặn nhầm câu đúng: xem mục 5.9)
 #   ENABLE_FM_PARSING=1               bật parser nâng cao cho PDF (đặt 0 để bỏ qua)
 #   ENABLE_WAF=1                      tạo và gắn AWS WAF (đặt 0 để bỏ qua)
 # Chạy lại nhiều lần vẫn an toàn: tài nguyên đã có thì được cập nhật, không tạo trùng.
@@ -29,7 +30,7 @@ export AWS_REGION=ap-southeast-2 AWS_DEFAULT_REGION=ap-southeast-2 AWS_PAGER=""
 : "${KB_ID:?Thiếu KB_ID (ID Knowledge Base)}"
 : "${DOCS_BUCKET:?Thiếu DOCS_BUCKET (bucket chứa tài liệu)}"
 DAILY_LIMIT=${DAILY_LIMIT:-50}
-ENABLE_GROUNDING=${ENABLE_GROUNDING:-1}
+ENABLE_GROUNDING=${ENABLE_GROUNDING:-0}
 ENABLE_FM_PARSING=${ENABLE_FM_PARSING:-1}
 ENABLE_WAF=${ENABLE_WAF:-1}
 GROUNDING_THRESHOLD=${GROUNDING_THRESHOLD:-0.5}

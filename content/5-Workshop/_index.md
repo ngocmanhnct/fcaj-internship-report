@@ -12,7 +12,7 @@ pre: " <b> 5. </b> "
 
 This workshop builds a chat assistant that answers employees' questions about internal policies. Employees ask in Vietnamese about annual leave, business travel expenses, IT rules and so on; the system finds the most relevant document passages and generates an answer **with source citations**. The technique is RAG (Retrieval-Augmented Generation) on AWS serverless services, with no servers running all the time.
 
-Main services: Amazon S3, Amazon Bedrock Knowledge Bases, Amazon S3 Vectors, AWS Lambda, Amazon API Gateway (HTTP API), Amazon CloudFront, Amazon CloudWatch, Amazon SNS and AWS IAM. Everything runs in the Asia Pacific (Sydney) Region `ap-southeast-2`.
+Main services: Amazon S3, Amazon Bedrock Knowledge Bases, Amazon S3 Vectors, AWS Lambda, Amazon API Gateway (HTTP API), Amazon CloudFront, Amazon CloudWatch, Amazon SNS and AWS IAM. The extension (section 5.9) adds Amazon Cognito, Amazon DynamoDB, Amazon Bedrock Guardrails and AWS WAF. Everything runs in the Asia Pacific (Sydney) Region `ap-southeast-2`, except the WAF web ACL for CloudFront, which AWS requires in `us-east-1`.
 
 All data in this workshop is **simulated**: an employee handbook of a fictional company, AnyCompany Vietnam.
 
@@ -26,5 +26,6 @@ All data in this workshop is **simulated**: an employee handbook of a fictional 
 6. [Step 3: Web interface with S3 and CloudFront](5.6-frontend/)
 7. [Step 4: Monitoring with CloudWatch and SNS](5.7-monitoring/)
 8. [Testing and measurement](5.8-testing/)
-9. [Cost and cost optimization](5.9-cost/)
-10. [Clean up](5.10-cleanup/)
+9. [Extension: security and operations](5.9-security/)
+10. [Cost and cost optimization](5.10-cost/)
+11. [Clean up](5.11-cleanup/)

@@ -12,7 +12,7 @@ pre: " <b> 5. </b> "
 
 Workshop này hướng dẫn xây dựng một trợ lý hỏi đáp dạng chat cho nhân viên công ty. Nhân viên hỏi bằng tiếng Việt về nghỉ phép, công tác phí, quy định IT…; hệ thống tìm các đoạn tài liệu liên quan và sinh câu trả lời **kèm nguồn trích dẫn**. Kỹ thuật sử dụng là RAG (Retrieval-Augmented Generation) trên các dịch vụ serverless của AWS, không có máy chủ nào chạy thường trực.
 
-Dịch vụ chính: Amazon S3, Amazon Bedrock Knowledge Bases, Amazon S3 Vectors, AWS Lambda, Amazon API Gateway (HTTP API), Amazon CloudFront, Amazon CloudWatch, Amazon SNS và AWS IAM. Toàn bộ chạy ở Region Asia Pacific (Sydney) `ap-southeast-2`.
+Dịch vụ chính: Amazon S3, Amazon Bedrock Knowledge Bases, Amazon S3 Vectors, AWS Lambda, Amazon API Gateway (HTTP API), Amazon CloudFront, Amazon CloudWatch, Amazon SNS và AWS IAM. Phần mở rộng (mục 5.9) dùng thêm Amazon Cognito, Amazon DynamoDB, Amazon Bedrock Guardrails và AWS WAF. Toàn bộ chạy ở Region Asia Pacific (Sydney) `ap-southeast-2`, riêng WAF cho CloudFront được tạo ở `us-east-1` theo quy định của AWS.
 
 Dữ liệu trong workshop là **dữ liệu mô phỏng**: bộ sổ tay nhân viên của công ty giả định AnyCompany Việt Nam.
 
@@ -26,5 +26,6 @@ Dữ liệu trong workshop là **dữ liệu mô phỏng**: bộ sổ tay nhân 
 6. [Bước 3: Giao diện web với S3 và CloudFront](5.6-frontend/)
 7. [Bước 4: Giám sát với CloudWatch và SNS](5.7-monitoring/)
 8. [Kiểm thử và đo lường](5.8-testing/)
-9. [Chi phí và tối ưu chi phí](5.9-cost/)
-10. [Dọn dẹp tài nguyên](5.10-cleanup/)
+9. [Mở rộng: bảo mật và vận hành](5.9-security/)
+10. [Chi phí và tối ưu chi phí](5.10-cost/)
+11. [Dọn dẹp tài nguyên](5.11-cleanup/)
