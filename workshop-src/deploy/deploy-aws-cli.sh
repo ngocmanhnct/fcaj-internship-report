@@ -29,6 +29,16 @@ WORK=$(mktemp -d)
 log() { printf '\n=== %s\n' "$*"; }
 none() { [ -z "$1" ] || [ "$1" = "None" ] || [ "$1" = "null" ]; }
 
+# Đã chạy phần mở rộng (deploy-security.sh) thì chạy lại script này sẽ ghi đè cấu hình bảo mật
+# (biến môi trường của Lambda, giao diện có đăng nhập). Dừng lại, trừ khi chủ động đặt ALLOW_RESET=1.
+SECURED=$(aws lambda get-function-configuration --function-name "$FN" \
+  --query 'Environment.Variables.REQUIRE_AUTH' --output text 2>/dev/null || true)
+if [ "$SECURED" = "true" ] && [ "${ALLOW_RESET:-0}" != "1" ]; then
+  echo "Hệ thống đã bật phần mở rộng (mục 5.9). Chạy deploy-security.sh để cập nhật, đừng chạy lại script này."
+  echo "Nếu thật sự muốn quay về bản cơ bản, chạy lại với ALLOW_RESET=1."
+  exit 1
+fi
+
 log "1. IAM role cho Lambda: $ROLE"
 if ! aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
   cat > "$WORK/trust.json" <<'EOF'
