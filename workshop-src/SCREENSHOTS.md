@@ -59,7 +59,8 @@ Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 - [ ] Cần bổ sung ảnh: danh sách 3 alarm (`02-alarms.png`).
 - [ ] Cần bổ sung ảnh: dashboard `rag-dashboard` có số liệu từ các lần gọi API (`03-dashboard.png`).
 - [ ] Cần bổ sung ảnh: kết quả câu truy vấn độ trễ (`04-logs-insights.png`).
-- [ ] Cần bổ sung ảnh: email cảnh báo nhận được (`05-alarm-email.png`) và lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
+- [x] Email cảnh báo (`05-alarm-email.png`, đã che Account ID, ngày 30/11).
+- [ ] Cần bổ sung ảnh: lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
 - [x] Lỗi thực tế ở bước này (đã ghi alarm giữ trạng thái lâu khi không có request, ngày 30/11).
 
 ## 5.8 Kiểm thử và đo lường

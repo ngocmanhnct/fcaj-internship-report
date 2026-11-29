@@ -107,9 +107,9 @@ Kết quả khi làm Workshop này (ngày 30/11/2026, giờ Việt Nam):
 - **Khôi phục:** đặt lại `KB_ID` đúng, API trả `200`, khoảng 6 phút sau `rag-api-5xx` về **OK** và gửi email báo đã ổn.
 
 {{% notice note %}}
-**Cần bổ sung ảnh:** email cảnh báo nhận được (`05-alarm-email.png`) và lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
+**Cần bổ sung ảnh:** lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
 {{% /notice %}}
-<!-- ![Email cảnh báo từ SNS](/images/5-Workshop/5.7-Monitoring/05-alarm-email.png) -->
+![Email cảnh báo SNS gửi khi rag-api-5xx chuyển sang ALARM (đã che Account ID và API ID)](/images/5-Workshop/5.7-Monitoring/05-alarm-email.png)
 <!-- ![Lịch sử alarm ALARM về OK](/images/5-Workshop/5.7-Monitoring/06-alarm-history.png) -->
 
 #### 6. Cảnh báo chi phí

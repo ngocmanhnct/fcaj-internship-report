@@ -107,9 +107,9 @@ Results from this workshop (30 November 2026, Vietnam time):
 - **Recovery:** with the right `KB_ID` back, the API returned `200`, and about 6 minutes later `rag-api-5xx` went back to **OK** and sent the recovery email.
 
 {{% notice note %}}
-**Screenshots to add:** the alert email (`05-alarm-email.png`) and the alarm history going from ALARM back to OK (`06-alarm-history.png`).
+**Screenshot to add:** the alarm history going from ALARM back to OK (`06-alarm-history.png`).
 {{% /notice %}}
-<!-- ![Alert email from SNS](/images/5-Workshop/5.7-Monitoring/05-alarm-email.png) -->
+![SNS alert email sent when rag-api-5xx entered ALARM (account ID and API ID hidden)](/images/5-Workshop/5.7-Monitoring/05-alarm-email.png)
 <!-- ![Alarm history from ALARM to OK](/images/5-Workshop/5.7-Monitoring/06-alarm-history.png) -->
 
 #### 6. Cost alerts
