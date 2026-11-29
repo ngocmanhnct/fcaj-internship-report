@@ -245,39 +245,63 @@ aws lambda update-function-code --function-name "$FN" --zip-file "fileb://$WORK/
 aws lambda wait function-updated-v2 --function-name "$FN"
 
 # -----------------------------------------------------------------------------
+# Data source đang dùng: ưu tiên rag-docs-nova (có parser nâng cao) nếu đã tạo ở lần chạy trước.
 DS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id "$KB_ID" \
-  --query 'dataSourceSummaries[0].dataSourceId' --output text)
+  --query "dataSourceSummaries[?name=='rag-docs-nova'].dataSourceId | [0]" --output text)
+[ "$DS_ID" = "None" ] && DS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id "$KB_ID" \
+  --query "dataSourceSummaries[?status=='AVAILABLE'].dataSourceId | [0]" --output text)
+
+wait_ingestion() {  # wait_ingestion <data source> <job>: chờ một lần Sync xong, in kết quả
+  local status=STARTING
+  while [ "$status" = STARTING ] || [ "$status" = IN_PROGRESS ]; do
+    sleep 10
+    status=$(aws bedrock-agent get-ingestion-job --knowledge-base-id "$KB_ID" --data-source-id "$1" \
+      --ingestion-job-id "$2" --query ingestionJob.status --output text)
+  done
+  aws bedrock-agent get-ingestion-job --knowledge-base-id "$KB_ID" --data-source-id "$1" --ingestion-job-id "$2" \
+    --query 'ingestionJob.statistics.[numberOfDocumentsScanned,numberOfNewDocumentsIndexed,numberOfDocumentsFailed]' \
+    --output text | awk -v s="$status" '{print "   Sync " s ": quét " $1 " file, nạp mới " $2 ", lỗi " $3}'
+}
+
 if [ "$ENABLE_FM_PARSING" = "1" ]; then
-  step "6. Parser nâng cao: Amazon Nova Lite đọc PDF scan (file .md vẫn dùng parser mặc định)"
+  step "6. Parser nâng cao: Amazon Nova Lite đọc PDF scan (file .md vẫn dùng parser mặc định, không tốn thêm)"
   KB_ROLE=$(aws bedrock-agent get-knowledge-base --knowledge-base-id "$KB_ID" --query knowledgeBase.roleArn --output text)
   aws iam put-role-policy --role-name "${KB_ROLE##*/}" --policy-name rag-kb-parsing --policy-document \
     "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"bedrock:InvokeModel\",\"Resource\":\"$NOVA_LITE\"}]}"
   aws bedrock-agent get-data-source --knowledge-base-id "$KB_ID" --data-source-id "$DS_ID" \
-    --query dataSource > "$WORK/ds.json"
+    --query dataSource --output json > "$WORK/ds.json"
   PARSING=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(((d.get("vectorIngestionConfiguration") or {}).get("parsingConfiguration") or {}).get("parsingStrategy","DEFAULT"))' "$WORK/ds.json")
-  if [ "$PARSING" != "BEDROCK_FOUNDATION_MODEL" ]; then
-    NOVA_LITE="$NOVA_LITE" python3 - "$WORK/ds.json" > "$WORK/ds-update.json" <<'PY'
+  if [ "$PARSING" = "BEDROCK_FOUNDATION_MODEL" ]; then
+    echo "   Data source $DS_ID đã dùng parser Nova Lite"
+  else
+    # Parser của một data source không sửa được sau khi tạo. Tạo data source mới trỏ vào cùng bucket, bật parser
+    # Nova Lite, Sync xong mới xóa data source cũ (xóa vector của nó; tài liệu gốc trong S3 vẫn giữ nguyên).
+    OLD_DS=$DS_ID
+    NOVA_LITE="$NOVA_LITE" python3 - "$WORK/ds.json" > "$WORK/ds-new.json" <<'PY'
 import json, os, sys
-ds = json.load(open(sys.argv[1]))
-vic = ds.get("vectorIngestionConfiguration") or {}
-vic["parsingConfiguration"] = {
+old = json.load(open(sys.argv[1]))
+chunking = (old.get("vectorIngestionConfiguration") or {}).get("chunkingConfiguration")
+ingestion = {"parsingConfiguration": {
     "parsingStrategy": "BEDROCK_FOUNDATION_MODEL",
     "bedrockFoundationModelConfiguration": {"modelArn": os.environ["NOVA_LITE"]},
-}
+}}
+if chunking:
+    ingestion["chunkingConfiguration"] = chunking
 print(json.dumps({
-    "knowledgeBaseId": ds["knowledgeBaseId"], "dataSourceId": ds["dataSourceId"], "name": ds["name"],
-    "dataSourceConfiguration": ds["dataSourceConfiguration"], "vectorIngestionConfiguration": vic,
-    "dataDeletionPolicy": ds.get("dataDeletionPolicy", "DELETE"),
+    "knowledgeBaseId": old["knowledgeBaseId"], "name": "rag-docs-nova",
+    "description": "Tai lieu noi bo, PDF doc bang Amazon Nova Lite",
+    "dataSourceConfiguration": old["dataSourceConfiguration"],
+    "vectorIngestionConfiguration": ingestion, "dataDeletionPolicy": "DELETE",
 }))
 PY
-    if aws bedrock-agent update-data-source --cli-input-json "file://$WORK/ds-update.json" >/dev/null 2>"$WORK/ds-err.txt"; then
-      echo "   Đã bật parser Nova Lite cho data source $DS_ID"
-    else
-      echo "   Không bật được parser nâng cao trên data source hiện có: $(grep -m1 -o 'An error occurred.*' "$WORK/ds-err.txt" || tail -1 "$WORK/ds-err.txt")"
-      echo "   Bỏ qua bước này; PDF scan sẽ không đọc được (xem mục 5.9)."
-    fi
-  else
-    echo "   Data source đã dùng parser Nova Lite"
+    DS_ID=$(aws bedrock-agent create-data-source --cli-input-json "file://$WORK/ds-new.json" \
+      --query dataSource.dataSourceId --output text)
+    echo "   Đã tạo data source rag-docs-nova ($DS_ID), Sync lần đầu…"
+    JOB=$(aws bedrock-agent start-ingestion-job --knowledge-base-id "$KB_ID" --data-source-id "$DS_ID" \
+      --query ingestionJob.ingestionJobId --output text)
+    wait_ingestion "$DS_ID" "$JOB"
+    aws bedrock-agent delete-data-source --knowledge-base-id "$KB_ID" --data-source-id "$OLD_DS" >/dev/null
+    echo "   Đã xóa data source cũ $OLD_DS"
   fi
 fi
 
