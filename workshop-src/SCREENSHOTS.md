@@ -26,7 +26,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.4-Knowledge-Base/`
 - [ ] Cần bổ sung ảnh: trang chi tiết Knowledge Base, thấy embeddings model là Cohere Embed Multilingual v3 và vector store là Amazon S3 Vectors (`03-kb-config.png`).
 - [ ] Cần bổ sung ảnh: lịch sử Sync hoàn tất, thấy số tài liệu đã nạp (`04-sync-complete.png`).
 - [ ] Cần bổ sung ảnh: một câu trả lời trên console có mở chi tiết nguồn (`05-kb-test.png`).
-- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+- [x] Lỗi thực tế ở bước này (đã ghi quota bằng 0 và lỗi một file Sync thất bại, ngày 29/11).
 
 ## 5.5 Bước 2: Backend với Lambda và HTTP API
 
@@ -67,9 +67,10 @@ Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
 - [ ] Cần bổ sung ảnh: kết quả chạy kiểm thử đơn vị trên máy bạn (`01-unit-tests.png`).
-- [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200 và 429) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17 (`03-knowledge-update.png`).
-- [ ] Cần bổ sung: bảng kết quả đo thực tế: số ca đúng trên 11, độ trễ trung bình, p90, chậm nhất (giây), số mã 200/429 ở ca 16, kèm ảnh kết quả Logs Insights.
-- [ ] Cần bổ sung: những lần đã sửa (nếu có): câu nào chưa đạt, đã sửa gì, kết quả sau khi sửa.
+- [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`).
+- [ ] Cần bổ sung ảnh: kết quả câu truy vấn độ trễ trong Logs Insights (`04-logs-insights-latency.png`).
+- [x] Bảng kết quả đo thực tế (đã điền ngày 29/11; ảnh Logs Insights ở dòng trên).
+- [x] Những lần đã sửa (đã điền ngày 29/11).
 
 ## 5.9 Chi phí và tối ưu chi phí
 
