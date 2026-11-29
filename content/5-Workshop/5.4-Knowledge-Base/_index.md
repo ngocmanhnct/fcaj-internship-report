@@ -41,15 +41,14 @@ Do not upload the file in `upload-later/` yet. It is used to test knowledge upda
 
 #### 3. Create the Knowledge Base
 
-1. Open **Amazon Bedrock** → **Knowledge Bases** → **Create** → **Knowledge Base with vector store**.
-2. **Knowledge Base name**: `rag-company-kb`.
-3. **IAM permissions**: select **Create and use a new service role**. Bedrock creates a role that can read the documents bucket and write to the vector store.
-4. **Data source type**: select **Amazon S3** → **Next**.
-5. **S3 URI**: click **Browse S3** and select the `rag-docs-<name>-<number>` bucket.
-6. **Chunking strategy**: keep **Default chunking** (about 300 tokens per chunk) → **Next**.
-7. **Embeddings model**: select **Cohere Embed Multilingual v3**.
-8. **Vector store**: select **Quick create a new vector store** → **Amazon S3 Vectors**.
-9. **Next** → review the settings → **Create Knowledge Base**. Creation takes a few minutes.
+1. Open **Amazon Bedrock** → **Knowledge Bases** → open the **Create Managed KB** menu → select **Unstructured Vector Store KB** (a Knowledge Base with a vector store for text documents).
+2. Details page: **Knowledge Base name** `rag-company-kb`; **IAM permissions**: select **Create and use a new service role** (Bedrock creates a role that can read the documents bucket and write to the vector store); **Data source**: select **Amazon S3** → **Next**.
+3. Data source page: **S3 URI**: click **Browse S3** and select the `rag-docs-<name>-<number>` bucket; keep the default parser and **Default chunking** (about 300 tokens per chunk) → **Next**.
+4. Embeddings and vector store page: under **Embeddings model**, click **Select model** and choose **Cohere** → **Embed Multilingual v3**, inference type **On-demand**.
+5. **Vector store**: select **Quick create a new vector store** → **Amazon S3 Vectors** → **Next**.
+6. **Review** page: check the settings → **Create Knowledge Base**. Creation takes a few minutes.
+
+The Bedrock console changes often. If the button names in your console differ, choose: a Knowledge Base with a vector store, an Amazon S3 data source, the Cohere Embed Multilingual v3 embeddings model and the Amazon S3 Vectors vector store.
 
 Why S3 Vectors: Amazon OpenSearch Serverless has a fixed baseline cost even when nobody asks anything, while S3 Vectors charges only for storage and queries. For a small document set and low traffic, S3 Vectors is far cheaper; the trade-off is slightly higher query latency, which is acceptable for a chat application.
 
@@ -106,10 +105,8 @@ Expected result: the answers give the exact figures from the documents (12 days,
 | Model access error | Check the model pages in the **Model catalog**; the account must be able to use both Cohere Embed Multilingual v3 and Amazon Nova Lite. |
 | Sync fails or skips files | Check that the file formats are supported and that the bucket is in the same Region as the Knowledge Base. |
 | The test answer says nothing was found | The data has not been synced or the sync is not finished; check the sync history. |
-
-{{% notice note %}}
-**To add:** any real problem you hit in this step and how you solved it.
-{{% /notice %}}
+| Sync fails with "AWS Marketplace subscription cannot be completed"; a test query fails with "The knowledge base IAM role is not authorized to invoke the embedding model" although the role has `bedrock:InvokeModel`; calling Nova Lite fails with `ThrottlingException` "Too many tokens per day" | The account's on-demand model quotas are 0. Open **Service Quotas** → **Amazon Bedrock** and look for "On-demand model inference requests per minute for Amazon Nova Lite" and "... for Cohere Embed Multilingual". If they are 0 and cannot be adjusted, open an AWS Support case (type Account, category Service Quotas) with the Region and quota names. This account hit exactly this problem during the workshop; a little over an hour after the case was opened, the quotas had values (Nova Lite 20 requests per minute, Cohere 200 requests per minute) even though the case had no reply yet. |
+| One file shows **FAILED** "The server encountered an internal error while processing the request" and syncing again does not help | Upload the same file again (creating a new version), then sync. During the workshop, `huong-dan-it.md` failed this way after the syncs that ran while the quotas were 0; uploading it again fixed it. Check the status of each file with `aws bedrock-agent list-knowledge-base-documents`. |
 
 #### Cost of this step
 

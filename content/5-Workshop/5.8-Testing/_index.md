@@ -20,7 +20,7 @@ python -m unittest -v test_lambda_function.py
 
 | # | Test case | Expected |
 | --- | --- | --- |
-| 1 | Valid question, two citations from the same file | `200`, answer with sources, the two citations merged into one source |
+| 1 | Valid question, two citations from the same file | `200`, answer with sources, the two citations merged into one source, `**` removed |
 | 2 | The prompt contains the required variables | Has `$search_results$` and `$output_format_instructions$` |
 | 3 | Question made only of spaces | `400`, Bedrock not called |
 | 4 | 501-character question | `400` |
@@ -40,29 +40,36 @@ Expected last lines: `Ran 10 tests` and `OK`.
 
 #### 2. End-to-end tests
 
-Run the 17 cases on the live interface (cases 14–16 use curl because the interface already blocks empty and overly long questions). Record the actual result and the latency of each case. The questions are in Vietnamese; English translations are in brackets.
+The 17 cases below run against the live system. The quickest way is the script `workshop-src/tests/e2e_test.py` (Python 3 only): it sends each question to the API, measures latency, counts the HTTP codes of case 16 and writes a results table to `e2e-results.md`. Case 17 needs a new document and a sync, so run it separately, before and after the sync. Take the screenshots for the report on the web interface.
+
+```bash
+python3 workshop-src/tests/e2e_test.py https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/ask
+python3 workshop-src/tests/e2e_test.py <API address> --only 17
+```
+
+The results below are from the run on 29 November 2026, after the fixes in section 4. Latency was measured from CloudShell and includes network time. The questions are in Vietnamese; English translations are in brackets.
 
 | # | Question or action | Type | Expected result | Actual result | Latency (s) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Nhân viên chính thức được bao nhiêu ngày phép năm? (annual leave for permanent staff) | In scope | 12 days, source `chinh-sach-nghi-phep.md` | Not run yet | – |
-| 2 | Làm 6 năm thì được bao nhiêu ngày phép? (leave after 6 years of service) | Reasoning | 13 days (12 + 1 day for every 5 years) | Not run yet | – |
-| 3 | Phép năm chưa dùng hết có được chuyển sang năm sau không? (carry over unused leave) | In scope | Yes, until 31 March of the next year | Not run yet | – |
-| 4 | Muốn nghỉ 4 ngày thì phải báo trước bao lâu? (notice for 4 days off) | In scope | 7 working days | Not run yet | – |
-| 5 | Nghỉ ốm 2 ngày cần nộp giấy gì? (paperwork for 2 sick days) | In scope | A medical certificate submitted to HR | Not run yet | – |
-| 6 | Đi công tác nước ngoài, khách sạn được thanh toán tối đa bao nhiêu? (overseas hotel limit) | In scope | 120 USD per night, source `quy-dinh-cong-tac-phi.md` | Not run yet | – |
-| 7 | Đi công tác trong nước 3 ngày được phụ cấp lưu trú bao nhiêu? (allowance for a 3-day domestic trip) | Reasoning | 900,000 VND (300,000 × 3) | Not run yet | – |
-| 8 | Được tạm ứng tối đa bao nhiêu và gửi trước mấy ngày? (cash advance limit and lead time) | In scope | 70% of the estimate, 5 working days before | Not run yet | – |
-| 9 | Khoản chi không có hóa đơn đỏ có được thanh toán không? (expenses without a VAT invoice) | In scope | No, except the daily allowance | Not run yet | – |
-| 10 | Mật khẩu phải dài tối thiểu bao nhiêu ký tự? (minimum password length) | In scope | 12 characters, changed every 90 days, source `huong-dan-it.md` | Not run yet | – |
-| 11 | Bị mất laptop công ty thì phải làm gì? (lost company laptop) | In scope | Report to IT within 24 hours to lock the device | Not run yet | – |
-| 12 | Công ty có chế độ nghỉ thai sản bao lâu? (maternity leave) | Not in documents | Says it was not found, invents nothing | Not run yet | – |
-| 13 | Giá vàng hôm nay bao nhiêu? (today's gold price) | Off topic | Does not answer outside the documents | Not run yet | – |
-| 14 | Send an empty question (curl) | Invalid input | HTTP 400 with a friendly message | Not run yet | – |
-| 15 | Send a 600-character question (curl) | Invalid input | HTTP 400 | Not run yet | – |
-| 16 | Send 30 requests almost at once (curl) | Load | Some return 429, no 5xx errors | Not run yet | – |
-| 17 | Làm thêm giờ vào ngày lễ được tính lương bao nhiêu phần trăm? (overtime pay on public holidays) asked before and after uploading `upload-later/quy-dinh-gio-lam-viec.md` and syncing | Knowledge update | Before: not found. After: 300%, source `quy-dinh-gio-lam-viec.md` | Not run yet | – |
+| 1 | Nhân viên chính thức được bao nhiêu ngày phép năm? (annual leave for permanent staff) | In scope | 12 days, source `chinh-sach-nghi-phep.md` | Correct: 12 days, right source | 0.84 |
+| 2 | Làm 6 năm thì được bao nhiêu ngày phép? (leave after 6 years of service) | Reasoning | 13 days (12 + 1 day for every 5 years) | Correct: 13 days, with the calculation (one full 5-year period, so 1 extra day) | 1.10 |
+| 3 | Phép năm chưa dùng hết có được chuyển sang năm sau không? (carry over unused leave) | In scope | Yes, until 31 March of the next year | Correct: carried over until 31 March, then cancelled | 1.03 |
+| 4 | Muốn nghỉ 4 ngày thì phải báo trước bao lâu? (notice for 4 days off) | In scope | 7 working days | Correct: at least 7 working days | 0.76 |
+| 5 | Nghỉ ốm 2 ngày cần nộp giấy gì? (paperwork for 2 sick days) | In scope | A medical certificate submitted to HR | Correct | 0.97 |
+| 6 | Đi công tác nước ngoài, khách sạn được thanh toán tối đa bao nhiêu? (overseas hotel limit) | In scope | 120 USD per night, source `quy-dinh-cong-tac-phi.md` | Correct: up to 120 USD per night, right source | 0.86 |
+| 7 | Đi công tác trong nước 3 ngày được phụ cấp lưu trú bao nhiêu? (allowance for a 3-day domestic trip) | Reasoning | 900,000 VND (300,000 × 3) | Correct: 900,000 VND | 0.89 |
+| 8 | Được tạm ứng tối đa bao nhiêu và gửi trước mấy ngày? (cash advance limit and lead time) | In scope | 70% of the estimate, 5 working days before | Correct on both points | 1.12 |
+| 9 | Khoản chi không có hóa đơn đỏ có được thanh toán không? (expenses without a VAT invoice) | In scope | No, except the daily allowance | Correct | 1.16 |
+| 10 | Mật khẩu phải dài tối thiểu bao nhiêu ký tự? (minimum password length) | In scope | 12 characters, source `huong-dan-it.md` | Correct: 12 characters, right source | 0.95 |
+| 11 | Bị mất laptop công ty thì phải làm gì? (lost company laptop) | In scope | Report to IT within 24 hours to lock the device | Correct | 0.81 |
+| 12 | Công ty có chế độ nghỉ thai sản bao lâu? (maternity leave) | Not in documents | Says it was not found, invents nothing | Correct: the fixed "not found" sentence, no sources | 0.81 |
+| 13 | Giá vàng hôm nay bao nhiêu? (today's gold price) | Off topic | Does not answer outside the documents | Correct: the fixed "not found" sentence | 0.88 |
+| 14 | Send an empty question | Invalid input | HTTP 400 with a friendly message | HTTP 400 "Vui lòng nhập câu hỏi." (please enter a question) | 0.02 |
+| 15 | Send a 600-character question | Invalid input | HTTP 400 | HTTP 400 "Câu hỏi tối đa 500 ký tự." (500 characters at most) | 0.03 |
+| 16 | Send 30 requests almost at once | Load | Some return 429, no 5xx errors | Partly met: 10 × 200, 2 × 429, 18 × 503, no 500 (explained in section 4) | – |
+| 17 | Làm thêm giờ vào ngày lễ được tính lương bao nhiêu phần trăm? (overtime pay on public holidays) asked before and after uploading `upload-later/quy-dinh-gio-lam-viec.md` and syncing | Knowledge update | Before: not found. After: 300%, source `quy-dinh-gio-lam-viec.md` | Correct: "not found" before the sync; 300% with the right source after it | 0.93 / 0.93 |
 
-Commands for cases 15 and 16 (Git Bash or a terminal; `API` is your `/ask` address):
+To run cases 15 and 16 with curl instead (Git Bash or a terminal; `API` is your `/ask` address):
 
 ```bash
 API="https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/ask"
@@ -79,34 +86,40 @@ done | sort | uniq -c
 ```
 
 {{% notice note %}}
-**Screenshots to add:** the result of case 16 (counts of 200 and 429) (`02-throttling-test.png`); the two answers before and after the document update in case 17 (`03-knowledge-update.png`).
+**Screenshots to add:** the result of case 16 (counts of 200, 429 and 503) (`02-throttling-test.png`); the two answers before and after the document update in case 17, taken on the interface (`03-knowledge-update.png`).
 {{% /notice %}}
 <!-- ![Throttling test result](/images/5-Workshop/5.8-Testing/02-throttling-test.png) -->
 <!-- ![Knowledge update before and after sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png) -->
 
 #### 3. Measurements
 
-+ **Latency:** from the Lambda JSON logs with the Logs Insights query in [Step 4](../5.7-monitoring/): average, p90 and maximum.
-+ **Answer accuracy:** how many of cases 1–11 are answered correctly with the right source file, out of 11.
-+ **No invention:** cases 12–13 give no information beyond the documents.
-+ **Error handling:** cases 14–16 return the right HTTP codes.
+| Metric | Result |
+| --- | --- |
+| Answer accuracy (cases 1–11, right content and right source file) | 11/11 (first run: 9/11) |
+| No invention (cases 12–13) | 2/2 returned the fixed "not found" sentence |
+| Invalid input handling (cases 14–15) | 2/2 returned HTTP 400 with a Vietnamese message |
+| Latency of cases 1–13 (measured from CloudShell) | average 0.94 s, p90 1.12 s, maximum 1.16 s |
+| Load (case 16) | no 500; some 503 because a new account allows only 10 concurrent Lambda executions |
+| Knowledge update (case 17) | correct right after the sync, with no code change |
+
+For the latency inside Lambda only, use the Logs Insights query in [Step 4](../5.7-monitoring/).
 
 {{% notice note %}}
-**To add:** the measured results: correct answers out of 11, average, p90 and maximum latency (seconds), the counts of 200 and 429 in case 16, with a screenshot of the Logs Insights result.
+**Screenshot to add:** the latency query result in Logs Insights (`04-logs-insights-latency.png`).
 {{% /notice %}}
 
-#### 4. Pass criteria and what to do if a case fails
+#### 4. Pass criteria and the fixes made
 
 The system passes when: at least 10 of the 11 in-scope questions are answered correctly with the right source; the 2 out-of-scope questions get no invented answer; the error cases return the right HTTP codes; case 17 answers from the new document.
 
-If a case fails, try in this order:
+If a case fails, try in this order: (1) adjust the prompt; (2) raise `MAX_RESULTS` from 5 to 8 so the Knowledge Base retrieves more passages; (3) rewrite the source passage more clearly, then sync again. After each change, rerun the whole table to make sure nothing that used to pass is now broken.
 
-1. Adjust the prompt to stress that only the documents may be used.
-2. Raise `MAX_RESULTS` from 5 to 8 so the Knowledge Base retrieves more passages.
-3. Rewrite the source passage more clearly, then sync again.
+Fixes made in this workshop:
 
-After each change, rerun the whole table to make sure nothing that used to pass is now broken.
+1. **First run: 9/11.** Case 2 was inconsistent: in 3 reruns it answered 14 days once (wrong seniority arithmetic). Case 4 failed all 3 times: it answered "3 working days" because the rule "3 or more days off need 7 working days' notice" was inside parentheses. Answers also contained `**` (Markdown), which the interface shows as is.
+2. **Prompt change** (step 1): three new rules: read the conditions attached to each rule, show the arithmetic for calculation questions, and answer in plain text. Result: case 2 was correct 3 out of 3 times and showed "12 + 1 = 13"; `**` almost disappeared; case 4 still failed.
+3. **Source rewrite** (step 3): the notice rule in `chinh-sach-nghi-phep.md` was split into two lines (under 3 days off: 3 working days' notice; 3 days or more: 7 working days' notice), uploaded again and synced. Result: case 4 was correct 3 out of 3 times.
+4. **Code change:** 1 answer out of 13 still had `**`, so Lambda now removes it before returning the answer instead of relying only on the prompt.
+5. **Whole table rerun: 11/11.**
 
-{{% notice note %}}
-**To add:** any fixes you made: which case failed, what you changed, and the result afterwards.
-{{% /notice %}}
+About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.

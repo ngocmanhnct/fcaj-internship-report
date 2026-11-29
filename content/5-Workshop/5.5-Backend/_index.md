@@ -217,7 +217,8 @@ def lambda_handler(event, context):
         return _response(504, {"error": "Hệ thống phản hồi quá lâu, vui lòng thử lại."})
 
     # 6. Lấy câu trả lời và danh sách nguồn rồi trả về.
-    answer = ((result.get("output") or {}).get("text") or "").strip() or NOT_FOUND_ANSWER
+    #    Giao diện hiển thị văn bản thuần, nên bỏ dấu ** nếu model vẫn dùng Markdown.
+    answer = ((result.get("output") or {}).get("text") or "").replace("**", "").strip() or NOT_FOUND_ANSWER
     sources = _extract_sources(result.get("citations") or [])
     _log(
         "answered",

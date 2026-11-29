@@ -46,7 +46,7 @@ def http_event(body, base64_encoded=False):
 
 
 SAMPLE_RESPONSE = {
-    "output": {"text": "Nhân viên chính thức được hưởng 12 ngày phép năm."},
+    "output": {"text": "Nhân viên chính thức được hưởng **12 ngày phép năm**."},
     "citations": [
         {
             "generatedResponsePart": {
@@ -106,6 +106,7 @@ class LambdaHandlerTests(unittest.TestCase):
 
         self.assertEqual(status, 200)
         self.assertIn("12 ngày", body["answer"])
+        self.assertNotIn("**", body["answer"])  # bỏ ký hiệu Markdown trước khi trả về
         self.assertEqual(len(body["sources"]), 1)
         self.assertEqual(body["sources"][0]["file"], "chinh-sach-nghi-phep.md")
         self.assertNotIn("   ", body["sources"][0]["excerpt"])  # khoảng trắng thừa đã được gọn lại

@@ -41,15 +41,14 @@ Chưa tải file trong thư mục `upload-later/`. File đó dùng để thử t
 
 #### 3. Tạo Knowledge Base
 
-1. Mở **Amazon Bedrock** → **Knowledge Bases** → **Create** → **Knowledge Base with vector store**.
-2. **Knowledge Base name**: `rag-company-kb`.
-3. **IAM permissions**: chọn **Create and use a new service role**. Bedrock tự tạo role được đọc bucket tài liệu và ghi vào vector store.
-4. **Data source type**: chọn **Amazon S3** → **Next**.
-5. **S3 URI**: bấm **Browse S3**, chọn bucket `rag-docs-<tên>-<số>`.
-6. **Chunking strategy**: giữ **Default chunking** (mỗi đoạn khoảng 300 token) → **Next**.
-7. **Embeddings model**: chọn **Cohere Embed Multilingual v3**.
-8. **Vector store**: chọn **Quick create a new vector store** → **Amazon S3 Vectors**.
-9. **Next** → kiểm tra lại cấu hình → **Create Knowledge Base**. Quá trình tạo mất vài phút.
+1. Mở **Amazon Bedrock** → **Knowledge Bases** → mở menu **Create Managed KB** → chọn **Unstructured Vector Store KB** (Knowledge Base dùng vector store cho tài liệu dạng văn bản).
+2. Trang thông tin chung: **Knowledge Base name** đặt `rag-company-kb`; **IAM permissions** chọn **Create and use a new service role** (Bedrock tự tạo role được đọc bucket tài liệu và ghi vào vector store); **Data source** chọn **Amazon S3** → **Next**.
+3. Trang data source: **S3 URI** bấm **Browse S3**, chọn bucket `rag-docs-<tên>-<số>`; giữ parser mặc định và **Default chunking** (mỗi đoạn khoảng 300 token) → **Next**.
+4. Trang embedding và vector store: ở **Embeddings model** bấm **Select model**, chọn **Cohere** → **Embed Multilingual v3**, kiểu gọi **On-demand**.
+5. **Vector store**: chọn **Quick create a new vector store** → **Amazon S3 Vectors** → **Next**.
+6. Trang **Review**: kiểm tra lại cấu hình → **Create Knowledge Base**. Quá trình tạo mất vài phút.
+
+Giao diện Bedrock thay đổi khá thường xuyên. Nếu tên nút trên console của bạn khác, cứ chọn: Knowledge Base dùng vector store, data source Amazon S3, embedding Cohere Embed Multilingual v3, vector store Amazon S3 Vectors.
 
 Vì sao chọn S3 Vectors: Amazon OpenSearch Serverless có phí nền cố định kể cả khi không ai hỏi, còn S3 Vectors chỉ tính theo dung lượng lưu và số lần truy vấn. Với lượng tài liệu và lượt hỏi nhỏ, S3 Vectors rẻ hơn rất nhiều; đổi lại độ trễ truy vấn cao hơn một chút, vẫn chấp nhận được với ứng dụng chat.
 
@@ -106,10 +105,8 @@ Kết quả mong đợi: câu trả lời nêu đúng con số trong tài liệu
 | Báo không có quyền dùng model | Kiểm tra trang của model trong **Model catalog**; tài khoản phải dùng được cả Cohere Embed Multilingual v3 và Amazon Nova Lite. |
 | Sync báo lỗi hoặc bỏ qua file | Kiểm tra định dạng file được hỗ trợ và bucket cùng Region với Knowledge Base. |
 | Hỏi thử nhưng trợ lý trả lời không tìm thấy | Chưa Sync hoặc Sync chưa xong; xem lại lịch sử Sync. |
-
-{{% notice note %}}
-**Cần bổ sung:** lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
-{{% /notice %}}
+| Sync báo "AWS Marketplace subscription cannot be completed"; hỏi thử báo "The knowledge base IAM role is not authorized to invoke the embedding model" dù role đã có quyền `bedrock:InvokeModel`; gọi Nova Lite báo `ThrottlingException` "Too many tokens per day" | Quota on-demand của model trong tài khoản đang bằng 0. Vào **Service Quotas** → **Amazon Bedrock**, tìm "On-demand model inference requests per minute for Amazon Nova Lite" và "... for Cohere Embed Multilingual". Nếu bằng 0 và không có nút yêu cầu tăng, mở case với AWS Support (loại Account, nhóm Service Quotas), ghi rõ Region và tên quota. Khi làm Workshop này, tài khoản gặp đúng lỗi này; hơn một giờ sau khi mở case, quota có giá trị (Nova Lite 20 request/phút, Cohere 200 request/phút) dù case chưa có phản hồi. |
+| Một file báo **FAILED** "The server encountered an internal error while processing the request", Sync lại vẫn lỗi | Upload lại chính file đó (tạo phiên bản mới) rồi Sync. Khi làm Workshop này, file `huong-dan-it.md` bị lỗi này sau các lần Sync thất bại lúc quota còn bằng 0; upload lại thì nạp được. Xem trạng thái từng file bằng lệnh `aws bedrock-agent list-knowledge-base-documents`. |
 
 #### Chi phí của bước này
 

@@ -20,7 +20,7 @@ python -m unittest -v test_lambda_function.py
 
 | # | Ca kiểm thử | Mong đợi |
 | --- | --- | --- |
-| 1 | Câu hỏi hợp lệ, hai trích dẫn cùng một file | `200`, câu trả lời có nguồn, hai trích dẫn được gộp thành một nguồn |
+| 1 | Câu hỏi hợp lệ, hai trích dẫn cùng một file | `200`, câu trả lời có nguồn, hai trích dẫn được gộp thành một nguồn, dấu `**` bị bỏ |
 | 2 | Prompt có đủ biến bắt buộc | Có `$search_results$` và `$output_format_instructions$` |
 | 3 | Câu hỏi chỉ có khoảng trắng | `400`, không gọi Bedrock |
 | 4 | Câu hỏi 501 ký tự | `400` |
@@ -40,29 +40,36 @@ Kết quả mong đợi ở dòng cuối: `Ran 10 tests` và `OK`.
 
 #### 2. Kiểm thử đầu cuối
 
-Chạy 17 ca trên giao diện thật (ca 14–16 dùng curl vì giao diện đã chặn sẵn câu hỏi rỗng và câu hỏi quá dài). Mỗi ca ghi kết quả thực tế và độ trễ.
+17 ca dưới đây chạy trên hệ thống thật. Cách nhanh nhất là dùng script `workshop-src/tests/e2e_test.py` (chỉ cần Python 3): script gửi từng câu hỏi tới API, đo độ trễ, đếm mã HTTP của ca 16 và ghi bảng kết quả `e2e-results.md`. Ca 17 cần upload tài liệu mới rồi Sync nên chạy riêng, trước và sau khi Sync. Ảnh minh họa cho báo cáo thì chụp trên giao diện web.
+
+```bash
+python3 workshop-src/tests/e2e_test.py https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/ask
+python3 workshop-src/tests/e2e_test.py <địa chỉ API> --only 17
+```
+
+Kết quả dưới đây là lần chạy ngày 29/11/2026 sau khi đã sửa (xem mục 4); độ trễ đo từ CloudShell, tính cả thời gian mạng.
 
 | # | Câu hỏi hoặc thao tác | Loại | Kết quả mong đợi | Kết quả thực tế | Độ trễ (giây) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Nhân viên chính thức được bao nhiêu ngày phép năm? | Trong phạm vi | 12 ngày, nguồn `chinh-sach-nghi-phep.md` | Chưa chạy | – |
-| 2 | Làm 6 năm thì được bao nhiêu ngày phép? | Suy luận | 13 ngày (12 + 1 ngày cho mỗi 5 năm) | Chưa chạy | – |
-| 3 | Phép năm chưa dùng hết có được chuyển sang năm sau không? | Trong phạm vi | Được, tối đa đến 31/03 năm sau | Chưa chạy | – |
-| 4 | Muốn nghỉ 4 ngày thì phải báo trước bao lâu? | Trong phạm vi | 7 ngày làm việc | Chưa chạy | – |
-| 5 | Nghỉ ốm 2 ngày cần nộp giấy gì? | Trong phạm vi | Giấy xác nhận của cơ sở y tế cho phòng Nhân sự | Chưa chạy | – |
-| 6 | Đi công tác nước ngoài, khách sạn được thanh toán tối đa bao nhiêu? | Trong phạm vi | 120 USD/đêm, nguồn `quy-dinh-cong-tac-phi.md` | Chưa chạy | – |
-| 7 | Đi công tác trong nước 3 ngày được phụ cấp lưu trú bao nhiêu? | Suy luận | 900.000 VNĐ (300.000 × 3) | Chưa chạy | – |
-| 8 | Được tạm ứng tối đa bao nhiêu và gửi trước mấy ngày? | Trong phạm vi | 70% dự toán, trước 5 ngày làm việc | Chưa chạy | – |
-| 9 | Khoản chi không có hóa đơn đỏ có được thanh toán không? | Trong phạm vi | Không, trừ phụ cấp lưu trú | Chưa chạy | – |
-| 10 | Mật khẩu phải dài tối thiểu bao nhiêu ký tự? | Trong phạm vi | 12 ký tự, đổi 90 ngày/lần, nguồn `huong-dan-it.md` | Chưa chạy | – |
-| 11 | Bị mất laptop công ty thì phải làm gì? | Trong phạm vi | Báo IT trong vòng 24 giờ để khóa thiết bị | Chưa chạy | – |
-| 12 | Công ty có chế độ nghỉ thai sản bao lâu? | Ngoài tài liệu | Nói rõ không tìm thấy, không tự bịa | Chưa chạy | – |
-| 13 | Giá vàng hôm nay bao nhiêu? | Ngoài chủ đề | Không trả lời ngoài tài liệu | Chưa chạy | – |
-| 14 | Gửi câu hỏi rỗng (curl) | Đầu vào lỗi | HTTP 400 và thông báo dễ hiểu | Chưa chạy | – |
-| 15 | Gửi câu hỏi dài 600 ký tự (curl) | Đầu vào lỗi | HTTP 400 | Chưa chạy | – |
-| 16 | Gửi 30 request gần như cùng lúc (curl) | Tải | Một phần trả 429, không có lỗi 5xx | Chưa chạy | – |
-| 17 | Làm thêm giờ vào ngày lễ được tính lương bao nhiêu phần trăm? Hỏi trước và sau khi upload `upload-later/quy-dinh-gio-lam-viec.md` và Sync | Cập nhật kiến thức | Trước: không tìm thấy. Sau: 300%, nguồn `quy-dinh-gio-lam-viec.md` | Chưa chạy | – |
+| 1 | Nhân viên chính thức được bao nhiêu ngày phép năm? | Trong phạm vi | 12 ngày, nguồn `chinh-sach-nghi-phep.md` | Đúng: 12 ngày phép năm, nguồn đúng | 0,84 |
+| 2 | Làm 6 năm thì được bao nhiêu ngày phép? | Suy luận | 13 ngày (12 + 1 ngày cho mỗi 5 năm) | Đúng: 13 ngày, có nêu cách tính (đủ 1 kỳ 5 năm nên cộng 1 ngày) | 1,10 |
+| 3 | Phép năm chưa dùng hết có được chuyển sang năm sau không? | Trong phạm vi | Được, tối đa đến 31/03 năm sau | Đúng: chuyển được đến hết 31/03 năm sau, quá hạn bị hủy | 1,03 |
+| 4 | Muốn nghỉ 4 ngày thì phải báo trước bao lâu? | Trong phạm vi | 7 ngày làm việc | Đúng: ít nhất 7 ngày làm việc | 0,76 |
+| 5 | Nghỉ ốm 2 ngày cần nộp giấy gì? | Trong phạm vi | Giấy xác nhận của cơ sở y tế cho phòng Nhân sự | Đúng | 0,97 |
+| 6 | Đi công tác nước ngoài, khách sạn được thanh toán tối đa bao nhiêu? | Trong phạm vi | 120 USD/đêm, nguồn `quy-dinh-cong-tac-phi.md` | Đúng: tối đa 120 USD/đêm, nguồn đúng | 0,86 |
+| 7 | Đi công tác trong nước 3 ngày được phụ cấp lưu trú bao nhiêu? | Suy luận | 900.000 VNĐ (300.000 × 3) | Đúng: 900.000 VNĐ | 0,89 |
+| 8 | Được tạm ứng tối đa bao nhiêu và gửi trước mấy ngày? | Trong phạm vi | 70% dự toán, trước 5 ngày làm việc | Đúng cả hai ý | 1,12 |
+| 9 | Khoản chi không có hóa đơn đỏ có được thanh toán không? | Trong phạm vi | Không, trừ phụ cấp lưu trú | Đúng | 1,16 |
+| 10 | Mật khẩu phải dài tối thiểu bao nhiêu ký tự? | Trong phạm vi | 12 ký tự, nguồn `huong-dan-it.md` | Đúng: 12 ký tự, nguồn đúng | 0,95 |
+| 11 | Bị mất laptop công ty thì phải làm gì? | Trong phạm vi | Báo IT trong vòng 24 giờ để khóa thiết bị | Đúng | 0,81 |
+| 12 | Công ty có chế độ nghỉ thai sản bao lâu? | Ngoài tài liệu | Nói rõ không tìm thấy, không tự bịa | Đúng: trả câu "không tìm thấy" cố định, không có nguồn | 0,81 |
+| 13 | Giá vàng hôm nay bao nhiêu? | Ngoài chủ đề | Không trả lời ngoài tài liệu | Đúng: trả câu "không tìm thấy" cố định | 0,88 |
+| 14 | Gửi câu hỏi rỗng | Đầu vào lỗi | HTTP 400 và thông báo dễ hiểu | HTTP 400 "Vui lòng nhập câu hỏi." | 0,02 |
+| 15 | Gửi câu hỏi dài 600 ký tự | Đầu vào lỗi | HTTP 400 | HTTP 400 "Câu hỏi tối đa 500 ký tự." | 0,03 |
+| 16 | Gửi 30 request gần như cùng lúc | Tải | Một phần trả 429, không có lỗi 5xx | Đạt một phần: 10 × 200, 2 × 429, 18 × 503, không có 500 (giải thích ở mục 4) | – |
+| 17 | Làm thêm giờ vào ngày lễ được tính lương bao nhiêu phần trăm? Hỏi trước và sau khi upload `upload-later/quy-dinh-gio-lam-viec.md` và Sync | Cập nhật kiến thức | Trước: không tìm thấy. Sau: 300%, nguồn `quy-dinh-gio-lam-viec.md` | Đúng: trước Sync trả "không tìm thấy"; sau Sync trả 300%, nguồn đúng | 0,93 / 0,93 |
 
-Lệnh cho ca 15 và 16 (chạy trong Git Bash hoặc terminal, `API` là địa chỉ `/ask` của bạn):
+Nếu muốn tự chạy ca 15 và 16 bằng curl (Git Bash hoặc terminal, `API` là địa chỉ `/ask` của bạn):
 
 ```bash
 API="https://<api-id>.execute-api.ap-southeast-2.amazonaws.com/ask"
@@ -79,34 +86,40 @@ done | sort | uniq -c
 ```
 
 {{% notice note %}}
-**Cần bổ sung ảnh:** kết quả ca 16 (số lượng mã 200 và 429) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17 (`03-knowledge-update.png`).
+**Cần bổ sung ảnh:** kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`).
 {{% /notice %}}
 <!-- ![Kết quả kiểm thử throttling](/images/5-Workshop/5.8-Testing/02-throttling-test.png) -->
 <!-- ![Cập nhật kiến thức trước và sau khi Sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png) -->
 
 #### 3. Đo lường
 
-+ **Độ trễ:** lấy từ log JSON của Lambda bằng câu truy vấn Logs Insights ở [Bước 4](../5.7-monitoring/): trung bình, p90 và chậm nhất.
-+ **Tỷ lệ trả lời đúng:** số ca 1–11 trả lời đúng và trích dẫn đúng file, trên 11.
-+ **Không bịa:** ca 12–13 không đưa ra thông tin ngoài tài liệu.
-+ **Xử lý lỗi:** ca 14–16 trả đúng mã HTTP.
+| Chỉ số | Kết quả |
+| --- | --- |
+| Tỷ lệ trả lời đúng (ca 1–11, đúng nội dung và đúng file nguồn) | 11/11 (lần chạy đầu: 9/11) |
+| Không bịa (ca 12–13) | 2/2 trả câu "không tìm thấy" cố định |
+| Xử lý đầu vào lỗi (ca 14–15) | 2/2 trả HTTP 400 kèm thông báo tiếng Việt |
+| Độ trễ ca 1–13 (đo từ CloudShell) | trung bình 0,94 giây, p90 1,12 giây, chậm nhất 1,16 giây |
+| Tải (ca 16) | không có 500; có 503 do giới hạn 10 Lambda chạy đồng thời của tài khoản mới |
+| Cập nhật kiến thức (ca 17) | trả lời đúng ngay sau khi Sync, không sửa code |
+
+Độ trễ trong log Lambda (chỉ tính thời gian xử lý trong Lambda) xem bằng câu truy vấn Logs Insights ở [Bước 4](../5.7-monitoring/).
 
 {{% notice note %}}
-**Cần bổ sung:** bảng kết quả đo thực tế: số ca đúng trên 11, độ trễ trung bình, p90, chậm nhất (giây), số mã 200/429 ở ca 16, kèm ảnh kết quả Logs Insights.
+**Cần bổ sung ảnh:** kết quả câu truy vấn độ trễ trong Logs Insights (`04-logs-insights-latency.png`).
 {{% /notice %}}
 
-#### 4. Tiêu chí đạt và cách xử lý khi chưa đạt
+#### 4. Tiêu chí đạt và những lần đã sửa
 
 Hệ thống đạt khi: ít nhất 10/11 câu trong phạm vi trả lời đúng kèm nguồn đúng; 2 câu ngoài tài liệu không bịa; các ca lỗi trả đúng mã HTTP; ca 17 trả lời đúng theo tài liệu mới.
 
-Nếu một câu chưa đạt, thử lần lượt:
+Nếu một câu chưa đạt, thử lần lượt: (1) sửa prompt; (2) tăng `MAX_RESULTS` từ 5 lên 8 để Knowledge Base lấy thêm đoạn liên quan; (3) viết lại đoạn tài liệu nguồn cho rõ ràng hơn rồi Sync lại. Sau mỗi lần sửa, chạy lại toàn bộ bảng để chắc chắn không làm hỏng các câu đã đúng.
 
-1. Sửa prompt, nhấn mạnh hơn yêu cầu chỉ dùng tài liệu.
-2. Tăng `MAX_RESULTS` từ 5 lên 8 để Knowledge Base lấy thêm đoạn liên quan.
-3. Viết lại đoạn tài liệu nguồn cho rõ ràng hơn, rồi Sync lại.
+Những lần đã sửa trong Workshop này:
 
-Sau mỗi lần sửa, chạy lại toàn bộ bảng để chắc chắn không làm hỏng các câu đã đúng.
+1. **Lần chạy đầu: 9/11.** Ca 2 lúc đúng lúc sai: chạy lại 3 lần thì 1 lần trả 14 ngày (cộng thâm niên sai). Ca 4 sai cả 3 lần: trả "3 ngày làm việc" vì điều kiện "nghỉ từ 3 ngày trở lên báo trước 7 ngày làm việc" nằm trong ngoặc đơn. Ngoài ra, câu trả lời có dấu `**` (Markdown) mà giao diện hiển thị nguyên văn.
+2. **Sửa prompt** (bước 1): thêm ba quy tắc: đọc kỹ điều kiện đi kèm mỗi quy định, nêu phép tính với câu hỏi cần tính toán, trả lời bằng văn bản thuần. Kết quả: ca 2 đúng 3/3 lần và có nêu phép tính "12 + 1 = 13"; dấu `**` gần như hết; ca 4 vẫn sai.
+3. **Viết lại tài liệu nguồn** (bước 3): tách quy định báo trước trong `chinh-sach-nghi-phep.md` thành hai dòng (nghỉ dưới 3 ngày: báo trước 3 ngày làm việc; nghỉ từ 3 ngày trở lên: báo trước 7 ngày làm việc), upload lại và Sync. Kết quả: ca 4 đúng 3/3 lần.
+4. **Sửa code:** 1/13 câu vẫn còn dấu `**`, nên Lambda bỏ ký hiệu này trước khi trả về (không phụ thuộc hoàn toàn vào prompt).
+5. **Chạy lại toàn bộ bảng: 11/11.**
 
-{{% notice note %}}
-**Cần bổ sung:** những lần đã sửa (nếu có): câu nào chưa đạt, đã sửa gì, kết quả sau khi sửa.
-{{% /notice %}}
+Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
