@@ -100,6 +100,12 @@ Hai lần thử dưới đây cho thấy hai loại lỗi được phát hiện 
 
 **Khôi phục:** đặt lại `KB_ID` đúng, gọi API một lần để chắc chắn đã trả lời được, chờ khoảng 5–10 phút để các alarm trở về **OK**.
 
+Kết quả khi làm Workshop này (ngày 30/11/2026, giờ Việt Nam):
+
+- **Lần 1:** 02:55 xóa `KB_ID`, gọi API 3 lần đều nhận `500`. Chưa đầy 1 phút sau, cả `rag-lambda-errors` và `rag-api-5xx` chuyển sang **In alarm**, email cảnh báo được gửi tới.
+- **Lần 2:** 03:11 đặt `KB_ID` sai, gọi API 3 lần đều nhận `502`. Khoảng 1 phút sau chỉ `rag-api-5xx` chuyển sang **In alarm**; `rag-lambda-errors` vẫn **OK** vì Lambda vẫn chạy xong.
+- **Khôi phục:** đặt lại `KB_ID` đúng, API trả `200`, khoảng 6 phút sau `rag-api-5xx` về **OK** và gửi email báo đã ổn.
+
 {{% notice note %}}
 **Cần bổ sung ảnh:** email cảnh báo nhận được (`05-alarm-email.png`) và lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
 {{% /notice %}}
@@ -117,7 +123,5 @@ AWS Budgets là lớp giám sát thứ tư: email khi chi phí thực tế hoặ
 | Không nhận được email | Subscription chưa ở trạng thái Confirmed, hoặc email nằm trong thư mục Spam. |
 | Alarm ở trạng thái Insufficient data | Chưa có request nào, hoặc chưa chọn Treat missing data as good. Gọi API vài lần là có dữ liệu. |
 | Không thấy metric của API | Chọn **ApiGateway** → **By Api Id** (hoặc theo Api Id và Stage), đúng ID của `rag-api`. |
+| Đã hết lỗi mà alarm vẫn ở **In alarm** rất lâu | Không có request mới thì điểm dữ liệu lỗi cũ vẫn là điểm gần nhất, nên alarm giữ nguyên trạng thái (lần thử đầu tiên của Workshop này giữ hơn 10 phút). Gọi API vài lần bằng câu hỏi bình thường; khi khung 5 phút chứa lỗi đã qua, alarm về **OK**. |
 
-{{% notice note %}}
-**Cần bổ sung:** lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
-{{% /notice %}}

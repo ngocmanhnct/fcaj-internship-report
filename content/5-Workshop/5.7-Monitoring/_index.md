@@ -100,6 +100,12 @@ The two tests below show that each kind of failure is caught by a different alar
 
 **Recovery:** set the correct `KB_ID` again, call the API once to confirm it answers, and wait about 5–10 minutes for the alarms to return to **OK**.
 
+Results from this workshop (30 November 2026, Vietnam time):
+
+- **Test 1:** at 02:55 `KB_ID` was removed and 3 API calls all returned `500`. Within a minute both `rag-lambda-errors` and `rag-api-5xx` went to **In alarm** and the alert emails arrived.
+- **Test 2:** at 03:11 `KB_ID` was set to a wrong value and 3 API calls all returned `502`. About a minute later only `rag-api-5xx` went to **In alarm**; `rag-lambda-errors` stayed **OK** because Lambda still finished normally.
+- **Recovery:** with the right `KB_ID` back, the API returned `200`, and about 6 minutes later `rag-api-5xx` went back to **OK** and sent the recovery email.
+
 {{% notice note %}}
 **Screenshots to add:** the alert email (`05-alarm-email.png`) and the alarm history going from ALARM back to OK (`06-alarm-history.png`).
 {{% /notice %}}
@@ -117,7 +123,5 @@ AWS Budgets is the fourth monitoring layer: it emails you when actual or forecas
 | No email arrives | The subscription is not Confirmed yet, or the email went to Spam. |
 | The alarm stays in Insufficient data | No requests yet, or missing data is not treated as good. Call the API a few times. |
 | The API metrics are missing | Choose **ApiGateway** → **By Api Id** (or by Api Id and Stage) with the ID of `rag-api`. |
+| The errors have stopped but the alarm stays **In alarm** for a long time | With no new requests, the old error data point is still the latest one, so the alarm keeps its state (the first test in this workshop stayed in alarm for over 10 minutes). Send a few normal questions; once the 5-minute window with the errors has passed, the alarm goes back to **OK**. |
 
-{{% notice note %}}
-**To add:** any real problem you hit in this step and how you solved it.
-{{% /notice %}}

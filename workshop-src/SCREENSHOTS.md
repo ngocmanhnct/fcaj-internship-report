@@ -60,7 +60,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 - [ ] Cần bổ sung ảnh: dashboard `rag-dashboard` có số liệu từ các lần gọi API (`03-dashboard.png`).
 - [ ] Cần bổ sung ảnh: kết quả câu truy vấn độ trễ (`04-logs-insights.png`).
 - [ ] Cần bổ sung ảnh: email cảnh báo nhận được (`05-alarm-email.png`) và lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
-- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+- [x] Lỗi thực tế ở bước này (đã ghi alarm giữ trạng thái lâu khi không có request, ngày 30/11).
 
 ## 5.8 Kiểm thử và đo lường
 
