@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Bedrock báo lỗi quyền IAM, nhưng thủ phạm thật là quota bằng 0
+# Amazon Bedrock Guardrails: chặn prompt attack, che số CCCD và một lưu ý với tiếng Việt
 
 + **Link bài đăng:** [Cần bổ sung]
 + **Ngày đăng:** [Cần bổ sung]

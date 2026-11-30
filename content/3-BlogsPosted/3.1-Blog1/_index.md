@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Bedrock reported an IAM permission error, but the real culprit was a zero quota
+# Amazon Bedrock Guardrails: blocking prompt attacks, masking ID numbers, and a note on Vietnamese
 
 + **Post link:** [To add]
 + **Published on:** [To add]

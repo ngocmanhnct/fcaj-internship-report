@@ -12,7 +12,7 @@ The blog posts below were published in the [AWS Study Group](https://www.faceboo
 **To add:** the link and a summary of each post after publishing. The titles below are working titles; change them to the titles you actually publish.
 {{% /notice %}}
 
-### [Blog 1 – Bedrock reported an IAM permission error, but the real culprit was a zero quota](3.1-blog1/)
+### [Blog 1 – Amazon Bedrock Guardrails: blocking prompt attacks, masking ID numbers, and a note on Vietnamese](3.1-blog1/)
 
 [To add: a 2–3 sentence summary after posting]
 
