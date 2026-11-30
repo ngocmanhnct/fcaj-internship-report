@@ -105,10 +105,9 @@ The value must match character for character: with `https://` and without a trai
 
 The second result proves the bucket is still private: users can only reach the interface through CloudFront over HTTPS.
 
-{{% notice note %}}
-**Screenshot to add:** the interface answering on the CloudFront link (`04-ui-answer.png`).
-{{% /notice %}}
-<!-- ![The interface answering a question](/images/5-Workshop/5.6-Frontend/04-ui-answer.png) -->
+![The interface answering a question](/images/5-Workshop/5.6-Frontend/04-ui-answer.png)
+
+*Taken on 29 November on the CloudFront link, before sign-in was added in the extension (section 5.9).*
 
 ![Direct S3 access denied](/images/5-Workshop/5.6-Frontend/05-s3-403.png)
 

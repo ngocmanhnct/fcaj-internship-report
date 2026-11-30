@@ -105,10 +105,9 @@ Domain phải khớp từng ký tự: có `https://`, không có dấu `/` ở c
 
 Kết quả thứ hai chứng minh bucket vẫn private: người dùng chỉ vào được qua CloudFront và HTTPS.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`).
-{{% /notice %}}
-<!-- ![Giao diện trả lời câu hỏi](/images/5-Workshop/5.6-Frontend/04-ui-answer.png) -->
+![Giao diện trả lời câu hỏi](/images/5-Workshop/5.6-Frontend/04-ui-answer.png)
+
+*Chụp ngày 29/11 trên link CloudFront, trước khi bật đăng nhập ở phần mở rộng (mục 5.9).*
 
 ![Truy cập S3 trực tiếp bị từ chối](/images/5-Workshop/5.6-Frontend/05-s3-403.png)
 

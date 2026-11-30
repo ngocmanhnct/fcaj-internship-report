@@ -48,7 +48,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.6-Frontend/`
 - [x] Origin của distribution và Origin access control (`01-cloudfront-oac.png`, đã che ID).
 - [x] Bucket policy của bucket giao diện (`02-bucket-policy.png`, đã che Account ID và distribution ID).
 - [x] CORS với domain CloudFront (`03-cors-cloudfront.png`).
-- [ ] Cần bổ sung ảnh: giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`, cần đăng nhập).
+- [x] Giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`, chụp 29/11 trước khi bật đăng nhập).
 - [x] Lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`, chụp kết quả `curl` trong CloudShell).
 - [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
 
