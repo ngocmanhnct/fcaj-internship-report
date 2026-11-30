@@ -21,10 +21,7 @@ Bước này tạo "bộ nhớ" cho trợ lý: một S3 bucket chứa tài liệ
 
 Vì sao: bucket private nên chỉ Knowledge Base đọc được qua IAM role, không ai truy cập trực tiếp từ Internet. Versioning giữ lại phiên bản cũ khi tài liệu bị ghi đè hoặc xóa nhầm. SSE-S3 mã hóa dữ liệu khi lưu trữ mà không tốn thêm phí.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** tab Properties của bucket, thấy Bucket Versioning là Enabled và Default encryption là SSE-S3 (`01-bucket-properties.png`).
-{{% /notice %}}
-<!-- ![Bucket tài liệu bật Versioning và mã hóa SSE-S3](/images/5-Workshop/5.4-Knowledge-Base/01-bucket-properties.png) -->
+![Bucket tài liệu bật Versioning và mã hóa SSE-S3](/images/5-Workshop/5.4-Knowledge-Base/01-bucket-properties.png)
 
 #### 2. Tải tài liệu mẫu lên bucket
 
@@ -34,10 +31,9 @@ Vì sao: bucket private nên chỉ Knowledge Base đọc được qua IAM role, 
 
 Chưa tải file trong thư mục `upload-later/`. File đó dùng để thử tính năng cập nhật kiến thức ở [phần kiểm thử](../5.8-testing/).
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** danh sách 4 file trong bucket (`02-uploaded-docs.png`).
-{{% /notice %}}
-<!-- ![Bốn tài liệu mẫu trong bucket](/images/5-Workshop/5.4-Knowledge-Base/02-uploaded-docs.png) -->
+![Bucket tài liệu](/images/5-Workshop/5.4-Knowledge-Base/02-uploaded-docs.png)
+
+*Ảnh chụp sau khi làm phần mở rộng (mục 5.9), nên ngoài 4 file `.md` của bước này còn có tài liệu của phần mở rộng và các file `.metadata.json`.*
 
 #### 3. Tạo Knowledge Base
 
@@ -54,10 +50,7 @@ Vì sao chọn S3 Vectors: Amazon OpenSearch Serverless có phí nền cố đ�
 
 Vì sao chọn Cohere Embed Multilingual v3: model hỗ trợ nhiều ngôn ngữ, trong đó có tiếng Việt, nên câu hỏi và tài liệu tiếng Việt được so khớp theo nghĩa chính xác hơn.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** trang chi tiết Knowledge Base, thấy embeddings model là Cohere Embed Multilingual v3 và vector store là Amazon S3 Vectors (`03-kb-config.png`).
-{{% /notice %}}
-<!-- ![Cấu hình Knowledge Base](/images/5-Workshop/5.4-Knowledge-Base/03-kb-config.png) -->
+![Cấu hình Knowledge Base](/images/5-Workshop/5.4-Knowledge-Base/03-kb-config.png)
 
 #### 4. Đồng bộ dữ liệu (Sync)
 
@@ -66,10 +59,9 @@ Vì sao chọn Cohere Embed Multilingual v3: model hỗ trợ nhiều ngôn ng�
 
 Sync là bước làm việc thật sự: đọc file, cắt đoạn, gọi Cohere tạo embedding cho từng đoạn và ghi vector vào S3 Vectors. Mỗi khi thêm, sửa hoặc xóa tài liệu trong bucket, phải Sync lại thì Knowledge Base mới thấy thay đổi.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** lịch sử Sync hoàn tất, thấy số tài liệu đã nạp (`04-sync-complete.png`).
-{{% /notice %}}
-<!-- ![Sync hoàn tất](/images/5-Workshop/5.4-Knowledge-Base/04-sync-complete.png) -->
+![Sync hoàn tất](/images/5-Workshop/5.4-Knowledge-Base/04-sync-complete.png)
+
+*Ảnh chụp sau phần mở rộng: data source đã được thay bằng `rag-docs-nova` dùng parser Nova Lite (mục 5.9). Lần Sync đầu nạp 10 tài liệu; các lần sau do Lambda `rag-kb-sync` tự chạy khi tài liệu thay đổi.*
 
 #### 5. Hỏi thử trên console
 
@@ -83,10 +75,7 @@ Sync là bước làm việc thật sự: đọc file, cắt đoạn, gọi Cohe
 
 Kết quả mong đợi: câu trả lời nêu đúng con số trong tài liệu (12 ngày, 120 USD/đêm, 12 ký tự) và nguồn trỏ đúng file (`chinh-sach-nghi-phep.md`, `quy-dinh-cong-tac-phi.md`, `huong-dan-it.md`).
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** một câu trả lời trên console có mở chi tiết nguồn (`05-kb-test.png`).
-{{% /notice %}}
-<!-- ![Hỏi thử Knowledge Base trên console](/images/5-Workshop/5.4-Knowledge-Base/05-kb-test.png) -->
+![Hỏi thử Knowledge Base trên console](/images/5-Workshop/5.4-Knowledge-Base/05-kb-test.png)
 
 #### 6. Ghi lại thông tin cho các bước sau
 

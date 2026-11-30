@@ -55,10 +55,9 @@ answer.textContent = data.answer || "Chưa có câu trả lời.";
 6. **Default root object**: `index.html`.
 7. Click **Create distribution** and wait until the status is **Deployed** (a few minutes).
 
-{{% notice note %}}
-**Screenshot to add:** the distribution's origin settings showing Origin access control (`01-cloudfront-oac.png`).
-{{% /notice %}}
-<!-- ![CloudFront origin access control](/images/5-Workshop/5.6-Frontend/01-cloudfront-oac.png) -->
+![CloudFront origin access control](/images/5-Workshop/5.6-Frontend/01-cloudfront-oac.png)
+
+*The `rag-api` origin comes from the extension (section 5.9).*
 
 #### 4. Allow CloudFront to read the bucket
 
@@ -86,10 +85,7 @@ After the distribution is created, the console shows a suggested policy (or offe
 
 The policy lets only the CloudFront service read files (`s3:GetObject`), and the `AWS:SourceArn` condition narrows it to this one distribution. Other distributions, even in the same account, cannot read the bucket.
 
-{{% notice note %}}
-**Screenshot to add:** the bucket policy of the interface bucket (`02-bucket-policy.png`).
-{{% /notice %}}
-<!-- ![Bucket policy for CloudFront](/images/5-Workshop/5.6-Frontend/02-bucket-policy.png) -->
+![Bucket policy for CloudFront](/images/5-Workshop/5.6-Frontend/02-bucket-policy.png)
 
 #### 5. Restrict CORS to the CloudFront domain
 
@@ -98,10 +94,9 @@ The policy lets only the CloudFront service read files (`s3:GetObject`), and the
 
 The value must match character for character: with `https://` and without a trailing `/`. From now on, only your page can call the API from a browser.
 
-{{% notice note %}}
-**Screenshot to add:** the new CORS setting with the CloudFront domain (`03-cors-cloudfront.png`).
-{{% /notice %}}
-<!-- ![CORS limited to the CloudFront domain](/images/5-Workshop/5.6-Frontend/03-cors-cloudfront.png) -->
+![CORS limited to the CloudFront domain](/images/5-Workshop/5.6-Frontend/03-cors-cloudfront.png)
+
+*The `authorization` header comes from the extension (section 5.9).*
 
 #### 6. Verify
 

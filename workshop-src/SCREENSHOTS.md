@@ -21,34 +21,34 @@ Thư mục ảnh: `static/images/5-Workshop/5.1-Workshop-overview/`
 
 Thư mục ảnh: `static/images/5-Workshop/5.4-Knowledge-Base/`
 
-- [ ] Cần bổ sung ảnh: tab Properties của bucket, thấy Bucket Versioning là Enabled và Default encryption là SSE-S3 (`01-bucket-properties.png`).
-- [ ] Cần bổ sung ảnh: danh sách 4 file trong bucket (`02-uploaded-docs.png`).
-- [ ] Cần bổ sung ảnh: trang chi tiết Knowledge Base, thấy embeddings model là Cohere Embed Multilingual v3 và vector store là Amazon S3 Vectors (`03-kb-config.png`).
-- [ ] Cần bổ sung ảnh: lịch sử Sync hoàn tất, thấy số tài liệu đã nạp (`04-sync-complete.png`).
-- [ ] Cần bổ sung ảnh: một câu trả lời trên console có mở chi tiết nguồn (`05-kb-test.png`).
+- [x] Tab Properties của bucket: Versioning Enabled, mã hóa SSE-S3 (`01-bucket-properties.png`, chụp 30/11).
+- [x] Danh sách file trong bucket (`02-uploaded-docs.png`, chụp 30/11 sau phần mở rộng nên có thêm tài liệu và file metadata, đã ghi chú dưới ảnh).
+- [x] Trang chi tiết Knowledge Base: Cohere Embed Multilingual v3, Amazon S3 Vectors (`03-kb-config.png`, đã che KB ID và Account ID).
+- [x] Lịch sử Sync của data source `rag-docs-nova` (`04-sync-complete.png`, đã ghi chú dưới ảnh).
+- [x] Hỏi thử trên console, có mở chi tiết nguồn (`05-kb-test.png`).
 - [x] Lỗi thực tế ở bước này (đã ghi quota bằng 0 và lỗi một file Sync thất bại, ngày 29/11).
 
 ## 5.5 Bước 2: Backend với Lambda và HTTP API
 
 Thư mục ảnh: `static/images/5-Workshop/5.5-Backend/`
 
-- [ ] Cần bổ sung ảnh: trang General configuration của Lambda: arm64, 512 MB, timeout 25 giây (`01-lambda-config.png`).
-- [ ] Cần bổ sung ảnh: inline policy `rag-bedrock-query` trong role của Lambda (`02-iam-policy.png`).
-- [ ] Cần bổ sung ảnh: kết quả Test thành công của event `ask-ok` (`03-lambda-test.png`).
-- [ ] Cần bổ sung ảnh: một dòng log JSON trong log stream (`04-log-json.png`).
-- [ ] Cần bổ sung ảnh: route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
-- [ ] Cần bổ sung ảnh: cấu hình CORS và throttling của stage `$default` (`06-cors-throttling.png`).
-- [ ] Cần bổ sung ảnh: kết quả gọi API bằng curl hoặc Postman cho câu hỏi đúng (`07-curl-result.png`).
+- [x] Cấu hình Lambda: 512 MB, 25 giây, Python 3.13, arm64 (`01-lambda-config.png`).
+- [x] Inline policy `rag-bedrock-query` (`02-iam-policy.png`, đã che Account ID và KB ID).
+- [ ] Cần bổ sung ảnh: kết quả Test thành công của event `ask-ok` (`03-lambda-test.png`). Sau phần mở rộng, event này bị từ chối vì thiếu token và header bí mật, nên không chụp lại đúng như bước gốc được; cân nhắc thay bằng kết quả `tests/invoke_as.py` hoặc bỏ ảnh.
+- [x] Dòng log JSON trong log stream (`04-log-json.png`).
+- [x] Route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
+- [x] CORS và throttling của stage `$default` (`06-cors-throttling.png`).
+- [ ] Cần bổ sung ảnh: kết quả gọi API bằng curl hoặc Postman cho câu hỏi đúng (`07-curl-result.png`). Sau phần mở rộng, API cần token: chụp sau khi đặt mật khẩu cho user mẫu (ví dụ kết quả `e2e_test.py`).
 - [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
 
 ## 5.6 Bước 3: Giao diện web với S3 và CloudFront
 
 Thư mục ảnh: `static/images/5-Workshop/5.6-Frontend/`
 
-- [ ] Cần bổ sung ảnh: cấu hình origin của distribution, thấy Origin access control (`01-cloudfront-oac.png`).
-- [ ] Cần bổ sung ảnh: bucket policy của bucket giao diện (`02-bucket-policy.png`).
-- [ ] Cần bổ sung ảnh: cấu hình CORS mới với domain CloudFront (`03-cors-cloudfront.png`).
-- [ ] Cần bổ sung ảnh: giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`) và lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`).
+- [x] Origin của distribution và Origin access control (`01-cloudfront-oac.png`, đã che ID).
+- [x] Bucket policy của bucket giao diện (`02-bucket-policy.png`, đã che Account ID và distribution ID).
+- [x] CORS với domain CloudFront (`03-cors-cloudfront.png`).
+- [ ] Cần bổ sung ảnh: giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`, cần đăng nhập) và lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`; trình duyệt không chụp được trang XML, dự kiến chụp kết quả `curl` trong CloudShell).
 - [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
 
 ## 5.7 Bước 4: Giám sát với CloudWatch và SNS
@@ -78,7 +78,8 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 
 - [ ] Cần bổ sung ảnh: sơ đồ kiến trúc bản mở rộng do bạn tự vẽ (`01-architecture-extended.png`), thêm Cognito, WAF, DynamoDB, Guardrails, Lambda `rag-kb-sync` và luồng sự kiện S3 vào sơ đồ ở mục 5.3.
-- [ ] Cần bổ sung ảnh: danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`, che email); màn hình đăng nhập của trợ lý (`03-login.png`).
+- [ ] Cần bổ sung ảnh: danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`, che email).
+- [x] Màn hình đăng nhập của trợ lý (`03-login.png`, chụp 30/11).
 - [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
 - [ ] Cần bổ sung ảnh: câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`), bảng `rag-feedback` (`08-feedback-table.png`), số request bị WAF chặn trong **WAF & Shield** → `rag-web-acl` (`09-waf-blocked.png`).
 - [ ] Cần bổ sung: kết quả ca 19 khi có token (chạy `e2e_test.py --employee … --manager …` sau khi đặt mật khẩu cho 2 user mẫu), điền vào bảng kết quả ở bước 10 của cả hai file.

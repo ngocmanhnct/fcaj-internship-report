@@ -64,8 +64,10 @@ KB_ID=<Knowledge Base ID> DOCS_BUCKET=<documents bucket> TEST_USERS_EMAIL=<your 
 Check: **Cognito** → **User pools** → `rag-users` → **Users** and **Groups** tabs.
 
 {{% notice note %}}
-**Screenshots to add:** the users and groups in `rag-users` (`02-cognito-users.png`); the assistant's sign-in screen (`03-login.png`).
+**Screenshot to add:** the users and groups in `rag-users` (`02-cognito-users.png`).
 {{% /notice %}}
+
+![The assistant's sign-in screen](/images/5-Workshop/5.9-Security/03-login.png)
 
 #### 2. The API only accepts signed-in requests
 

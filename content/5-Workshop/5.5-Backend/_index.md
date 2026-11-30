@@ -25,10 +25,7 @@ Why these values:
 + **arm64 (Graviton):** about 20% cheaper per GB-second than x86.
 + **512 MB:** the function mostly waits for Bedrock, so it needs little memory; 512 MB is enough for boto3 to start quickly.
 
-{{% notice note %}}
-**Screenshot to add:** the Lambda General configuration page: arm64, 512 MB, 25-second timeout (`01-lambda-config.png`).
-{{% /notice %}}
-<!-- ![Lambda configuration](/images/5-Workshop/5.5-Backend/01-lambda-config.png) -->
+![Lambda configuration](/images/5-Workshop/5.5-Backend/01-lambda-config.png)
 
 #### 2. Set the environment variables
 
@@ -552,10 +549,9 @@ What each permission does:
 + `bedrock:InvokeModel` only on Nova Lite, so the function cannot call other, more expensive models.
 + `bedrock:RetrieveAndGenerate` must use `"Resource": "*"` because this action does not support resource-level restrictions. The effective scope is still narrow because the two statements above limit the Knowledge Base and the model.
 
-{{% notice note %}}
-**Screenshot to add:** the `rag-bedrock-query` inline policy on the Lambda role (`02-iam-policy.png`).
-{{% /notice %}}
-<!-- ![Least-privilege inline policy](/images/5-Workshop/5.5-Backend/02-iam-policy.png) -->
+![Least-privilege inline policy](/images/5-Workshop/5.5-Backend/02-iam-policy.png)
+
+*The `rag-extension` policy in the last row holds the extra permissions of the extension (section 5.9).*
 
 #### 5. Test in the Lambda console
 
@@ -584,10 +580,9 @@ Why: by default logs are kept forever (Never expire) and keep costing storage; 1
 
 Every request produces one JSON log line. The `event` field tells what happened: `answered` (answer returned), `rejected` (invalid question), `bedrock_error` (error from Bedrock), `config_error` (missing environment variable). Other fields: `requestId`, `latencyMs`, `sourceCount`, `errorCode`.
 
-{{% notice note %}}
-**Screenshot to add:** a JSON log line in the log stream (`04-log-json.png`).
-{{% /notice %}}
-<!-- ![JSON log in CloudWatch](/images/5-Workshop/5.5-Backend/04-log-json.png) -->
+![JSON log in CloudWatch](/images/5-Workshop/5.5-Backend/04-log-json.png)
+
+*The `role`, `guardrail` and `blocked` fields come from the extension (section 5.9).*
 
 #### 7. Create the HTTP API
 
@@ -600,10 +595,9 @@ Every request produces one JSON log line. The `event` field tells what happened:
 
 The console automatically allows API Gateway to invoke this function. Why an HTTP API rather than a REST API: it is cheaper, has lower latency and has everything this workshop needs (Lambda integration, CORS, throttling).
 
-{{% notice note %}}
-**Screenshot to add:** the `POST /ask` route and its integration with `rag-query-handler` (`05-api-route.png`).
-{{% /notice %}}
-<!-- ![HTTP API route and integration](/images/5-Workshop/5.5-Backend/05-api-route.png) -->
+![HTTP API route and integration](/images/5-Workshop/5.5-Backend/05-api-route.png)
+
+*The `POST /feedback` route comes from the extension (section 5.9).*
 
 #### 8. Enable CORS
 
@@ -622,10 +616,9 @@ Why: the interface (CloudFront domain) and the API (execute-api domain) are on d
 
 Why: the MVP has no sign-in, so anyone who knows the API address can call it. Throttling allows 5 requests per second (bursts up to 10); anything above gets `429` from API Gateway without invoking Lambda, so it costs nothing on Bedrock.
 
-{{% notice note %}}
-**Screenshot to add:** the CORS and throttling settings of the `$default` stage (`06-cors-throttling.png`).
-{{% /notice %}}
-<!-- ![CORS and throttling](/images/5-Workshop/5.5-Backend/06-cors-throttling.png) -->
+![CORS and throttling](/images/5-Workshop/5.5-Backend/06-cors-throttling.png)
+
+*Current configuration: the CloudFront domain (section 5.6) and the `authorization` header (section 5.9) have been added to CORS.*
 
 #### 10. Call the API
 

@@ -21,10 +21,7 @@ This step builds the assistant's "memory": an S3 bucket holding the documents, a
 
 Why: the bucket is private, so only the Knowledge Base can read it through its IAM role and nobody can reach it directly from the Internet. Versioning keeps older versions when a document is overwritten or deleted by mistake. SSE-S3 encrypts data at rest at no extra cost.
 
-{{% notice note %}}
-**Screenshot to add:** the bucket's Properties tab showing Bucket Versioning Enabled and Default encryption SSE-S3 (`01-bucket-properties.png`).
-{{% /notice %}}
-<!-- ![Documents bucket with Versioning and SSE-S3 encryption](/images/5-Workshop/5.4-Knowledge-Base/01-bucket-properties.png) -->
+![Documents bucket with Versioning and SSE-S3 encryption](/images/5-Workshop/5.4-Knowledge-Base/01-bucket-properties.png)
 
 #### 2. Upload the sample documents
 
@@ -34,10 +31,9 @@ Why: the bucket is private, so only the Knowledge Base can read it through its I
 
 Do not upload the file in `upload-later/` yet. It is used to test knowledge updates in the [testing section](../5.8-testing/).
 
-{{% notice note %}}
-**Screenshot to add:** the 4 files listed in the bucket (`02-uploaded-docs.png`).
-{{% /notice %}}
-<!-- ![Four sample documents in the bucket](/images/5-Workshop/5.4-Knowledge-Base/02-uploaded-docs.png) -->
+![The documents bucket](/images/5-Workshop/5.4-Knowledge-Base/02-uploaded-docs.png)
+
+*Captured after the extension (section 5.9), so besides this step's 4 `.md` files the bucket also holds the extension documents and the `.metadata.json` files.*
 
 #### 3. Create the Knowledge Base
 
@@ -54,10 +50,7 @@ Why S3 Vectors: Amazon OpenSearch Serverless has a fixed baseline cost even when
 
 Why Cohere Embed Multilingual v3: it supports many languages, including Vietnamese, so Vietnamese questions are matched to Vietnamese passages by meaning more accurately.
 
-{{% notice note %}}
-**Screenshot to add:** the Knowledge Base details page showing the Cohere Embed Multilingual v3 embeddings model and the Amazon S3 Vectors vector store (`03-kb-config.png`).
-{{% /notice %}}
-<!-- ![Knowledge Base configuration](/images/5-Workshop/5.4-Knowledge-Base/03-kb-config.png) -->
+![Knowledge Base configuration](/images/5-Workshop/5.4-Knowledge-Base/03-kb-config.png)
 
 #### 4. Sync the data
 
@@ -66,10 +59,9 @@ Why Cohere Embed Multilingual v3: it supports many languages, including Vietname
 
 Sync is where the real work happens: reading files, chunking, calling Cohere to embed each chunk, and writing the vectors to S3 Vectors. Whenever you add, change or delete documents in the bucket, sync again so the Knowledge Base sees the change.
 
-{{% notice note %}}
-**Screenshot to add:** the completed sync history with the number of ingested documents (`04-sync-complete.png`).
-{{% /notice %}}
-<!-- ![Sync completed](/images/5-Workshop/5.4-Knowledge-Base/04-sync-complete.png) -->
+![Sync completed](/images/5-Workshop/5.4-Knowledge-Base/04-sync-complete.png)
+
+*Captured after the extension: the data source has been replaced by `rag-docs-nova` with the Nova Lite parser (section 5.9). The first sync indexed 10 documents; the later ones were started by the `rag-kb-sync` Lambda when documents changed.*
 
 #### 5. Test in the console
 
@@ -83,10 +75,7 @@ Sync is where the real work happens: reading files, chunking, calling Cohere to 
 
 Expected result: the answers give the exact figures from the documents (12 days, 120 USD per night, 12 characters) and the sources point to the right files (`chinh-sach-nghi-phep.md`, `quy-dinh-cong-tac-phi.md`, `huong-dan-it.md`).
 
-{{% notice note %}}
-**Screenshot to add:** an answer in the console with the source details open (`05-kb-test.png`).
-{{% /notice %}}
-<!-- ![Testing the Knowledge Base in the console](/images/5-Workshop/5.4-Knowledge-Base/05-kb-test.png) -->
+![Testing the Knowledge Base in the console](/images/5-Workshop/5.4-Knowledge-Base/05-kb-test.png)
 
 #### 6. Note down values for the next steps
 

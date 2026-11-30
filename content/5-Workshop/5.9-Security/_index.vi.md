@@ -64,8 +64,10 @@ KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<ema
 Kiểm tra: **Cognito** → **User pools** → `rag-users` → tab **Users** và **Groups**.
 
 {{% notice note %}}
-**Cần bổ sung ảnh:** danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`); màn hình đăng nhập của trợ lý (`03-login.png`).
+**Cần bổ sung ảnh:** danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`).
 {{% /notice %}}
+
+![Màn hình đăng nhập của trợ lý](/images/5-Workshop/5.9-Security/03-login.png)
 
 #### 2. API chỉ nhận request đã đăng nhập
 

@@ -25,10 +25,7 @@ Vì sao các thông số này:
 + **arm64 (Graviton):** giá mỗi GB-giây thấp hơn x86 khoảng 20%.
 + **512 MB:** Lambda chủ yếu chờ Bedrock trả lời nên không cần nhiều bộ nhớ; 512 MB đủ để khởi động thư viện boto3 nhanh.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** trang General configuration của Lambda: arm64, 512 MB, timeout 25 giây (`01-lambda-config.png`).
-{{% /notice %}}
-<!-- ![Cấu hình Lambda](/images/5-Workshop/5.5-Backend/01-lambda-config.png) -->
+![Cấu hình Lambda](/images/5-Workshop/5.5-Backend/01-lambda-config.png)
 
 #### 2. Khai báo biến môi trường
 
@@ -552,10 +549,9 @@ Giải thích từng quyền:
 + `bedrock:InvokeModel` chỉ trên Nova Lite, nên Lambda không gọi được model khác đắt tiền hơn.
 + `bedrock:RetrieveAndGenerate` phải dùng `"Resource": "*"` vì action này không hỗ trợ giới hạn theo tài nguyên. Phạm vi thực tế vẫn hẹp vì hai quyền trên đã giới hạn Knowledge Base và model.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** inline policy `rag-bedrock-query` trong role của Lambda (`02-iam-policy.png`).
-{{% /notice %}}
-<!-- ![Inline policy quyền tối thiểu](/images/5-Workshop/5.5-Backend/02-iam-policy.png) -->
+![Inline policy quyền tối thiểu](/images/5-Workshop/5.5-Backend/02-iam-policy.png)
+
+*Policy `rag-extension` ở dòng cuối là quyền thêm của phần mở rộng (mục 5.9).*
 
 #### 5. Thử trên console Lambda
 
@@ -584,10 +580,9 @@ Vì sao: mặc định log được giữ vĩnh viễn (Never expire) và tốn 
 
 Mỗi request tạo một dòng log JSON. Trường `event` cho biết loại sự kiện: `answered` (trả lời thành công), `rejected` (câu hỏi không hợp lệ), `bedrock_error` (lỗi từ Bedrock), `config_error` (thiếu biến môi trường). Các trường khác: `requestId`, `latencyMs`, `sourceCount`, `errorCode`.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** một dòng log JSON trong log stream (`04-log-json.png`).
-{{% /notice %}}
-<!-- ![Log JSON trong CloudWatch](/images/5-Workshop/5.5-Backend/04-log-json.png) -->
+![Log JSON trong CloudWatch](/images/5-Workshop/5.5-Backend/04-log-json.png)
+
+*Các trường `role`, `guardrail` và `blocked` do phần mở rộng (mục 5.9) thêm vào.*
 
 #### 7. Tạo HTTP API
 
@@ -600,10 +595,9 @@ Mỗi request tạo một dòng log JSON. Trường `event` cho biết loại s�
 
 Console tự thêm quyền cho API Gateway được gọi Lambda này. Vì sao chọn HTTP API thay vì REST API: rẻ hơn, độ trễ thấp hơn và có đủ những gì bài này cần (tích hợp Lambda, CORS, throttling).
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
-{{% /notice %}}
-<!-- ![Route và integration của HTTP API](/images/5-Workshop/5.5-Backend/05-api-route.png) -->
+![Route và integration của HTTP API](/images/5-Workshop/5.5-Backend/05-api-route.png)
+
+*Route `POST /feedback` do phần mở rộng (mục 5.9) thêm vào.*
 
 #### 8. Bật CORS
 
@@ -622,10 +616,9 @@ Vì sao: giao diện (domain CloudFront) và API (domain execute-api) khác doma
 
 Vì sao: bản MVP chưa có đăng nhập, ai biết địa chỉ API cũng gọi được. Throttling giới hạn 5 request mỗi giây (cho phép dồn tối đa 10); vượt quá thì API Gateway trả `429` mà không gọi Lambda, nên không tốn tiền Bedrock.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** cấu hình CORS và throttling của stage `$default` (`06-cors-throttling.png`).
-{{% /notice %}}
-<!-- ![CORS và throttling](/images/5-Workshop/5.5-Backend/06-cors-throttling.png) -->
+![CORS và throttling](/images/5-Workshop/5.5-Backend/06-cors-throttling.png)
+
+*Ảnh chụp cấu hình hiện tại: domain CloudFront (mục 5.6) và header `authorization` (mục 5.9) đã được thêm vào CORS.*
 
 #### 10. Gọi thử API
 

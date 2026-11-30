@@ -55,10 +55,9 @@ answer.textContent = data.answer || "Chưa có câu trả lời.";
 6. **Default root object**: `index.html`.
 7. Bấm **Create distribution**, chờ trạng thái **Deployed** (vài phút).
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** cấu hình origin của distribution, thấy Origin access control (`01-cloudfront-oac.png`).
-{{% /notice %}}
-<!-- ![Origin access control của CloudFront](/images/5-Workshop/5.6-Frontend/01-cloudfront-oac.png) -->
+![Origin access control của CloudFront](/images/5-Workshop/5.6-Frontend/01-cloudfront-oac.png)
+
+*Origin `rag-api` do phần mở rộng (mục 5.9) thêm vào.*
 
 #### 4. Cho phép CloudFront đọc bucket
 
@@ -86,10 +85,7 @@ Sau khi tạo distribution, console hiện policy gợi ý (hoặc có nút tự
 
 Policy chỉ cho dịch vụ CloudFront đọc file (`s3:GetObject`), và điều kiện `AWS:SourceArn` giới hạn thêm là đúng distribution này. Distribution khác, kể cả trong cùng tài khoản, cũng không đọc được.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** bucket policy của bucket giao diện (`02-bucket-policy.png`).
-{{% /notice %}}
-<!-- ![Bucket policy cho CloudFront](/images/5-Workshop/5.6-Frontend/02-bucket-policy.png) -->
+![Bucket policy cho CloudFront](/images/5-Workshop/5.6-Frontend/02-bucket-policy.png)
 
 #### 5. Giới hạn CORS về đúng domain CloudFront
 
@@ -98,10 +94,9 @@ Policy chỉ cho dịch vụ CloudFront đọc file (`s3:GetObject`), và điề
 
 Domain phải khớp từng ký tự: có `https://`, không có dấu `/` ở cuối. Từ giờ chỉ trang web của bạn gọi được API từ trình duyệt.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** cấu hình CORS mới với domain CloudFront (`03-cors-cloudfront.png`).
-{{% /notice %}}
-<!-- ![CORS chỉ cho domain CloudFront](/images/5-Workshop/5.6-Frontend/03-cors-cloudfront.png) -->
+![CORS chỉ cho domain CloudFront](/images/5-Workshop/5.6-Frontend/03-cors-cloudfront.png)
+
+*Header `authorization` do phần mở rộng (mục 5.9) thêm vào.*
 
 #### 6. Kiểm tra
 
