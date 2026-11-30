@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Ba điều bất ngờ khi đăng ký tài khoản AWS kiểu mới
+# Bedrock báo lỗi quyền IAM, nhưng thủ phạm thật là quota bằng 0
 
 + **Link bài đăng:** [Cần bổ sung]
 + **Ngày đăng:** [Cần bổ sung]

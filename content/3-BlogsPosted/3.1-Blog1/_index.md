@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Three surprises when signing up for a new-style AWS account
+# Bedrock reported an IAM permission error, but the real culprit was a zero quota
 
 + **Post link:** [To add]
 + **Published on:** [To add]
