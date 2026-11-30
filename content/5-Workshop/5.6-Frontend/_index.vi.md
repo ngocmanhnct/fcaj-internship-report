@@ -106,10 +106,13 @@ Domain phải khớp từng ký tự: có `https://`, không có dấu `/` ở c
 Kết quả thứ hai chứng minh bucket vẫn private: người dùng chỉ vào được qua CloudFront và HTTPS.
 
 {{% notice note %}}
-**Cần bổ sung ảnh:** giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`) và lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`).
+**Cần bổ sung ảnh:** giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`).
 {{% /notice %}}
 <!-- ![Giao diện trả lời câu hỏi](/images/5-Workshop/5.6-Frontend/04-ui-answer.png) -->
-<!-- ![Truy cập S3 trực tiếp bị từ chối](/images/5-Workshop/5.6-Frontend/05-s3-403.png) -->
+
+![Truy cập S3 trực tiếp bị từ chối](/images/5-Workshop/5.6-Frontend/05-s3-403.png)
+
+*Trình duyệt hiện cùng lỗi này dưới dạng XML; ảnh chụp kết quả `curl` trong CloudShell.*
 
 #### 7. Khi sửa giao diện
 

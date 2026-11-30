@@ -564,10 +564,9 @@ What each permission does:
 | `ask-empty` | (empty) | `statusCode` 400 with the message "Vui lòng nhập câu hỏi." (please enter a question) |
 | `ask-out-of-scope` | How long is maternity leave? (not in the documents) | `statusCode` 200, the "not found" answer, usually with no sources |
 
-{{% notice note %}}
-**Screenshot to add:** the successful test result of the `ask-ok` event (`03-lambda-test.png`).
-{{% /notice %}}
-<!-- ![Testing Lambda in the console](/images/5-Workshop/5.5-Backend/03-lambda-test.png) -->
+![Invoking the Lambda function with tests/invoke_as.py](/images/5-Workshop/5.5-Backend/03-lambda-test.png)
+
+*After the extension (section 5.9), the sample `ask-ok` event is rejected because it has no token and no secret header, so this screenshot shows the function invoked directly with `tests/invoke_as.py` in CloudShell.*
 
 #### 6. Set log retention
 

@@ -564,10 +564,9 @@ Giải thích từng quyền:
 | `ask-empty` | (rỗng) | `statusCode` 400, thông báo "Vui lòng nhập câu hỏi." |
 | `ask-out-of-scope` | Công ty có chế độ nghỉ thai sản bao lâu? | `statusCode` 200, câu trả lời "không tìm thấy thông tin", thường không có nguồn |
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** kết quả Test thành công của event `ask-ok` (`03-lambda-test.png`).
-{{% /notice %}}
-<!-- ![Test Lambda trên console](/images/5-Workshop/5.5-Backend/03-lambda-test.png) -->
+![Gọi thử Lambda bằng tests/invoke_as.py](/images/5-Workshop/5.5-Backend/03-lambda-test.png)
+
+*Sau phần mở rộng (mục 5.9), event mẫu `ask-ok` bị từ chối vì thiếu token và header bí mật, nên ảnh này chụp kết quả gọi thẳng Lambda bằng `tests/invoke_as.py` trong CloudShell.*
 
 #### 6. Đặt thời gian lưu log
 

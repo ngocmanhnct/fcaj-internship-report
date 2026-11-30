@@ -16,10 +16,7 @@ Bước này giúp quản trị viên biết hệ thống đang chạy thế nà
 2. **Create subscription** → **Protocol**: **Email** → **Endpoint**: email của bạn → **Create subscription**.
 3. Mở hộp thư, bấm **Confirm subscription**. Trạng thái subscription phải chuyển thành **Confirmed** thì mới nhận được cảnh báo.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** subscription email ở trạng thái Confirmed (`01-sns-confirmed.png`).
-{{% /notice %}}
-<!-- ![Subscription email đã xác nhận](/images/5-Workshop/5.7-Monitoring/01-sns-confirmed.png) -->
+![Subscription email đã xác nhận](/images/5-Workshop/5.7-Monitoring/01-sns-confirmed.png)
 
 #### 2. Tạo 3 alarm
 
@@ -35,10 +32,7 @@ Với mỗi alarm: **CloudWatch** → **Alarms** → **Create alarm** → **Sele
 
 Vì sao cần cả hai alarm lỗi: code bắt lỗi của Bedrock và trả `502` có thông báo thân thiện, nên với Lambda đó là một lần chạy thành công và metric Errors không tăng. Chỉ metric 5xx của API mới thấy lỗi này. Ngược lại, khi Lambda thiếu cấu hình hoặc bị timeout, cả hai alarm cùng báo.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** danh sách 3 alarm (`02-alarms.png`).
-{{% /notice %}}
-<!-- ![Ba alarm của hệ thống](/images/5-Workshop/5.7-Monitoring/02-alarms.png) -->
+![Ba alarm của hệ thống](/images/5-Workshop/5.7-Monitoring/02-alarms.png)
 
 #### 3. Tạo dashboard
 
@@ -50,10 +44,9 @@ Vì sao cần cả hai alarm lỗi: code bắt lỗi của Bedrock và trả `50
 
 Dashboard nằm trong Free Tier của CloudWatch (3 dashboard đầu tiên miễn phí).
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** dashboard `rag-dashboard` có số liệu từ các lần gọi API (`03-dashboard.png`).
-{{% /notice %}}
-<!-- ![Dashboard rag-dashboard](/images/5-Workshop/5.7-Monitoring/03-dashboard.png) -->
+![Dashboard rag-dashboard](/images/5-Workshop/5.7-Monitoring/03-dashboard.png)
+
+*Khoảng 19:30–22:00 (UTC) ngày 29/11, lúc thử alarm và kiểm thử phần mở rộng.*
 
 #### 4. Phân tích log bằng Logs Insights
 
@@ -77,10 +70,9 @@ fields @timestamp, event, errorCode, reason
 
 Thêm hai câu truy vấn khác (câu trả lời không có nguồn, độ trễ theo từng 5 phút) có trong `workshop-src/monitoring/logs-insights-queries.md`.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** kết quả câu truy vấn độ trễ (`04-logs-insights.png`).
-{{% /notice %}}
-<!-- ![Kết quả Logs Insights](/images/5-Workshop/5.7-Monitoring/04-logs-insights.png) -->
+![Kết quả Logs Insights](/images/5-Workshop/5.7-Monitoring/04-logs-insights.png)
+
+*Console hiện chuyển Logs Insights sang trang Log Analytics. Câu truy vấn vẫn như trên, thêm dòng `SOURCE` để chọn log group và khoảng 3 ngày.*
 
 #### 5. Thử báo động bằng lỗi thật
 
@@ -106,11 +98,11 @@ Kết quả khi làm Workshop này (ngày 30/11/2026, giờ Việt Nam):
 - **Lần 2:** 03:11 đặt `KB_ID` sai, gọi API 3 lần đều nhận `502`. Khoảng 1 phút sau chỉ `rag-api-5xx` chuyển sang **In alarm**; `rag-lambda-errors` vẫn **OK** vì Lambda vẫn chạy xong.
 - **Khôi phục:** đặt lại `KB_ID` đúng, API trả `200`, khoảng 6 phút sau `rag-api-5xx` về **OK** và gửi email báo đã ổn.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
-{{% /notice %}}
 ![Email cảnh báo SNS gửi khi rag-api-5xx chuyển sang ALARM (đã che Account ID và API ID)](/images/5-Workshop/5.7-Monitoring/05-alarm-email.png)
-<!-- ![Lịch sử alarm ALARM về OK](/images/5-Workshop/5.7-Monitoring/06-alarm-history.png) -->
+
+![Lịch sử alarm ALARM về OK](/images/5-Workshop/5.7-Monitoring/06-alarm-history.png)
+
+*Đồ thị 1 ngày của `rag-api-5xx` (vạch đỏ là lúc ALARM) và lịch sử chuyển trạng thái; mỗi lần chuyển đều gửi email qua SNS.*
 
 #### 6. Cảnh báo chi phí
 

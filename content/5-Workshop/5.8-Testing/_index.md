@@ -53,10 +53,9 @@ The extension cases (each one turns on only the feature it tests, so the 10 case
 
 Expected last lines: `Ran 25 tests` and `OK`.
 
-{{% notice note %}}
-**Screenshot to add:** the unit test run on your computer (`01-unit-tests.png`).
-{{% /notice %}}
-<!-- ![Unit test results](/images/5-Workshop/5.8-Testing/01-unit-tests.png) -->
+![Unit test results](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
+
+*Run in CloudShell; the Lambda JSON logs and the class names in parentheses are hidden to keep it short.*
 
 #### 2. End-to-end tests
 
@@ -124,9 +123,9 @@ done | sort | uniq -c
 
 For the latency inside Lambda only, use the Logs Insights query in [Step 4](../5.7-monitoring/).
 
-{{% notice note %}}
-**Screenshot to add:** the latency query result in Logs Insights (`04-logs-insights-latency.png`).
-{{% /notice %}}
+![Latency inside Lambda per 5 minutes](/images/5-Workshop/5.8-Testing/04-logs-insights-latency.png)
+
+*Average latency inside Lambda per 5 minutes over 3 days. The two busiest bins (23:35 and 23:40 UTC on 28 November, the morning of 29 November in Vietnam) are the end-to-end test runs, about 0.9 seconds.*
 
 #### 4. Pass criteria and the fixes made
 

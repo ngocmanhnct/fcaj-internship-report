@@ -16,10 +16,7 @@ This step tells the administrator how the system is doing and raises an alert as
 2. **Create subscription** → **Protocol**: **Email** → **Endpoint**: your email → **Create subscription**.
 3. Open your inbox and click **Confirm subscription**. The subscription must show **Confirmed** before any alert can arrive.
 
-{{% notice note %}}
-**Screenshot to add:** the email subscription in Confirmed state (`01-sns-confirmed.png`).
-{{% /notice %}}
-<!-- ![Confirmed email subscription](/images/5-Workshop/5.7-Monitoring/01-sns-confirmed.png) -->
+![Confirmed email subscription](/images/5-Workshop/5.7-Monitoring/01-sns-confirmed.png)
 
 #### 2. Create 3 alarms
 
@@ -35,10 +32,7 @@ Under **Additional configuration**, set **Missing data treatment** to **Treat mi
 
 Why both error alarms are needed: the code catches Bedrock errors and returns `502` with a friendly message, so for Lambda that is a successful run and the Errors metric does not move. Only the API's 5xx metric sees it. When Lambda is misconfigured or times out, both alarms fire.
 
-{{% notice note %}}
-**Screenshot to add:** the list of 3 alarms (`02-alarms.png`).
-{{% /notice %}}
-<!-- ![The three alarms](/images/5-Workshop/5.7-Monitoring/02-alarms.png) -->
+![The three alarms](/images/5-Workshop/5.7-Monitoring/02-alarms.png)
 
 #### 3. Create the dashboard
 
@@ -50,10 +44,9 @@ Why both error alarms are needed: the code catches Bedrock errors and returns `5
 
 The dashboard is covered by the CloudWatch Free Tier (the first 3 dashboards are free).
 
-{{% notice note %}}
-**Screenshot to add:** `rag-dashboard` with data from your API calls (`03-dashboard.png`).
-{{% /notice %}}
-<!-- ![rag-dashboard](/images/5-Workshop/5.7-Monitoring/03-dashboard.png) -->
+![rag-dashboard](/images/5-Workshop/5.7-Monitoring/03-dashboard.png)
+
+*19:30–22:00 UTC on 29 November, while testing the alarms and the extension.*
 
 #### 4. Analyse logs with Logs Insights
 
@@ -77,10 +70,9 @@ fields @timestamp, event, errorCode, reason
 
 Two more queries (answers without sources, latency per 5 minutes) are in `workshop-src/monitoring/logs-insights-queries.md`.
 
-{{% notice note %}}
-**Screenshot to add:** the result of the latency query (`04-logs-insights.png`).
-{{% /notice %}}
-<!-- ![Logs Insights result](/images/5-Workshop/5.7-Monitoring/04-logs-insights.png) -->
+![Logs Insights result](/images/5-Workshop/5.7-Monitoring/04-logs-insights.png)
+
+*The console now opens Logs Insights inside the Log Analytics page. The query is the same as above, with a `SOURCE` line that picks the log group and a 3-day range.*
 
 #### 5. Test the alarms with real failures
 
@@ -106,11 +98,11 @@ Results from this workshop (30 November 2026, Vietnam time):
 - **Test 2:** at 03:11 `KB_ID` was set to a wrong value and 3 API calls all returned `502`. About a minute later only `rag-api-5xx` went to **In alarm**; `rag-lambda-errors` stayed **OK** because Lambda still finished normally.
 - **Recovery:** with the right `KB_ID` back, the API returned `200`, and about 6 minutes later `rag-api-5xx` went back to **OK** and sent the recovery email.
 
-{{% notice note %}}
-**Screenshot to add:** the alarm history going from ALARM back to OK (`06-alarm-history.png`).
-{{% /notice %}}
 ![SNS alert email sent when rag-api-5xx entered ALARM (account ID and API ID hidden)](/images/5-Workshop/5.7-Monitoring/05-alarm-email.png)
-<!-- ![Alarm history from ALARM to OK](/images/5-Workshop/5.7-Monitoring/06-alarm-history.png) -->
+
+![Alarm history from ALARM to OK](/images/5-Workshop/5.7-Monitoring/06-alarm-history.png)
+
+*One day of `rag-api-5xx` (red marks the ALARM period) and its state history; every change sent an email through SNS.*
 
 #### 6. Cost alerts
 

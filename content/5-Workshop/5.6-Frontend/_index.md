@@ -106,10 +106,13 @@ The value must match character for character: with `https://` and without a trai
 The second result proves the bucket is still private: users can only reach the interface through CloudFront over HTTPS.
 
 {{% notice note %}}
-**Screenshots to add:** the interface answering on the CloudFront link (`04-ui-answer.png`) and the 403 error on the direct S3 link (`05-s3-403.png`).
+**Screenshot to add:** the interface answering on the CloudFront link (`04-ui-answer.png`).
 {{% /notice %}}
 <!-- ![The interface answering a question](/images/5-Workshop/5.6-Frontend/04-ui-answer.png) -->
-<!-- ![Direct S3 access denied](/images/5-Workshop/5.6-Frontend/05-s3-403.png) -->
+
+![Direct S3 access denied](/images/5-Workshop/5.6-Frontend/05-s3-403.png)
+
+*A browser shows the same error as XML; this screenshot shows the result of `curl` in CloudShell.*
 
 #### 7. When you change the interface
 

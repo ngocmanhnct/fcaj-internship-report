@@ -34,7 +34,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.5-Backend/`
 
 - [x] Cấu hình Lambda: 512 MB, 25 giây, Python 3.13, arm64 (`01-lambda-config.png`).
 - [x] Inline policy `rag-bedrock-query` (`02-iam-policy.png`, đã che Account ID và KB ID).
-- [ ] Cần bổ sung ảnh: kết quả Test thành công của event `ask-ok` (`03-lambda-test.png`). Sau phần mở rộng, event này bị từ chối vì thiếu token và header bí mật, nên không chụp lại đúng như bước gốc được; cân nhắc thay bằng kết quả `tests/invoke_as.py` hoặc bỏ ảnh.
+- [x] Gọi thử Lambda (`03-lambda-test.png`): sau phần mở rộng event `ask-ok` bị từ chối nên thay bằng kết quả `tests/invoke_as.py` trong CloudShell, có chú thích dưới ảnh.
 - [x] Dòng log JSON trong log stream (`04-log-json.png`).
 - [x] Route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
 - [x] CORS và throttling của stage `$default` (`06-cors-throttling.png`).
@@ -48,28 +48,29 @@ Thư mục ảnh: `static/images/5-Workshop/5.6-Frontend/`
 - [x] Origin của distribution và Origin access control (`01-cloudfront-oac.png`, đã che ID).
 - [x] Bucket policy của bucket giao diện (`02-bucket-policy.png`, đã che Account ID và distribution ID).
 - [x] CORS với domain CloudFront (`03-cors-cloudfront.png`).
-- [ ] Cần bổ sung ảnh: giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`, cần đăng nhập) và lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`; trình duyệt không chụp được trang XML, dự kiến chụp kết quả `curl` trong CloudShell).
+- [ ] Cần bổ sung ảnh: giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`, cần đăng nhập).
+- [x] Lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`, chụp kết quả `curl` trong CloudShell).
 - [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
 
 ## 5.7 Bước 4: Giám sát với CloudWatch và SNS
 
 Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 
-- [ ] Cần bổ sung ảnh: subscription email ở trạng thái Confirmed (`01-sns-confirmed.png`).
-- [ ] Cần bổ sung ảnh: danh sách 3 alarm (`02-alarms.png`).
-- [ ] Cần bổ sung ảnh: dashboard `rag-dashboard` có số liệu từ các lần gọi API (`03-dashboard.png`).
-- [ ] Cần bổ sung ảnh: kết quả câu truy vấn độ trễ (`04-logs-insights.png`).
+- [x] Subscription email Confirmed (`01-sns-confirmed.png`, đã che email).
+- [x] Danh sách 3 alarm (`02-alarms.png`).
+- [x] Dashboard `rag-dashboard` (`03-dashboard.png`, khoảng 19:30–22:00 UTC ngày 29/11).
+- [x] Kết quả câu truy vấn độ trễ (`04-logs-insights.png`, trang Log Analytics mới).
 - [x] Email cảnh báo (`05-alarm-email.png`, đã che Account ID, ngày 30/11).
-- [ ] Cần bổ sung ảnh: lịch sử alarm chuyển từ ALARM về OK (`06-alarm-history.png`).
+- [x] Đồ thị và lịch sử alarm `rag-api-5xx` (`06-alarm-history.png`, đã che Account ID).
 - [x] Lỗi thực tế ở bước này (đã ghi alarm giữ trạng thái lâu khi không có request, ngày 30/11).
 
 ## 5.8 Kiểm thử và đo lường
 
 Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
-- [ ] Cần bổ sung ảnh: kết quả chạy kiểm thử đơn vị trên máy bạn (`01-unit-tests.png`).
-- [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`).
-- [ ] Cần bổ sung ảnh: kết quả câu truy vấn độ trễ trong Logs Insights (`04-logs-insights-latency.png`).
+- [x] Kết quả kiểm thử đơn vị, 25 ca (`01-unit-tests.png`, chạy trong CloudShell).
+- [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`, chạy lại bằng `e2e_test.py --employee …` sau khi đặt mật khẩu); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`, cần đăng nhập).
+- [x] Độ trễ trong Lambda theo từng 5 phút (`04-logs-insights-latency.png`).
 - [x] Bảng kết quả đo thực tế (đã điền ngày 29/11; ảnh Logs Insights ở dòng trên).
 - [x] Những lần đã sửa (đã điền ngày 29/11).
 
@@ -78,10 +79,11 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 
 - [ ] Cần bổ sung ảnh: sơ đồ kiến trúc bản mở rộng do bạn tự vẽ (`01-architecture-extended.png`), thêm Cognito, WAF, DynamoDB, Guardrails, Lambda `rag-kb-sync` và luồng sự kiện S3 vào sơ đồ ở mục 5.3.
-- [ ] Cần bổ sung ảnh: danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`, che email).
+- [x] User và nhóm trong `rag-users` (`02-cognito-users.png`, đã che email và mã user).
 - [x] Màn hình đăng nhập của trợ lý (`03-login.png`, chụp 30/11).
 - [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
-- [ ] Cần bổ sung ảnh: câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`), bảng `rag-feedback` (`08-feedback-table.png`), số request bị WAF chặn trong **WAF & Shield** → `rag-web-acl` (`09-waf-blocked.png`).
+- [ ] Cần bổ sung ảnh (cần đăng nhập giao diện): câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`).
+- [x] Bảng `rag-feedback` (`08-feedback-table.png`) và số request bị WAF chặn (`09-waf-blocked.png`), chụp 30/11.
 - [ ] Cần bổ sung: kết quả ca 19 khi có token (chạy `e2e_test.py --employee … --manager …` sau khi đặt mật khẩu cho 2 user mẫu), điền vào bảng kết quả ở bước 10 của cả hai file.
 - [x] Kết quả các ca 18, 20–28 (đã điền ngày 30/11).
 

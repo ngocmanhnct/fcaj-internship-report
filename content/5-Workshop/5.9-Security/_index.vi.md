@@ -63,9 +63,7 @@ KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<ema
 
 Kiểm tra: **Cognito** → **User pools** → `rag-users` → tab **Users** và **Groups**.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** danh sách user và nhóm trong `rag-users` (`02-cognito-users.png`).
-{{% /notice %}}
+![Hai user mẫu và hai nhóm trong rag-users (đã che email)](/images/5-Workshop/5.9-Security/02-cognito-users.png)
 
 ![Màn hình đăng nhập của trợ lý](/images/5-Workshop/5.9-Security/03-login.png)
 
@@ -136,6 +134,8 @@ Vì vậy script để kiểm tra bám nguồn **tắt** theo mặc định. Đ�
 
 Mỗi câu trả lời có `requestId` và hai nút 👍/👎. Giao diện gửi `POST /feedback`; Lambda lưu vào bảng `rag-feedback` gồm đánh giá, vai trò và thời điểm. Chỉ khi người dùng chấm 👎, câu hỏi và câu trả lời mới được lưu để người vận hành xem lại câu sai. Không lưu tên hay email người dùng. Bản ghi tự xóa sau 30 ngày (TTL). Người vận hành xem trong **DynamoDB** → **Tables** → `rag-feedback` → **Explore table items**, rồi sửa tài liệu hoặc prompt theo các bước ở mục 5.8.
 
+![Bảng rag-feedback với bản ghi 👎 của ca 27](/images/5-Workshop/5.9-Security/08-feedback-table.png)
+
 #### 7. Tự Sync khi tài liệu thay đổi
 
 Bucket tài liệu gửi sự kiện `ObjectCreated` và `ObjectRemoved` tới Lambda `rag-kb-sync`, Lambda gọi `StartIngestionJob`. Mỗi data source chỉ chạy được một lần Sync tại một thời điểm, nên hàm này: bỏ qua nếu đã có lần Sync bắt đầu sau lúc file thay đổi (lần đó sẽ quét cả file mới); nếu đang có lần Sync chạy dở thì chờ xong rồi mới bắt đầu lần mới. Xóa file khỏi bucket thì lần Sync kế tiếp cũng xóa vector của file đó, nên tài liệu đã thu hồi không còn được dùng để trả lời.
@@ -155,6 +155,10 @@ Parser của một data source không sửa được sau khi tạo (lỗi `parsi
 - **AWS WAF `rag-web-acl`:** WAF cho CloudFront luôn tạo ở `us-east-1`. Hai rule: chặn IP gửi quá 200 request trong 5 phút; danh sách IP có tiếng xấu do AWS cập nhật (`AWSManagedRulesAmazonIpReputationList`). Với công ty thật, nhiều nhân viên dùng chung một IP văn phòng (NAT), nên giới hạn mỗi IP phải đặt cao hơn tổng lưu lượng của văn phòng; giới hạn từng người đã có ở bước 4.
 
 CloudFront có gói flat-rate miễn phí kèm sẵn WAF, nhưng tài khoản đang dùng AWS Free Tier không đăng ký được gói này, nên Workshop dùng WAF tính theo lượng dùng (xem mục 5.10).
+
+![Số request WAF cho qua và chặn trong 1 ngày](/images/5-Workshop/5.9-Security/09-waf-blocked.png)
+
+*Trong 1 ngày: 415 request, 137 bị chặn. Đỉnh khoảng 04:00 ngày 30/11 (giờ Việt Nam) là ca 28, bị rule `gioi-han-moi-ip` chặn.*
 
 #### 10. Kết quả kiểm thử phần mở rộng
 
@@ -177,7 +181,7 @@ Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằn
 | 28 | Gửi dồn khoảng 400 request từ một IP | WAF trả 403 khi vượt giới hạn | 266 × 200 rồi 133 × 403 |
 
 {{% notice note %}}
-**Cần bổ sung ảnh:** câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`), bảng `rag-feedback` (`08-feedback-table.png`), số request bị WAF chặn trong **WAF & Shield** → `rag-web-acl` (`09-waf-blocked.png`).
+**Cần bổ sung ảnh:** câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`).
 {{% /notice %}}
 
 #### Dọn dẹp

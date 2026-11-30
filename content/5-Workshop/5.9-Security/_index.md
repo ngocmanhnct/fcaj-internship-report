@@ -63,9 +63,7 @@ KB_ID=<Knowledge Base ID> DOCS_BUCKET=<documents bucket> TEST_USERS_EMAIL=<your 
 
 Check: **Cognito** → **User pools** → `rag-users` → **Users** and **Groups** tabs.
 
-{{% notice note %}}
-**Screenshot to add:** the users and groups in `rag-users` (`02-cognito-users.png`).
-{{% /notice %}}
+![The two sample users and the two groups in rag-users (emails masked)](/images/5-Workshop/5.9-Security/02-cognito-users.png)
 
 ![The assistant's sign-in screen](/images/5-Workshop/5.9-Security/03-login.png)
 
@@ -136,6 +134,8 @@ So the script leaves the grounding check **off** by default. Set `ENABLE_GROUNDI
 
 Every answer carries a `requestId` and two buttons. The interface sends `POST /feedback`; Lambda stores the rating, role and time in the `rag-feedback` table. Only for 👎 are the question and answer stored, so the operator can review wrong answers. No user name or email is stored. Records expire after 30 days (TTL). The operator reviews them in **DynamoDB** → **Tables** → `rag-feedback` → **Explore table items**, then fixes documents or the prompt as described in section 5.8.
 
+![The rag-feedback table with the 👎 item from case 27](/images/5-Workshop/5.9-Security/08-feedback-table.png)
+
 #### 7. Automatic sync when documents change
 
 The documents bucket sends `ObjectCreated` and `ObjectRemoved` events to the `rag-kb-sync` Lambda, which calls `StartIngestionJob`. A data source runs only one sync at a time, so the function skips the event if a sync started after the file changed (that sync will pick up the new file), and otherwise waits for a running sync to finish before starting a new one. Deleting a file from the bucket also removes its vectors at the next sync, so a withdrawn document stops being used for answers.
@@ -155,6 +155,10 @@ A data source's parser cannot be changed after creation (error `parsingConfigura
 - **AWS WAF `rag-web-acl`:** WAF for CloudFront is always created in `us-east-1`. Two rules: block an IP that sends more than 200 requests in 5 minutes; and the AWS-maintained list of IPs with a bad reputation (`AWSManagedRulesAmazonIpReputationList`). In a real company many employees share one office IP (NAT), so the per-IP limit must be above the office's total traffic; the per-user limit already exists in step 4.
 
 CloudFront has a free flat-rate plan that includes WAF, but accounts on the AWS Free Tier cannot subscribe to it, so this workshop uses pay-as-you-go WAF (see section 5.10).
+
+![Requests allowed and blocked by WAF over one day](/images/5-Workshop/5.9-Security/09-waf-blocked.png)
+
+*Over one day: 415 requests, 137 blocked. The peak around 04:00 on 30 November (Vietnam time) is case 28, blocked by the `gioi-han-moi-ip` rule.*
 
 #### 10. Extension test results
 
@@ -177,7 +181,7 @@ The cases below ran on 30 November 2026. Signed-in cases run with `tests/e2e_tes
 | 28 | Send about 400 requests from one IP | WAF returns 403 above the limit | 266 × 200, then 133 × 403 |
 
 {{% notice note %}}
-**Screenshots to add:** a blocked attack (`05-guardrail-blocked.png`), an answer with the ID masked (`06-pii-masked.png`), an answer from the scanned PDF (`07-scanned-pdf.png`), the `rag-feedback` table (`08-feedback-table.png`), the requests blocked by WAF in **WAF & Shield** → `rag-web-acl` (`09-waf-blocked.png`).
+**Screenshots to add:** a blocked attack (`05-guardrail-blocked.png`), an answer with the ID masked (`06-pii-masked.png`), an answer from the scanned PDF (`07-scanned-pdf.png`).
 {{% /notice %}}
 
 #### Clean-up

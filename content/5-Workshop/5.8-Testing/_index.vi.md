@@ -53,10 +53,9 @@ Các ca của phần mở rộng (mỗi ca chỉ bật đúng tính năng đang 
 
 Kết quả mong đợi ở dòng cuối: `Ran 25 tests` và `OK`.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** kết quả chạy kiểm thử đơn vị trên máy bạn (`01-unit-tests.png`).
-{{% /notice %}}
-<!-- ![Kết quả kiểm thử đơn vị](/images/5-Workshop/5.8-Testing/01-unit-tests.png) -->
+![Kết quả kiểm thử đơn vị](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
+
+*Chạy trong CloudShell; ảnh ẩn bớt log JSON của Lambda và phần tên lớp trong ngoặc cho gọn.*
 
 #### 2. Kiểm thử đầu cuối
 
@@ -124,9 +123,9 @@ done | sort | uniq -c
 
 Độ trễ trong log Lambda (chỉ tính thời gian xử lý trong Lambda) xem bằng câu truy vấn Logs Insights ở [Bước 4](../5.7-monitoring/).
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** kết quả câu truy vấn độ trễ trong Logs Insights (`04-logs-insights-latency.png`).
-{{% /notice %}}
+![Độ trễ trong Lambda theo từng 5 phút](/images/5-Workshop/5.8-Testing/04-logs-insights-latency.png)
+
+*Độ trễ trung bình trong Lambda theo từng 5 phút trong 3 ngày. Hai khung nhiều request nhất (23:35 và 23:40 UTC ngày 28/11, tức sáng 29/11 giờ Việt Nam) là lúc chạy bộ kiểm thử đầu cuối, khoảng 0,9 giây.*
 
 #### 4. Tiêu chí đạt và những lần đã sửa
 
