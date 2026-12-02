@@ -19,16 +19,13 @@ This policy applies to all employees, interns and contractors who use company de
 - Full-disk encryption must stay enabled on every company laptop.
 - Keep your desk clear of printed Confidential documents at the end of the day.
 
-## 4. Accounts
-Follow the account, password and MFA rules in the IT Guide (huong-dan-it).
-
-## 5. Using AI tools
+## 4. Using AI tools
 - Use only AI tools approved by the IT department, such as the internal document assistant.
 - Never paste Confidential or Restricted data into public AI chatbots.
 
-## 6. Reporting incidents
+## 5. Reporting incidents
 - Report a suspected data leak to security@anycompany.example within **1 hour** of noticing it.
 - Do not try to investigate on your own and do not delete any evidence.
 
-## 7. Contact
+## 6. Contact
 IT Security – security@anycompany.example. IT Helpdesk – extension 303.
