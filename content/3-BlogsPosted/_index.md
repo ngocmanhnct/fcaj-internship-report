@@ -9,12 +9,12 @@ pre: " <b> 3. </b> "
 The blog posts below were published in the [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj) community.
 
 {{% notice note %}}
-**To add:** the link and a summary of each post after publishing. The titles below are working titles; change them to the titles you actually publish.
+**To add:** the link and a summary for Blog 2 and Blog 3 after publishing. Their titles are working titles; change them to the titles you actually publish.
 {{% /notice %}}
 
 ### [Blog 1 – Bedrock reported an IAM permission error, but the real culprit was a quota of zero](3.1-blog1/)
 
-[To add: a 2–3 sentence summary after posting]
+Three different errors while ingesting documents into Bedrock Knowledge Bases on a new AWS account (Marketplace, IAM and throttling) turned out to share one cause: on-demand model quotas of zero. The post shows how to spot this in Service Quotas, get the quotas through an AWS Support case, and recover a file stuck in FAILED after syncing again. Published on 30/11/2026 (in Vietnamese).
 
 ### [Blog 2 – Hosting a static website securely with a private S3 bucket and CloudFront OAC](3.2-blog2/)
 

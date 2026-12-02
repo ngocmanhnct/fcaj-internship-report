@@ -9,12 +9,12 @@ pre: " <b> 3. </b> "
 Các bài blog dưới đây được đăng trên nhóm [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj).
 
 {{% notice note %}}
-**Cần bổ sung:** link bài đăng và tóm tắt cho từng blog sau khi đăng. Tên bài dưới đây là tên dự kiến, sửa lại theo tên bạn đăng thật.
+**Cần bổ sung:** link và tóm tắt cho Blog 2 và Blog 3 sau khi đăng. Tên hai bài này là tên dự kiến, sửa lại theo tên bạn đăng thật.
 {{% /notice %}}
 
 ### [Blog 1 – Bedrock báo lỗi quyền IAM, nhưng thủ phạm thật là quota bằng 0](3.1-blog1/)
 
-[Cần bổ sung: tóm tắt 2–3 câu sau khi đăng bài]
+Ba lỗi khác nhau khi nạp tài liệu vào Bedrock Knowledge Bases trên tài khoản AWS mới (Marketplace, IAM và throttling) hóa ra có chung một nguyên nhân: quota gọi model on-demand bằng 0. Bài chỉ cách nhận ra điều này trong Service Quotas, mở case với AWS Support để được cấp quota, và xử lý file bị kẹt ở trạng thái FAILED sau khi Sync lại. Đăng ngày 30/11/2026.
 
 ### [Blog 2 – Host web tĩnh an toàn với S3 private và CloudFront OAC](3.2-blog2/)
 
