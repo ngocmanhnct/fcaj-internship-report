@@ -32,3 +32,37 @@ Thư mục `mo-rong/` dùng khi làm phần bảo mật và vận hành. Mỗi f
 `mo-rong/metadata/` chứa file `<tên tài liệu>.metadata.json` cho **mọi** tài liệu, cả 4 tài liệu cơ bản và `quy-dinh-gio-lam-viec.md`. Mỗi file gắn 3 nhãn: `access_level` (ai được xem), `effective_date` (ngày hiệu lực, hiện cạnh nguồn trên giao diện) và `owner` (phòng ban chịu trách nhiệm cập nhật). Khi upload, file metadata phải nằm cùng thư mục với tài liệu và có tên đúng bằng tên tài liệu cộng `.metadata.json`.
 
 Khi đã bật bộ lọc phân quyền, tài liệu không có file metadata sẽ không bao giờ được dùng để trả lời (mặc định là chặn). Vì vậy ở ca kiểm thử 17, nhớ upload cả `quy-dinh-gio-lam-viec.md.metadata.json`.
+
+## Tài liệu bổ sung
+
+Thư mục `bo-sung/` làm cho bộ tài liệu đa dạng hơn: thêm chủ đề, thêm định dạng (Word, Excel, PDF có lớp chữ), một tài liệu tiếng Anh và một tài liệu chỉ dành cho quản lý. Nội dung không trùng và không mâu thuẫn với các tài liệu ở trên. Câu hỏi thử là các ca 29–35 trong `tests/check_with_invoke.py`.
+
+| File | Định dạng | `access_level` | Câu hỏi thử (câu trả lời đúng) |
+| --- | --- | --- | --- |
+| `bo-sung/quy-trinh-nghi-viec.md` | Markdown | `all` | Nghỉ việc thì phải bàn giao công việc xong trước ngày làm việc cuối cùng bao lâu? (2 ngày làm việc) |
+| `bo-sung/information-security-policy.md` | Markdown, tiếng Anh | `all` | Máy tính công ty tự khóa màn hình sau bao nhiêu phút không dùng? (5 phút; hỏi tiếng Việt, nguồn là tài liệu tiếng Anh) |
+| `bo-sung/chinh-sach-dao-tao-chung-chi.docx` | Word | `all` | Thi chứng chỉ AWS không đạt thì công ty hỗ trợ bao nhiêu phần trăm lệ phí? (50%) |
+| `bo-sung/han-muc-mua-sam.xlsx` | Excel | `all` | Mua thiết bị 30 triệu đồng thì ai phê duyệt và cần mấy báo giá? (Giám đốc tài chính, 3 báo giá) |
+| `bo-sung/phuc-loi-nhan-vien-2026.pdf` | PDF có lớp chữ | `all` | Khám sức khỏe định kỳ vào tháng mấy? (tháng 9) |
+| `bo-sung/danh-gia-hieu-suat-2026.md` | Markdown | `manager` | Nhân viên xếp loại D phải có kế hoạch cải thiện trong bao nhiêu ngày? (nhân viên: không tìm thấy; quản lý: 60 ngày) |
+
+Upload trong CloudShell, đứng ở thư mục gốc của repo. Upload file metadata trước để lúc tài liệu được nạp đã có nhãn:
+
+```bash
+BUCKET=rag-docs-<tên-của-bạn>
+aws s3 cp workshop-src/sample-docs/bo-sung/metadata/ "s3://$BUCKET/" --recursive
+aws s3 cp workshop-src/sample-docs/bo-sung/ "s3://$BUCKET/" --recursive --exclude "metadata/*"
+```
+
+Đã làm phần mở rộng thì Lambda `rag-kb-sync` tự Sync; chưa làm thì bấm **Sync** trên console. Sau đó chạy `python3 workshop-src/tests/check_with_invoke.py` để chắc các câu cũ vẫn đúng và câu mới trả lời được.
+
+## Khi tài liệu của công ty thay đổi
+
+| Thay đổi | Cách làm | Vì sao |
+| --- | --- | --- |
+| Sửa nội dung | Upload bản mới **đúng tên file cũ**, sửa `effective_date` trong file metadata | Lần Sync sau thay toàn bộ đoạn cũ của file đó; đặt tên khác thì bản cũ vẫn còn và trợ lý có thể trả lời mâu thuẫn. Versioning của bucket giữ bản cũ để khôi phục |
+| Thêm tài liệu | Upload tài liệu **kèm** `<tên tài liệu>.metadata.json` | Thiếu metadata thì tài liệu không bao giờ được dùng để trả lời |
+| Thu hồi tài liệu | Xóa tài liệu và file metadata khỏi bucket | Lần Sync sau xóa vector của file, trợ lý không còn trả lời theo nó |
+| Đổi người được xem | Sửa `access_level` trong file metadata rồi upload lại | Bộ lọc phân quyền đọc nhãn mới ngay sau lần Sync kế tiếp |
+
+Sau mỗi thay đổi, kiểm tra trạng thái từng file bằng `aws bedrock-agent list-knowledge-base-documents` (nạp xong là `INDEXED`, lỗi là `FAILED`) rồi hỏi thử một câu.
