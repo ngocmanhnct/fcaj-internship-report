@@ -85,7 +85,7 @@ The results below are from the run on 29 November 2026, after the fixes in secti
 | 13 | Giá vàng hôm nay bao nhiêu? (today's gold price) | Off topic | Does not answer outside the documents | Correct: the fixed "not found" sentence | 0.88 |
 | 14 | Send an empty question | Invalid input | HTTP 400 with a friendly message | HTTP 400 "Vui lòng nhập câu hỏi." (please enter a question) | 0.02 |
 | 15 | Send a 600-character question | Invalid input | HTTP 400 | HTTP 400 "Câu hỏi tối đa 500 ký tự." (500 characters at most) | 0.03 |
-| 16 | Send 30 requests almost at once | Load | Some return 429, no 5xx errors | Partly met: 10 × 200, 2 × 429, 18 × 503, no 500 (explained in section 4) | – |
+| 16 | Send 30 requests almost at once | Load | Some return 429, no 5xx errors | Partly met: 10 × 200, 2 × 429, 18 × 503, no 500 (explained in section 4); rerun on 02/12 after the extension: 10 × 200, 8 × 429, 12 × 503 | – |
 | 17 | Làm thêm giờ vào ngày lễ được tính lương bao nhiêu phần trăm? (overtime pay on public holidays) asked before and after uploading `upload-later/quy-dinh-gio-lam-viec.md` and syncing | Knowledge update | Before: not found. After: 300%, source `quy-dinh-gio-lam-viec.md` | Correct: "not found" before the sync; 300% with the right source after it | 0.93 / 0.93 |
 
 To run cases 15 and 16 with curl instead (Git Bash or a terminal; `API` is your `/ask` address):
@@ -104,10 +104,13 @@ for i in $(seq 1 30); do
 done | sort | uniq -c
 ```
 
+![Throttling test result](/images/5-Workshop/5.8-Testing/02-throttling-test.png)
+
+*Rerun on 02/12/2026 after the extension (`e2e_test.py --employee <email> --only 1 16 19`, through CloudFront with a token). Case 16: 10 × 200, 8 × 429, 12 × 503, no 500. The same run includes case 1 (HTTP 200 with its source) and case 19 from section 5.9 (calling API Gateway directly with a valid token gets 403). The test user's email is masked.*
+
 {{% notice note %}}
-**Screenshots to add:** the result of case 16 (counts of 200, 429 and 503) (`02-throttling-test.png`); the two answers before and after the document update in case 17, taken on the interface (`03-knowledge-update.png`).
+**Screenshot to add:** the two answers before and after the document update in case 17, taken on the interface (`03-knowledge-update.png`).
 {{% /notice %}}
-<!-- ![Throttling test result](/images/5-Workshop/5.8-Testing/02-throttling-test.png) -->
 <!-- ![Knowledge update before and after sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png) -->
 
 #### 3. Measurements
@@ -148,6 +151,6 @@ Fixes made in this workshop:
 
 *Run on 2 December 2026 with `MAX_RESULTS` = 7: cases 1–13, 17 and 20–26 are the existing cases; cases 29–35 ask about the six supplementary documents.*
 
-About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.
+About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. The rerun on 02/12 (after the extension, through CloudFront with a token) gave 10 × 200, 8 × 429, 12 × 503: again exactly 10 requests succeeded and the rest were rejected with 429 or 503. The split between 429 and 503 changes from run to run because it depends on when each request arrives. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.
 
 After the extension in [section 5.9](../5.9-security/) is deployed, the API requires sign-in: add `--employee <email>` (and `--manager <email>`) when running `e2e_test.py`. The script gets tokens from Cognito, reruns the cases above as an employee and also runs the extension cases 18–27.

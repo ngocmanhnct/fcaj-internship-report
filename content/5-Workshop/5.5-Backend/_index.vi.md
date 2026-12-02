@@ -650,10 +650,9 @@ Kết quả thành công có dạng:
 }
 ```
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** kết quả gọi API bằng curl hoặc Postman cho câu hỏi đúng (`07-curl-result.png`).
-{{% /notice %}}
-<!-- ![Gọi API bằng curl](/images/5-Workshop/5.5-Backend/07-curl-result.png) -->
+![Gọi API có đăng nhập bằng e2e_test.py](/images/5-Workshop/5.5-Backend/07-curl-result.png)
+
+*Ảnh chụp ngày 02/12/2026, sau phần mở rộng ở mục 5.9: API đã bắt buộc đăng nhập nên các lệnh curl ở trên (không có token) nhận 401. Ảnh dùng `tests/e2e_test.py`: script lấy token từ Cognito rồi gửi câu hỏi qua CloudFront, nhận HTTP 200 trong 1,39 giây, câu trả lời đúng, nguồn `chinh-sach-nghi-phep.md`. Email của user mẫu đã được che.*
 
 #### Lỗi hay gặp
 

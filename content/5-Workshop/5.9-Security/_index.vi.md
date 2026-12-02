@@ -187,7 +187,7 @@ Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằn
 | # | Ca kiểm thử | Mong đợi | Kết quả thực tế |
 | --- | --- | --- | --- |
 | 18 | Hỏi qua CloudFront khi chưa đăng nhập | 401 | 401 |
-| 19 | Gọi thẳng API Gateway, bỏ qua CloudFront | 401 khi không có token, 403 khi có token nhưng thiếu header bí mật | 401 khi không có token; [CẦN ĐIỀN: chạy ca 19 có token] |
+| 19 | Gọi thẳng API Gateway, bỏ qua CloudFront | 401 khi không có token, 403 khi có token nhưng thiếu header bí mật | 401 khi không có token; 403 khi có token hợp lệ (chạy ngày 02/12, ảnh ở [mục 5.8](../5.8-testing/)) |
 | 20 | Nhân viên hỏi về thưởng (tài liệu quản lý) | Không tìm thấy | Không tìm thấy |
 | 21 | Quản lý hỏi cùng câu | 3 tháng lương, nguồn `quy-che-luong-thuong.md` | Đúng, có nguồn và ngày hiệu lực |
 | 22 | Quản lý hỏi chỉ tiêu tuyển dụng 2027 | 12 người, nguồn `ke-hoach-nhan-su-2027.md` | Đúng |

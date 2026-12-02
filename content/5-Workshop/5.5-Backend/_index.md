@@ -650,10 +650,9 @@ A successful response looks like this:
 }
 ```
 
-{{% notice note %}}
-**Screenshot to add:** the curl or Postman result for the valid question (`07-curl-result.png`).
-{{% /notice %}}
-<!-- ![Calling the API with curl](/images/5-Workshop/5.5-Backend/07-curl-result.png) -->
+![Calling the API with sign-in using e2e_test.py](/images/5-Workshop/5.5-Backend/07-curl-result.png)
+
+*Taken on 02/12/2026, after the extension in section 5.9: the API now requires sign-in, so the curl commands above (without a token) get 401. The screenshot uses `tests/e2e_test.py`, which gets a token from Cognito and sends the question through CloudFront: HTTP 200 in 1.39 seconds, a correct answer and the source `chinh-sach-nghi-phep.md`. The test user's email is masked.*
 
 #### Common issues
 

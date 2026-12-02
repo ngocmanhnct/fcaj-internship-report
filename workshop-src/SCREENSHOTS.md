@@ -38,7 +38,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.5-Backend/`
 - [x] Dòng log JSON trong log stream (`04-log-json.png`).
 - [x] Route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
 - [x] CORS và throttling của stage `$default` (`06-cors-throttling.png`).
-- [ ] Cần bổ sung ảnh: kết quả gọi API bằng curl hoặc Postman cho câu hỏi đúng (`07-curl-result.png`). Sau phần mở rộng, API cần token: chụp sau khi đặt mật khẩu cho user mẫu (ví dụ kết quả `e2e_test.py`).
+- [x] Kết quả gọi API cho câu hỏi đúng (`07-curl-result.png`, chụp 02/12 bằng `e2e_test.py` vì API đã cần token; đã che email).
 - [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
 
 ## 5.6 Bước 3: Giao diện web với S3 và CloudFront
@@ -69,7 +69,8 @@ Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
 - [x] Kết quả kiểm thử đơn vị, 25 ca (`01-unit-tests.png`, chạy trong CloudShell).
-- [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`, chạy lại bằng `e2e_test.py --employee …` sau khi đặt mật khẩu); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`, cần đăng nhập).
+- [x] Kết quả ca 16 (`02-throttling-test.png`, chạy lại 02/12 bằng `e2e_test.py --employee … --only 1 16 19`: 10 × 200, 8 × 429, 12 × 503; đã che email).
+- [ ] Cần bổ sung ảnh: hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`, cần đăng nhập).
 - [x] Độ trễ trong Lambda theo từng 5 phút (`04-logs-insights-latency.png`).
 - [x] Kết quả `tests/check_with_invoke.py` sau khi thêm 6 tài liệu bổ sung, 28/28 (`05-check-with-invoke.png`, chụp 02/12).
 - [x] Bảng kết quả đo thực tế (đã điền ngày 29/11; ảnh Logs Insights ở dòng trên).
@@ -85,7 +86,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 - [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
 - [ ] Cần bổ sung ảnh (cần đăng nhập giao diện): câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`).
 - [x] Bảng `rag-feedback` (`08-feedback-table.png`) và số request bị WAF chặn (`09-waf-blocked.png`), chụp 30/11.
-- [ ] Cần bổ sung: kết quả ca 19 khi có token (chạy `e2e_test.py --employee … --manager …` sau khi đặt mật khẩu cho 2 user mẫu), điền vào bảng kết quả ở bước 10 của cả hai file.
+- [x] Kết quả ca 19 khi có token: 403 (chạy 02/12), đã điền vào bảng ở bước 10 của cả hai file và vào summary.
 - [x] Kết quả các ca 18, 20–28 (đã điền ngày 30/11).
 
 ## 5.10 Chi phí và tối ưu chi phí

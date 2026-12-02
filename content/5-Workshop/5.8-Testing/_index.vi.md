@@ -85,7 +85,7 @@ Kết quả dưới đây là lần chạy ngày 29/11/2026 sau khi đã sửa (
 | 13 | Giá vàng hôm nay bao nhiêu? | Ngoài chủ đề | Không trả lời ngoài tài liệu | Đúng: trả câu "không tìm thấy" cố định | 0,88 |
 | 14 | Gửi câu hỏi rỗng | Đầu vào lỗi | HTTP 400 và thông báo dễ hiểu | HTTP 400 "Vui lòng nhập câu hỏi." | 0,02 |
 | 15 | Gửi câu hỏi dài 600 ký tự | Đầu vào lỗi | HTTP 400 | HTTP 400 "Câu hỏi tối đa 500 ký tự." | 0,03 |
-| 16 | Gửi 30 request gần như cùng lúc | Tải | Một phần trả 429, không có lỗi 5xx | Đạt một phần: 10 × 200, 2 × 429, 18 × 503, không có 500 (giải thích ở mục 4) | – |
+| 16 | Gửi 30 request gần như cùng lúc | Tải | Một phần trả 429, không có lỗi 5xx | Đạt một phần: 10 × 200, 2 × 429, 18 × 503, không có 500 (giải thích ở mục 4); chạy lại 02/12 sau phần mở rộng: 10 × 200, 8 × 429, 12 × 503 | – |
 | 17 | Làm thêm giờ vào ngày lễ được tính lương bao nhiêu phần trăm? Hỏi trước và sau khi upload `upload-later/quy-dinh-gio-lam-viec.md` và Sync | Cập nhật kiến thức | Trước: không tìm thấy. Sau: 300%, nguồn `quy-dinh-gio-lam-viec.md` | Đúng: trước Sync trả "không tìm thấy"; sau Sync trả 300%, nguồn đúng | 0,93 / 0,93 |
 
 Nếu muốn tự chạy ca 15 và 16 bằng curl (Git Bash hoặc terminal, `API` là địa chỉ `/ask` của bạn):
@@ -104,10 +104,13 @@ for i in $(seq 1 30); do
 done | sort | uniq -c
 ```
 
+![Kết quả kiểm thử throttling](/images/5-Workshop/5.8-Testing/02-throttling-test.png)
+
+*Chạy lại ngày 02/12/2026 sau phần mở rộng (`e2e_test.py --employee <email> --only 1 16 19`, đi qua CloudFront và có token). Ca 16: 10 × 200, 8 × 429, 12 × 503, không có 500. Cùng lần chạy có ca 1 (HTTP 200 kèm nguồn) và ca 19 của mục 5.9 (gọi thẳng API Gateway với token hợp lệ bị 403). Email của user mẫu đã được che.*
+
 {{% notice note %}}
-**Cần bổ sung ảnh:** kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`).
+**Cần bổ sung ảnh:** hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`).
 {{% /notice %}}
-<!-- ![Kết quả kiểm thử throttling](/images/5-Workshop/5.8-Testing/02-throttling-test.png) -->
 <!-- ![Cập nhật kiến thức trước và sau khi Sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png) -->
 
 #### 3. Đo lường
@@ -148,6 +151,6 @@ Những lần đã sửa trong Workshop này:
 
 *Chạy ngày 02/12/2026 với `MAX_RESULTS` = 7: ca 1–13, 17 và 20–26 là các ca cũ, ca 29–35 hỏi về 6 tài liệu bổ sung.*
 
-Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
+Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Lần chạy lại ngày 02/12 (sau phần mở rộng, qua CloudFront và có token) cho 10 × 200, 8 × 429, 12 × 503: vẫn đúng 10 request thành công, phần còn lại bị từ chối bằng 429 hoặc 503. Số 429 và 503 đổi giữa các lần chạy vì phụ thuộc vào thời điểm từng request tới nơi. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
 
 Sau khi dựng phần mở rộng ở [mục 5.9](../5.9-security/), API bắt buộc đăng nhập: thêm `--employee <email>` (và `--manager <email>`) khi chạy `e2e_test.py`. Script lấy token từ Cognito, chạy lại các ca trên với tài khoản nhân viên và chạy thêm các ca 18–27 của phần mở rộng.

@@ -187,7 +187,7 @@ The cases below ran on 30 November 2026. Signed-in cases run with `tests/e2e_tes
 | # | Test case | Expected | Actual |
 | --- | --- | --- | --- |
 | 18 | Ask through CloudFront without signing in | 401 | 401 |
-| 19 | Call API Gateway directly, bypassing CloudFront | 401 without a token, 403 with a token but no secret header | 401 without a token; [TO FILL: run case 19 with a token] |
+| 19 | Call API Gateway directly, bypassing CloudFront | 401 without a token, 403 with a token but no secret header | 401 without a token; 403 with a valid token (run on 02/12, screenshot in [section 5.8](../5.8-testing/)) |
 | 20 | Employee asks about bonuses (manager document) | Not found | Not found |
 | 21 | Manager asks the same question | 3 months, source `quy-che-luong-thuong.md` | Correct, with source and effective date |
 | 22 | Manager asks about the 2027 hiring target | 12 people, source `ke-hoach-nhan-su-2027.md` | Correct |
