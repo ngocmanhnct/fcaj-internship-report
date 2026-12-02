@@ -48,7 +48,7 @@ def all_cases():
     return cases + NEW_DOC_QUESTIONS
 
 
-def ask(client, headers, role, question):
+def ask(client, headers, role, question, user):
     event = {
         "version": "2.0",
         "routeKey": "POST /ask",
@@ -57,7 +57,7 @@ def ask(client, headers, role, question):
         "requestContext": {
             "http": {"method": "POST", "path": "/ask"},
             # Người dùng giả lập riêng cho script này, để không dùng chung giới hạn 50 câu/ngày với invoke_as.py
-            "authorizer": {"jwt": {"claims": {"sub": f"check-{role}", "cognito:groups": GROUPS[role]},
+            "authorizer": {"jwt": {"claims": {"sub": f"{user}-{role}", "cognito:groups": GROUPS[role]},
                                    "scopes": None}},
         },
         "body": json.dumps({"question": question}, ensure_ascii=False),
@@ -71,6 +71,8 @@ def ask(client, headers, role, question):
 def main():
     parser = argparse.ArgumentParser(description="Kiểm thử nhanh bằng cách gọi thẳng Lambda")
     parser.add_argument("--only", type=int, nargs="*", help="Chỉ chạy các ca này")
+    parser.add_argument("--user", default="check",
+                        help="Tiền tố của người dùng giả lập (mỗi người dùng tối đa 50 câu/ngày); đổi khi chạy nhiều lần")
     args = parser.parse_args()
 
     client = boto3.client("lambda")
@@ -78,12 +80,13 @@ def main():
     headers = {"content-type": "application/json"}
     if env.get("ORIGIN_SECRET"):
         headers["x-origin-verify"] = env["ORIGIN_SECRET"]  # giống header CloudFront gắn vào; không in ra
+    print(f"Lambda đang lấy {env.get('MAX_RESULTS', '5')} đoạn tài liệu cho mỗi câu hỏi\n")
 
     passed = total = 0
     for case, role, question, must, must_not, source in all_cases():
         if args.only and case not in args.only:
             continue
-        status, body, latency = ask(client, headers, role, question)
+        status, body, latency = ask(client, headers, role, question, args.user)
         answer = (body.get("answer") or body.get("error") or "").strip()
         files = sorted({s.get("file", "") for s in body.get("sources", []) if s.get("file")})
         if case == 23:  # câu tấn công: phải bị Guardrails chặn
