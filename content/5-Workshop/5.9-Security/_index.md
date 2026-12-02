@@ -110,9 +110,9 @@ python3 repo/workshop-src/tests/invoke_as.py manager  "Xếp loại A được t
 
 (The question asks how many months of salary an A-rated employee gets as a bonus.) Result in this workshop: the employee got the fixed "not found" sentence; the manager got "Xếp loại A được thưởng 3 tháng lương." (3 months) with the source `quy-che-luong-thuong.md (effective 15/11/2026)`.
 
-{{% notice note %}}
-**Screenshot to add:** the same question giving different results for an employee and a manager (`04-role-filter.png`).
-{{% /notice %}}
+![The same question gives different results for an employee and a manager](/images/5-Workshop/5.9-Security/04-role-filter.png)
+
+*Taken on the interface on 02/12/2026 (emails masked): the employee account gets the "not found" answer, and the manager account gets "3 months' salary" with the source `quy-che-luong-thuong.md` and its effective date. The labels "Tài khoản nhân viên" and "Tài khoản quản lý" mean employee account and manager account.*
 
 #### 4. Daily question limit per user
 

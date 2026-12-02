@@ -110,9 +110,9 @@ python3 repo/workshop-src/tests/invoke_as.py manager  "Xếp loại A được t
 
 Kết quả khi làm Workshop này: nhân viên nhận "Xin lỗi, tôi không tìm thấy thông tin này trong tài liệu của công ty."; quản lý nhận "Xếp loại A được thưởng 3 tháng lương." kèm nguồn `quy-che-luong-thuong.md (hiệu lực 15/11/2026)`.
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
-{{% /notice %}}
+![Cùng một câu hỏi, nhân viên và quản lý nhận hai kết quả khác nhau](/images/5-Workshop/5.9-Security/04-role-filter.png)
+
+*Chụp trên giao diện ngày 02/12/2026 (email đã được che): tài khoản nhân viên nhận câu "không tìm thấy", tài khoản quản lý nhận "3 tháng lương" kèm nguồn `quy-che-luong-thuong.md` và ngày hiệu lực.*
 
 #### 4. Giới hạn số câu hỏi mỗi người mỗi ngày
 

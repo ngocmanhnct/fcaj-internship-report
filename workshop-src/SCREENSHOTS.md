@@ -83,7 +83,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 - [x] Sơ đồ kiến trúc bản mở rộng (`01-architecture-extended.png`, vẽ 02/12; file gốc `architecture-extended.drawio` cùng thư mục, ảnh PNG cũng nhúng sẵn sơ đồ nên mở thẳng bằng draw.io được). Sửa sơ đồ thì xuất lại PNG và chép XML không nén sang `submission/architecture.xml`.
 - [x] User và nhóm trong `rag-users` (`02-cognito-users.png`, đã che email và mã user).
 - [x] Màn hình đăng nhập của trợ lý (`03-login.png`, chụp 30/11).
-- [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
+- [x] Cùng một câu hỏi, nhân viên và quản lý nhận hai kết quả khác nhau (`04-role-filter.png`, ghép 2 ảnh chụp trên giao diện ngày 02/12, đã che email).
 - [x] Câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`): chụp trên giao diện ngày 02/12 bằng tài khoản nhân viên, đã che email.
 - [x] Bảng `rag-feedback` (`08-feedback-table.png`) và số request bị WAF chặn (`09-waf-blocked.png`), chụp 30/11.
 - [x] Kết quả ca 19 khi có token: 403 (chạy 02/12), đã điền vào bảng ở bước 10 của cả hai file và vào summary.
