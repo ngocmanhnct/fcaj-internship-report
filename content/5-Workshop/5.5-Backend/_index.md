@@ -35,7 +35,7 @@ Why these values:
 | --- | --- | --- |
 | `KB_ID` | Knowledge Base ID from Step 1 | The Knowledge Base to query |
 | `MODEL_ARN` | `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0` | The answer generation model, running in Sydney |
-| `MAX_RESULTS` | `5` | Number of chunks retrieved per question |
+| `MAX_RESULTS` | `7` | Number of chunks retrieved per question (5 at first, raised to 7 when the document set grew, see section 5.8) |
 
 Why environment variables: switching the Knowledge Base or the model needs no code change, and the code on GitHub contains no IDs or account-specific settings.
 
@@ -46,7 +46,7 @@ Open the **Code** tab, replace the whole content of `lambda_function.py` with th
 The code does four things:
 
 1. **Validates the input:** reads `{"question": "..."}` from the body. An empty question, one longer than 500 characters, or a body that is not JSON gets `400` right away, without calling Bedrock, so it costs nothing.
-2. **Calls the Knowledge Base:** `retrieve_and_generate` retrieves the 5 most relevant chunks; Nova Lite generates an answer of at most 400 tokens with `temperature` 0.2 so the answer stays close to the documents.
+2. **Calls the Knowledge Base:** `retrieve_and_generate` retrieves the 7 most relevant chunks; Nova Lite generates an answer of at most 400 tokens with `temperature` 0.2 so the answer stays close to the documents.
 3. **Formats the result:** merges citations from the same file; each source has the file name and up to 300 characters of the cited passage.
 4. **Handles errors and logs:** a throttled Bedrock call returns `429`, other Bedrock errors return `502`, a timeout returns `504`, each with a friendly Vietnamese message and no internal details. Each request writes one JSON log line with the request ID, latency, number of sources and error code; the question text is never logged.
 

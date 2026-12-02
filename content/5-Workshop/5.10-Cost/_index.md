@@ -46,6 +46,8 @@ Load assumptions:
 
 Observation: the answer generation model accounts for about 76% of the total, so it is the main target for optimization. Without the Free Tier, Lambda would still cost less than 1 USD per month.
 
+Measured with the Amazon Bedrock `InputTokenCount` and `OutputTokenCount` metrics in CloudWatch (2 December): with 5 retrieved passages each question used about 2,700 input tokens; after raising it to 7 passages ([section 5.8](../5.8-testing/)) it used about 3,450. Real answers used only about 50 output tokens, far fewer than the 300 assumed. Nova Lite output tokens cost 4 times as much as input tokens, so with these measurements Nova Lite comes to about 5.4 USD per month and the base total to about 6.9 USD per month (the table above keeps the AWS Pricing Calculator figures).
+
 ##### Extension (section 5.9)
 
 The items below are calculated from the public price lists of [Amazon Bedrock](https://aws.amazon.com/bedrock/pricing/), [AWS WAF](https://aws.amazon.com/waf/pricing/), [Amazon Cognito](https://aws.amazon.com/cognito/pricing/) and [Amazon DynamoDB](https://aws.amazon.com/dynamodb/pricing/on-demand/), with the same load assumptions:
@@ -86,7 +88,7 @@ The exception is the extension's AWS WAF: about 7 USD per month even with no req
 | --- | --- |
 | Amazon S3 Vectors instead of Amazon OpenSearch Serverless | OpenSearch Serverless has a minimum baseline of a few hundred USD per month even with no queries; S3 Vectors costs about 0.06 USD per month at this project's load |
 | A small generation model (Nova Lite) | Many times cheaper than large models; Nova Micro is an option if quality stays acceptable |
-| Token limits per request | Questions up to 500 characters, 5 retrieved chunks, answers up to 400 tokens |
+| Token limits per request | Questions up to 500 characters, 7 retrieved chunks, answers up to 400 tokens |
 | HTTP API instead of REST API, arm64 Lambda | Lower price per request and per Lambda GB-second |
 | 14-day log retention | Logs are not stored and billed forever |
 | AWS Budgets and throttling | Early warning when spending looks unusual; blocks bursts of calls that would run up the Bedrock bill |

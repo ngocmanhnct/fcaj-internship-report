@@ -71,6 +71,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 - [x] Kết quả kiểm thử đơn vị, 25 ca (`01-unit-tests.png`, chạy trong CloudShell).
 - [ ] Cần bổ sung ảnh: kết quả ca 16 (số lượng mã 200, 429 và 503) (`02-throttling-test.png`, chạy lại bằng `e2e_test.py --employee …` sau khi đặt mật khẩu); hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`, cần đăng nhập).
 - [x] Độ trễ trong Lambda theo từng 5 phút (`04-logs-insights-latency.png`).
+- [x] Kết quả `tests/check_with_invoke.py` sau khi thêm 6 tài liệu bổ sung, 28/28 (`05-check-with-invoke.png`, chụp 02/12).
 - [x] Bảng kết quả đo thực tế (đã điền ngày 29/11; ảnh Logs Insights ở dòng trên).
 - [x] Những lần đã sửa (đã điền ngày 29/11).
 

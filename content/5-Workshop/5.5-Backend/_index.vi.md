@@ -35,7 +35,7 @@ Vì sao các thông số này:
 | --- | --- | --- |
 | `KB_ID` | ID Knowledge Base ở Bước 1 | Knowledge Base cần truy vấn |
 | `MODEL_ARN` | `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0` | Model sinh câu trả lời, chạy ngay tại Sydney |
-| `MAX_RESULTS` | `5` | Số đoạn tài liệu lấy về cho mỗi câu hỏi |
+| `MAX_RESULTS` | `7` | Số đoạn tài liệu lấy về cho mỗi câu hỏi (ban đầu dùng 5, tăng lên 7 khi kho tài liệu lớn hơn, xem mục 5.8) |
 
 Vì sao dùng biến môi trường: đổi Knowledge Base hay model không phải sửa code, và code đưa lên GitHub không chứa ID hay cấu hình riêng của tài khoản.
 
@@ -46,7 +46,7 @@ Mở tab **Code**, thay toàn bộ nội dung `lambda_function.py` bằng code t
 Code làm bốn việc:
 
 1. **Kiểm tra đầu vào:** đọc `{"question": "..."}` từ body. Câu hỏi rỗng, dài quá 500 ký tự hoặc body không phải JSON thì trả `400` ngay, không gọi Bedrock nên không tốn tiền.
-2. **Gọi Knowledge Base:** `retrieve_and_generate` lấy 5 đoạn liên quan nhất; Nova Lite sinh câu trả lời tối đa 400 token với `temperature` 0,2 để câu trả lời bám sát tài liệu.
+2. **Gọi Knowledge Base:** `retrieve_and_generate` lấy 7 đoạn liên quan nhất; Nova Lite sinh câu trả lời tối đa 400 token với `temperature` 0,2 để câu trả lời bám sát tài liệu.
 3. **Định dạng kết quả:** gộp các trích dẫn cùng file; mỗi nguồn gồm tên file và tối đa 300 ký tự của đoạn trích.
 4. **Xử lý lỗi và ghi log:** Bedrock quá tải trả `429`, lỗi khác từ Bedrock trả `502`, chờ quá lâu trả `504`, kèm thông báo tiếng Việt và không lộ chi tiết nội bộ. Mỗi request ghi một dòng log JSON gồm request ID, độ trễ, số nguồn và mã lỗi; không ghi nội dung câu hỏi.
 

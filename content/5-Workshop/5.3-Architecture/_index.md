@@ -16,7 +16,7 @@ The numbers below match the numbers on the diagram (the diagram labels are in Vi
 2. **Send the question:** the browser sends `POST /ask` with the body `{"question": "..."}` to Amazon API Gateway (HTTP API). API Gateway enforces CORS and throttling.
 3. **Invoke:** API Gateway invokes the Lambda function `rag-query-handler`.
 4. **RetrieveAndGenerate:** Lambda validates the question (not empty, at most 500 characters) and calls the Bedrock Knowledge Bases `RetrieveAndGenerate` API with a Vietnamese prompt.
-5. **Find related vectors:** the Knowledge Base turns the question into a vector with Cohere Embed Multilingual v3 and finds the 5 closest document chunks in Amazon S3 Vectors.
+5. **Find related vectors:** the Knowledge Base turns the question into a vector with Cohere Embed Multilingual v3 and finds the 7 closest document chunks in Amazon S3 Vectors.
 6. **Generate the answer:** the Knowledge Base puts those chunks into the prompt, calls Amazon Nova Lite to generate the answer, and marks which part of the answer comes from which chunk (citations).
 
 Lambda receives the result, merges citations from the same file into a source list, and returns the JSON `{"answer": "...", "sources": [...]}` to the browser through API Gateway.

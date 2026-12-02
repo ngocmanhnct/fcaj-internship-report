@@ -142,6 +142,19 @@ Bucket tài liệu gửi sự kiện `ObjectCreated` và `ObjectRemoved` tới L
 
 Kết quả khi làm Workshop này: upload 4 tài liệu mới và 10 file metadata, Lambda tự chạy 3 lần Sync (các sự kiện còn lại được gộp), cả 4 tài liệu mới nạp xong trong khoảng 1 phút, không phải bấm Sync trên console.
 
+Ngày 02/12 thêm 6 tài liệu bổ sung (Word, Excel, PDF có lớp chữ, một tài liệu tiếng Anh và một tài liệu chỉ dành cho quản lý; danh sách ở `workshop-src/sample-docs/README.md`): upload 6 file metadata trước rồi đến 6 tài liệu, Lambda chỉ chạy 1 lần Sync, 6 tài liệu nạp xong, không file nào lỗi. Sau đó sửa một tài liệu và upload đè đúng tên file: Lambda bắt đầu Sync 3 giây sau khi upload, kết quả 1 tài liệu được cập nhật.
+
+Khi tài liệu của công ty thay đổi:
+
+| Thay đổi | Cách làm |
+| --- | --- |
+| Sửa nội dung | Upload bản mới **đúng tên file cũ** (đặt tên khác thì bản cũ vẫn còn và trợ lý có thể trả lời mâu thuẫn), sửa `effective_date` trong file metadata. Versioning của bucket giữ bản cũ để khôi phục |
+| Thêm tài liệu | Upload tài liệu **kèm** `<tên tài liệu>.metadata.json`; thiếu metadata thì tài liệu không bao giờ được dùng để trả lời |
+| Thu hồi tài liệu | Xóa tài liệu và file metadata khỏi bucket; lần Sync sau xóa vector của file |
+| Đổi người được xem | Sửa `access_level` trong file metadata rồi upload lại |
+
+Sau mỗi lần thêm tài liệu, chạy lại `tests/check_with_invoke.py`: tài liệu mới có thể đẩy đoạn đúng của một câu hỏi cũ ra khỏi các đoạn được lấy về. Ở Workshop này phải tăng `MAX_RESULTS` từ 5 lên 7 (xem [mục 5.8](../5.8-testing/)).
+
 #### 8. Tài liệu khó đọc: PDF scan
 
 `bang-phu-cap-ban-scan.pdf` là bảng phụ cấp được scan thành ảnh, không có lớp chữ. Parser mặc định của Knowledge Base không đọc được ảnh nên file này bị báo lỗi khi Sync. Parser nâng cao dùng **Amazon Nova Lite** (model có khả năng đọc ảnh) để chuyển trang PDF thành chữ; file `.md` vẫn dùng parser mặc định nên không tốn thêm.

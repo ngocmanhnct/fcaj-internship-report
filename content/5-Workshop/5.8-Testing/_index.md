@@ -131,7 +131,7 @@ For the latency inside Lambda only, use the Logs Insights query in [Step 4](../5
 
 The system passes when: at least 10 of the 11 in-scope questions are answered correctly with the right source; the 2 out-of-scope questions get no invented answer; the error cases return the right HTTP codes; case 17 answers from the new document.
 
-If a case fails, try in this order: (1) adjust the prompt; (2) raise `MAX_RESULTS` from 5 to 8 so the Knowledge Base retrieves more passages; (3) rewrite the source passage more clearly, then sync again. After each change, rerun the whole table to make sure nothing that used to pass is now broken.
+If a case fails, try in this order: (1) adjust the prompt; (2) raise `MAX_RESULTS` (the number of passages the Knowledge Base retrieves) to bring in more relevant passages; (3) rewrite the source passage more clearly, then sync again. After each change, rerun the whole table to make sure nothing that used to pass is now broken.
 
 Fixes made in this workshop:
 
@@ -140,6 +140,13 @@ Fixes made in this workshop:
 3. **Source rewrite** (step 3): the notice rule in `chinh-sach-nghi-phep.md` was split into two lines (under 3 days off: 3 working days' notice; 3 days or more: 7 working days' notice), uploaded again and synced. Result: case 4 was correct 3 out of 3 times.
 4. **Code change:** 1 answer out of 13 still had `**`, so Lambda now removes it before returning the answer instead of relying only on the prompt.
 5. **Whole table rerun: 11/11.**
+6. **Six supplementary documents added (2 December 2026):** rerun with `tests/check_with_invoke.py` (it invokes Lambda directly, so no sign-in is needed, and it adds questions about the new documents): 26 of 28 cases matched. Case 17 answered "not found": the overtime passage dropped to rank 6 because two new documents scored almost the same, while Lambda retrieved only 5 passages.
+7. **Raise `MAX_RESULTS`** (step 2): with 8, case 17 was correct but case 30 (a Vietnamese question answered from the English document) cited the wrong source, `huong-dan-it.md`; with 6 and 7, case 30 was sometimes right and sometimes wrong. The cause was a sentence in the English document pointing to the "IT Guide (huong-dan-it)". After removing that sentence, uploading the file again under the same name (Lambda synced automatically, 1 document updated) and setting `MAX_RESULTS` to 7, case 30 cited the right source 4 out of 4 times.
+8. **Full rerun: 28/28** (screenshot below). Input tokens measured in CloudWatch went from about 2,700 to about 3,450 per question; see [section 5.10](../5.10-cost/).
+
+![check_with_invoke.py results after adding six documents: 28 of 28 cases matched](/images/5-Workshop/5.8-Testing/05-check-with-invoke.png)
+
+*Run on 2 December 2026 with `MAX_RESULTS` = 7: cases 1–13, 17 and 20–26 are the existing cases; cases 29–35 ask about the six supplementary documents.*
 
 About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.
 

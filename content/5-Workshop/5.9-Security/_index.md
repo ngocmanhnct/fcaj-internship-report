@@ -142,6 +142,19 @@ The documents bucket sends `ObjectCreated` and `ObjectRemoved` events to the `ra
 
 Result in this workshop: after uploading 4 new documents and 10 metadata files, the Lambda started 3 syncs by itself (the other events were merged), and all 4 new documents were indexed within about a minute, without pressing Sync in the console.
 
+On 2 December, six supplementary documents were added (Word, Excel, a PDF with a text layer, one English document and one manager-only document; listed in `workshop-src/sample-docs/README.md`): the 6 metadata files were uploaded first, then the 6 documents; the Lambda ran a single sync and all 6 documents were indexed with no failures. One document was then edited and uploaded again under the same file name: the Lambda started a sync 3 seconds after the upload, and 1 document was updated.
+
+When company documents change:
+
+| Change | What to do |
+| --- | --- |
+| Edit content | Upload the new version under **the same file name** (a different name keeps the old version, and the assistant may give conflicting answers) and update `effective_date` in the metadata file. Bucket Versioning keeps the old version for recovery |
+| Add a document | Upload the document **together with** `<document name>.metadata.json`; without metadata the document is never used for answers |
+| Withdraw a document | Delete the document and its metadata file from the bucket; the next sync removes its vectors |
+| Change who can see it | Edit `access_level` in the metadata file and upload it again |
+
+After adding documents, rerun `tests/check_with_invoke.py`: new documents can push the right passage of an existing question out of the retrieved passages. In this workshop `MAX_RESULTS` had to be raised from 5 to 7 (see [section 5.8](../5.8-testing/)).
+
 #### 8. Hard-to-read documents: a scanned PDF
 
 `bang-phu-cap-ban-scan.pdf` is an allowance table scanned as an image, with no text layer. The Knowledge Base default parser cannot read images, so this file failed during sync. Advanced parsing uses **Amazon Nova Lite** (a model that can read images) to turn PDF pages into text; `.md` files still use the default parser at no extra cost.

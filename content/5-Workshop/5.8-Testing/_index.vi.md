@@ -131,7 +131,7 @@ done | sort | uniq -c
 
 Hệ thống đạt khi: ít nhất 10/11 câu trong phạm vi trả lời đúng kèm nguồn đúng; 2 câu ngoài tài liệu không bịa; các ca lỗi trả đúng mã HTTP; ca 17 trả lời đúng theo tài liệu mới.
 
-Nếu một câu chưa đạt, thử lần lượt: (1) sửa prompt; (2) tăng `MAX_RESULTS` từ 5 lên 8 để Knowledge Base lấy thêm đoạn liên quan; (3) viết lại đoạn tài liệu nguồn cho rõ ràng hơn rồi Sync lại. Sau mỗi lần sửa, chạy lại toàn bộ bảng để chắc chắn không làm hỏng các câu đã đúng.
+Nếu một câu chưa đạt, thử lần lượt: (1) sửa prompt; (2) tăng `MAX_RESULTS` (số đoạn Knowledge Base lấy về) để có thêm đoạn liên quan; (3) viết lại đoạn tài liệu nguồn cho rõ ràng hơn rồi Sync lại. Sau mỗi lần sửa, chạy lại toàn bộ bảng để chắc chắn không làm hỏng các câu đã đúng.
 
 Những lần đã sửa trong Workshop này:
 
@@ -140,6 +140,13 @@ Những lần đã sửa trong Workshop này:
 3. **Viết lại tài liệu nguồn** (bước 3): tách quy định báo trước trong `chinh-sach-nghi-phep.md` thành hai dòng (nghỉ dưới 3 ngày: báo trước 3 ngày làm việc; nghỉ từ 3 ngày trở lên: báo trước 7 ngày làm việc), upload lại và Sync. Kết quả: ca 4 đúng 3/3 lần.
 4. **Sửa code:** 1/13 câu vẫn còn dấu `**`, nên Lambda bỏ ký hiệu này trước khi trả về (không phụ thuộc hoàn toàn vào prompt).
 5. **Chạy lại toàn bộ bảng: 11/11.**
+6. **Thêm 6 tài liệu bổ sung (02/12/2026):** chạy lại bằng `tests/check_with_invoke.py` (gọi thẳng Lambda nên không cần đăng nhập, có thêm câu hỏi cho tài liệu mới): 26/28 ca khớp. Ca 17 trả lời "không tìm thấy": đoạn nói về làm thêm giờ tụt xuống hạng 6 vì hai tài liệu mới có điểm gần bằng, trong khi Lambda chỉ lấy 5 đoạn.
+7. **Tăng `MAX_RESULTS`** (bước 2): lên 8 thì ca 17 đúng nhưng ca 30 (hỏi tiếng Việt, câu trả lời lấy từ tài liệu tiếng Anh) trích sai nguồn `huong-dan-it.md`; với 6 và 7, ca 30 lúc đúng lúc sai. Nguyên nhân là tài liệu tiếng Anh có một câu nhắc tới "IT Guide (huong-dan-it)". Bỏ câu đó, upload đè đúng tên file (Lambda tự Sync, 1 tài liệu được cập nhật) và dùng `MAX_RESULTS` = 7: ca 30 trích đúng nguồn 4/4 lần.
+8. **Chạy lại toàn bộ: 28/28** (ảnh dưới). Token đầu vào đo trên CloudWatch tăng từ khoảng 2.700 lên khoảng 3.450 mỗi câu hỏi, xem [mục 5.10](../5.10-cost/).
+
+![Kết quả check_with_invoke.py sau khi thêm 6 tài liệu: 28/28 ca khớp](/images/5-Workshop/5.8-Testing/05-check-with-invoke.png)
+
+*Chạy ngày 02/12/2026 với `MAX_RESULTS` = 7: ca 1–13, 17 và 20–26 là các ca cũ, ca 29–35 hỏi về 6 tài liệu bổ sung.*
 
 Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
 

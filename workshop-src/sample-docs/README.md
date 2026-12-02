@@ -56,6 +56,8 @@ aws s3 cp workshop-src/sample-docs/bo-sung/ "s3://$BUCKET/" --recursive --exclud
 
 Đã làm phần mở rộng thì Lambda `rag-kb-sync` tự Sync; chưa làm thì bấm **Sync** trên console. Sau đó chạy `python3 workshop-src/tests/check_with_invoke.py` để chắc các câu cũ vẫn đúng và câu mới trả lời được.
 
+Kết quả ngày 02/12/2026: 1 lần Sync nạp xong cả 6 tài liệu. Lần chạy kiểm thử đầu chỉ 26/28 ca khớp vì ca 17 bị đẩy ra khỏi 5 đoạn được lấy về; sau khi tăng `MAX_RESULTS` lên 7 và bỏ câu nhắc tới IT Guide trong tài liệu tiếng Anh (câu đó làm ca 30 trích sai nguồn), kết quả là 28/28 (chi tiết ở mục 5.8 của Workshop).
+
 ## Khi tài liệu của công ty thay đổi
 
 | Thay đổi | Cách làm | Vì sao |
