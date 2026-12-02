@@ -9,6 +9,9 @@ chạy được; người dùng bên ngoài vẫn phải đi qua CloudFront và 
 Cách chạy trong CloudShell (thư mục workshop-src/tests):
     python3 check_with_invoke.py              # chạy hết: ca 1–13, 17, 20–26 và 29–35
     python3 check_with_invoke.py --only 29 35 # chỉ chạy vài ca
+    python3 check_with_invoke.py --role manager --only 1 2 3 4 5 6 7 8 9 10 11 12 13 17
+                                              # ca 1–13 và 17 hỏi bằng vai trò quản lý: quản lý được xem nhiều
+                                              # tài liệu hơn nên đoạn đúng dễ bị đẩy ra khỏi các đoạn lấy về
 
 Cột "KHỚP" chỉ là gợi ý tự động theo từ khóa và nguồn: vẫn cần đọc lại từng câu trả lời.
 """
@@ -41,9 +44,12 @@ NEW_DOC_QUESTIONS = [
 ]
 
 
-def all_cases():
-    """Gộp các ca thành một danh sách (ca, ai hỏi, câu hỏi, phải có, không được có, nguồn)."""
-    cases = [(c, "employee", q, must, [], src) for c, q, must, src in QUESTIONS]
+def all_cases(base_role="employee"):
+    """Gộp các ca thành một danh sách (ca, ai hỏi, câu hỏi, phải có, không được có, nguồn).
+
+    base_role: vai trò dùng cho ca 1–13 và 17 (các câu hỏi về tài liệu ai cũng được xem).
+    """
+    cases = [(c, base_role, q, must, [], src) for c, q, must, src in QUESTIONS]
     cases += [(c, who, q, must, must_not, src) for c, _label, who, q, must, must_not, src in EXTENSION_QUESTIONS]
     return cases + NEW_DOC_QUESTIONS
 
@@ -71,6 +77,8 @@ def ask(client, headers, role, question, user):
 def main():
     parser = argparse.ArgumentParser(description="Kiểm thử nhanh bằng cách gọi thẳng Lambda")
     parser.add_argument("--only", type=int, nargs="*", help="Chỉ chạy các ca này")
+    parser.add_argument("--role", choices=["employee", "manager"], default="employee",
+                        help="Vai trò hỏi ca 1–13 và 17 (mặc định nhân viên)")
     parser.add_argument("--user", default="check",
                         help="Tiền tố của người dùng giả lập (mỗi người dùng tối đa 50 câu/ngày); đổi khi chạy nhiều lần")
     args = parser.parse_args()
@@ -83,7 +91,7 @@ def main():
     print(f"Lambda đang lấy {env.get('MAX_RESULTS', '5')} đoạn tài liệu cho mỗi câu hỏi\n")
 
     passed = total = 0
-    for case, role, question, must, must_not, source in all_cases():
+    for case, role, question, must, must_not, source in all_cases(args.role):
         if args.only and case not in args.only:
             continue
         status, body, latency = ask(client, headers, role, question, args.user)
