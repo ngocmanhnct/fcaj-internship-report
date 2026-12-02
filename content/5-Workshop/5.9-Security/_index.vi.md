@@ -24,23 +24,30 @@ Bản ở các mục 5.4–5.8 trả lời đúng, nhưng chưa đủ an toàn �
 
 #### Kiến trúc sau khi mở rộng
 
-```
-Trình duyệt ─HTTPS─▶ CloudFront + AWS WAF ─┬─ /            ─▶ S3 bucket giao diện (OAC)
-     │                                     └─ /ask, /feedback ─▶ API Gateway (JWT authorizer)
-     │  đăng nhập (Authorization Code + PKCE)                       │  + header x-origin-verify
-     ▼                                                              ▼
-Amazon Cognito (nhóm nhan-vien, quan-ly)            Lambda rag-query-handler
-                                                      ├─ DynamoDB rag-usage (giới hạn mỗi ngày)
-                                                      ├─ DynamoDB rag-feedback (👍/👎)
-                                                      └─ Bedrock Knowledge Bases (lọc theo access_level)
-                                                           + Bedrock Guardrails + Nova Lite
-Bucket tài liệu ─sự kiện S3─▶ Lambda rag-kb-sync ─▶ StartIngestionJob (tự Sync)
-```
+[![Kiến trúc bản mở rộng](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** sơ đồ kiến trúc bản mở rộng do bạn tự vẽ (`01-architecture-extended.png`), thêm Cognito, WAF, DynamoDB, Guardrails, Lambda `rag-kb-sync` và luồng sự kiện S3 vào sơ đồ ở mục 5.3.
-{{% /notice %}}
-<!-- ![Kiến trúc bản mở rộng](/images/5-Workshop/5.9-Security/01-architecture-extended.png) -->
+Sơ đồ (bấm vào ảnh để xem cỡ lớn) giữ bố cục của mục 5.3; viền cam đứt nét đánh dấu các thành phần thêm ở mục này. AWS WAF và CloudFront nằm ngoài khung Region vì là dịch vụ toàn cầu (web ACL của WAF dành cho CloudFront luôn tạo ở us-east-1); các thành phần còn lại chạy ở Sydney. File gốc để mở và sửa bằng draw.io: [architecture-extended.drawio](/images/5-Workshop/5.9-Security/architecture-extended.drawio).
+
+**Luồng hỏi đáp** (số khớp với số trên sơ đồ):
+
+1. **Tải giao diện:** trình duyệt mở trang qua CloudFront bằng HTTPS. Mọi request đều đi qua AWS WAF trước; CloudFront đọc file tĩnh từ bucket giao diện qua OAC.
+2. **Đăng nhập:** giao diện chuyển người dùng sang trang managed login của Cognito (Authorization Code + PKCE) và nhận lại token có nhóm `nhan-vien` hoặc `quan-ly`.
+3. **Gửi câu hỏi:** trình duyệt gửi `POST /ask` tới CloudFront (cùng domain với giao diện) kèm access token. CloudFront chuyển request tới API Gateway và gắn header bí mật `x-origin-verify`.
+4. **Kiểm tra token:** JWT authorizer của API Gateway xác thực token bằng khóa công khai của Cognito. Thiếu token hoặc token sai bị trả 401, request không tới được Lambda.
+5. **Invoke:** API Gateway gọi Lambda `rag-query-handler`. Lambda trả 403 nếu thiếu header bí mật, tức là có người gọi thẳng API để né WAF.
+6. **Đếm lượt hỏi:** Lambda tăng bộ đếm của người hỏi trong bảng DynamoDB `rag-usage`; hỏi quá 50 câu trong ngày thì bị trả 429.
+7. **RetrieveAndGenerate:** Lambda gọi Knowledge Base kèm bộ lọc `access_level` theo nhóm Cognito (nhân viên chỉ thấy `all`, quản lý thấy thêm `manager`) và Guardrail `rag-guardrail`.
+8. **Tìm vector:** Knowledge Base tạo embedding cho câu hỏi và lấy 7 đoạn gần nghĩa nhất trong S3 Vectors, chỉ trong các đoạn người hỏi được xem.
+9. **Sinh câu trả lời:** Nova Lite sinh câu trả lời kèm trích dẫn. Guardrails kiểm tra câu hỏi (chặn tấn công prompt) và câu trả lời (che số CCCD, số điện thoại).
+10. **Lưu phản hồi:** khi người dùng bấm 👍 hoặc 👎, giao diện gửi `POST /feedback` theo đường 3–5; Lambda ghi phản hồi vào bảng `rag-feedback`.
+
+**Luồng cập nhật tài liệu** (A–C thay cho bước bấm Sync bằng tay ở mục 5.3):
+
+- **A.** Quản trị viên tải lên hoặc xóa file trong bucket tài liệu (kèm file `.metadata.json`); S3 gửi sự kiện tới Lambda `rag-kb-sync`.
+- **B.** `rag-kb-sync` gọi `StartIngestionJob` (cách gộp nhiều sự kiện vào một lần Sync ở bước 7 bên dưới).
+- **C.** Knowledge Base đọc file, cắt đoạn, tạo embedding, ghi vector mới vào S3 Vectors và xóa vector của file đã bị xóa.
+
+Luồng giám sát giữ nguyên như mục 5.3: log và metric lên CloudWatch, alarm qua SNS gửi email cho quản trị viên.
 
 #### Cách triển khai
 

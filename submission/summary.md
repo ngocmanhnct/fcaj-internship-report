@@ -46,22 +46,28 @@ A serverless Retrieval-Augmented Generation (RAG) application on AWS:
 
 ## End-to-End Workflow
 
-Question and answer (numbers match the architecture diagram):
+The numbers match the architecture diagram (`architecture.xml`, the full system including the extension).
 
-1. The user opens the chat interface through CloudFront (HTTPS). CloudFront reads the static files from the private frontend bucket using OAC.
-2. The browser sends `POST /ask` with `{"question": "..."}` to the HTTP API. API Gateway enforces CORS and throttling.
-3. API Gateway invokes the Lambda function.
-4. Lambda validates the question and calls `RetrieveAndGenerate` on the Knowledge Base.
-5. The Knowledge Base embeds the question with Cohere Embed Multilingual v3 and finds the 7 most similar chunks in S3 Vectors.
-6. The Knowledge Base sends the chunks and the prompt to Amazon Nova Lite, which generates the answer with citations.
+Question and answer:
 
-Lambda returns `{"answer": "...", "sources": [{"file": "...", "excerpt": "..."}]}`, and the interface shows the answer, the expandable source list and the response time. Questions outside the documents get a fixed "not found" answer.
+1. The user opens the chat interface through CloudFront over HTTPS. AWS WAF inspects every request first; CloudFront reads the static files from the private frontend bucket using OAC.
+2. The user signs in on the Cognito managed login page (Authorization Code + PKCE); the tokens carry the group `nhan-vien` (employee) or `quan-ly` (manager).
+3. The browser sends `POST /ask` with `{"question": "..."}` and the access token to CloudFront (same domain as the interface). CloudFront forwards the request to the HTTP API and adds a secret header.
+4. The API Gateway JWT authorizer verifies the token; requests without a valid token get 401. API Gateway also applies throttling.
+5. API Gateway invokes the Lambda function, which rejects requests without the secret header (403) and validates the question.
+6. Lambda increments the user's daily counter in DynamoDB (`rag-usage`); more than 50 questions in a day returns 429.
+7. Lambda calls `RetrieveAndGenerate` on the Knowledge Base with an `access_level` filter for the user's group and the guardrail.
+8. The Knowledge Base embeds the question with Cohere Embed Multilingual v3 and finds the 7 most similar chunks in S3 Vectors, only among the chunks the user may read.
+9. Amazon Nova Lite generates the answer with citations; Guardrails blocks prompt attacks in the question and masks ID card and phone numbers in the answer.
+10. Feedback (👍/👎) goes through `POST /feedback` along steps 3–5, and Lambda stores it in DynamoDB (`rag-feedback`).
 
-Document ingestion: an administrator uploads documents to the documents bucket and starts a Sync on the Knowledge Base. The Knowledge Base chunks the files, creates embeddings and writes the vectors to S3 Vectors; the next question can already use the new content.
+Lambda returns `{"answer": "...", "sources": [{"file": "...", "excerpt": "...", "effectiveDate": "..."}], "requestId": "..."}`, and the interface shows the answer, the expandable source list with each source's effective date, and the response time. Questions outside the documents get a fixed "not found" answer.
+
+Document updates: (A) uploading or deleting a document (with its `.metadata.json` file) sends an S3 event to the `rag-kb-sync` Lambda; (B) the function starts a Sync (`StartIngestionJob`) and merges events that arrive close together; (C) the Knowledge Base chunks the files, creates embeddings and writes the vectors to S3 Vectors. The next question can already use the new content.
 
 Monitoring: Lambda and API Gateway metrics and the Lambda JSON logs go to CloudWatch. Handled Bedrock failures return 502 and are caught by the API 5xx alarm; unhandled failures (missing configuration, timeouts) are caught by the Lambda errors alarm. Alarms notify the SNS topic, which emails the administrator.
 
-With the extension: the user signs in through the Cognito managed login page; the interface sends `POST /ask` to CloudFront (same domain) with the access token; WAF inspects the request, and CloudFront forwards it to API Gateway with the secret header; the JWT authorizer verifies the token; Lambda checks the header, increments the DynamoDB counter, then calls `RetrieveAndGenerate` with the `access_level` filter and the guardrail. The answer also carries a `requestId` for feedback through `POST /feedback`, and the effective date of each source. Uploading a document to the bucket triggers the `rag-kb-sync` Lambda, which starts a Sync with no manual step.
+The base version (Workshop sections 5.4–5.8) has no WAF, Cognito, DynamoDB, Guardrails or `access_level` filter: the browser calls the HTTP API directly, and an administrator starts the Sync by hand instead of steps A–B.
 
 ## Additional (Optional)
 

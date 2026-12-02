@@ -24,23 +24,30 @@ The system built in sections 5.4–5.8 answers correctly, but it is not yet safe
 
 #### Architecture after the extension
 
-```
-Browser ─HTTPS─▶ CloudFront + AWS WAF ─┬─ /                ─▶ S3 frontend bucket (OAC)
-   │                                   └─ /ask, /feedback   ─▶ API Gateway (JWT authorizer)
-   │  sign-in (Authorization Code + PKCE)                         │  + x-origin-verify header
-   ▼                                                              ▼
-Amazon Cognito (groups nhan-vien, quan-ly)        Lambda rag-query-handler
-                                                    ├─ DynamoDB rag-usage (daily limit)
-                                                    ├─ DynamoDB rag-feedback (👍/👎)
-                                                    └─ Bedrock Knowledge Bases (filtered by access_level)
-                                                         + Bedrock Guardrails + Nova Lite
-Documents bucket ─S3 event─▶ Lambda rag-kb-sync ─▶ StartIngestionJob (automatic sync)
-```
+[![Extended architecture](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
 
-{{% notice note %}}
-**Screenshot to add:** your own diagram of the extended architecture (`01-architecture-extended.png`), adding Cognito, WAF, DynamoDB, Guardrails, the `rag-kb-sync` Lambda and the S3 event flow to the diagram from section 5.3.
-{{% /notice %}}
-<!-- ![Extended architecture](/images/5-Workshop/5.9-Security/01-architecture-extended.png) -->
+The diagram (click it to view full size) keeps the layout from section 5.3; dashed orange frames mark the components added in this section. AWS WAF and CloudFront sit outside the Region box because they are global services (a WAF web ACL for CloudFront is always created in us-east-1); everything else runs in Sydney. Source file to open and edit in draw.io: [architecture-extended.drawio](/images/5-Workshop/5.9-Security/architecture-extended.drawio).
+
+**Question and answer flow** (the numbers match the diagram; the diagram labels are in Vietnamese):
+
+1. **Load the interface:** the browser opens the page through CloudFront over HTTPS. Every request passes through AWS WAF first; CloudFront reads the static files from the frontend bucket through OAC.
+2. **Sign in:** the interface sends the user to the Cognito managed login page (Authorization Code + PKCE) and receives tokens that carry the group `nhan-vien` (employees) or `quan-ly` (managers).
+3. **Send the question:** the browser sends `POST /ask` to CloudFront (the same domain as the interface) with the access token. CloudFront forwards the request to API Gateway and adds the secret header `x-origin-verify`.
+4. **Check the token:** the API Gateway JWT authorizer validates the token with Cognito's public keys. A missing or invalid token gets 401 and never reaches Lambda.
+5. **Invoke:** API Gateway invokes the Lambda function `rag-query-handler`. Lambda returns 403 when the secret header is missing, which means someone called the API directly to bypass WAF.
+6. **Count questions:** Lambda increments the user's counter in the DynamoDB table `rag-usage`; going over 50 questions in a day returns 429.
+7. **RetrieveAndGenerate:** Lambda calls the Knowledge Base with an `access_level` filter based on the Cognito group (employees see `all`, managers also see `manager`) and the guardrail `rag-guardrail`.
+8. **Find vectors:** the Knowledge Base embeds the question and takes the 7 closest chunks from S3 Vectors, only among the chunks the user is allowed to read.
+9. **Generate the answer:** Nova Lite writes the answer with citations. Guardrails checks the question (blocks prompt attacks) and the answer (masks ID card and phone numbers).
+10. **Save feedback:** when the user clicks 👍 or 👎, the interface sends `POST /feedback` along steps 3–5, and Lambda writes it to the `rag-feedback` table.
+
+**Document update flow** (A–C replace the manual Sync click from section 5.3):
+
+- **A.** An administrator uploads or deletes a file in the documents bucket (together with its `.metadata.json` file); S3 sends an event to the Lambda function `rag-kb-sync`.
+- **B.** `rag-kb-sync` calls `StartIngestionJob` (step 7 below explains how several events share one sync).
+- **C.** The Knowledge Base reads the files, splits them into chunks, creates embeddings, writes the new vectors to S3 Vectors and removes the vectors of deleted files.
+
+The monitoring flow is the same as in section 5.3: logs and metrics go to CloudWatch, and alarms email the administrator through SNS.
 
 #### How to deploy
 

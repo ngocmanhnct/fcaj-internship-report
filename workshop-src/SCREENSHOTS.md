@@ -79,7 +79,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
 Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 
-- [ ] Cần bổ sung ảnh: sơ đồ kiến trúc bản mở rộng do bạn tự vẽ (`01-architecture-extended.png`), thêm Cognito, WAF, DynamoDB, Guardrails, Lambda `rag-kb-sync` và luồng sự kiện S3 vào sơ đồ ở mục 5.3.
+- [x] Sơ đồ kiến trúc bản mở rộng (`01-architecture-extended.png`, vẽ 02/12; file gốc `architecture-extended.drawio` cùng thư mục, ảnh PNG cũng nhúng sẵn sơ đồ nên mở thẳng bằng draw.io được). Sửa sơ đồ thì xuất lại PNG và chép XML không nén sang `submission/architecture.xml`.
 - [x] User và nhóm trong `rag-users` (`02-cognito-users.png`, đã che email và mã user).
 - [x] Màn hình đăng nhập của trợ lý (`03-login.png`, chụp 30/11).
 - [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).

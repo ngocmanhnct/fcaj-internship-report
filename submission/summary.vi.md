@@ -46,22 +46,28 @@ Dự án dùng dữ liệu mô phỏng: bộ sổ tay nhân viên của công ty
 
 ## End-to-End Workflow
 
-Luồng hỏi đáp (số khớp với sơ đồ kiến trúc):
+Số thứ tự khớp với sơ đồ kiến trúc (`architecture.xml`, toàn bộ hệ thống gồm cả phần mở rộng).
 
-1. Người dùng mở giao diện chat qua CloudFront (HTTPS). CloudFront đọc file tĩnh từ bucket giao diện private qua OAC.
-2. Trình duyệt gửi `POST /ask` với `{"question": "..."}` tới HTTP API. API Gateway kiểm tra CORS và throttling.
-3. API Gateway gọi Lambda.
-4. Lambda kiểm tra câu hỏi và gọi `RetrieveAndGenerate` của Knowledge Base.
-5. Knowledge Base tạo embedding cho câu hỏi bằng Cohere Embed Multilingual v3 và tìm 7 đoạn gần nghĩa nhất trong S3 Vectors.
-6. Knowledge Base gửi các đoạn đó cùng prompt tới Amazon Nova Lite để sinh câu trả lời kèm trích dẫn.
+Luồng hỏi đáp:
 
-Lambda trả `{"answer": "...", "sources": [{"file": "...", "excerpt": "..."}]}`; giao diện hiển thị câu trả lời, danh sách nguồn mở rộng được và thời gian trả lời. Câu hỏi ngoài tài liệu nhận một câu trả lời "không tìm thấy" cố định.
+1. Người dùng mở giao diện chat qua CloudFront bằng HTTPS. AWS WAF kiểm tra mọi request trước; CloudFront đọc file tĩnh từ bucket giao diện private qua OAC.
+2. Người dùng đăng nhập ở trang managed login của Cognito (Authorization Code + PKCE); token có nhóm `nhan-vien` hoặc `quan-ly`.
+3. Trình duyệt gửi `POST /ask` với `{"question": "..."}` kèm access token tới CloudFront (cùng domain với giao diện). CloudFront chuyển request tới HTTP API và gắn header bí mật.
+4. JWT authorizer của API Gateway xác thực token; request không có token hợp lệ bị trả 401. API Gateway cũng áp throttling.
+5. API Gateway gọi Lambda; Lambda từ chối request thiếu header bí mật (403) và kiểm tra câu hỏi.
+6. Lambda tăng bộ đếm trong ngày của người hỏi trong DynamoDB (`rag-usage`); hỏi quá 50 câu trong ngày bị trả 429.
+7. Lambda gọi `RetrieveAndGenerate` của Knowledge Base với bộ lọc `access_level` theo nhóm của người hỏi và Guardrail.
+8. Knowledge Base tạo embedding cho câu hỏi bằng Cohere Embed Multilingual v3 và tìm 7 đoạn gần nghĩa nhất trong S3 Vectors, chỉ trong các đoạn người hỏi được xem.
+9. Amazon Nova Lite sinh câu trả lời kèm trích dẫn; Guardrails chặn tấn công prompt trong câu hỏi và che số CCCD, số điện thoại trong câu trả lời.
+10. Phản hồi 👍/👎 đi qua `POST /feedback` theo đường 3–5, Lambda lưu vào DynamoDB (`rag-feedback`).
 
-Nạp tài liệu: quản trị viên tải tài liệu lên bucket tài liệu rồi chạy Sync trên Knowledge Base. Knowledge Base cắt đoạn, tạo embedding và ghi vector vào S3 Vectors; ngay câu hỏi tiếp theo đã dùng được nội dung mới.
+Lambda trả `{"answer": "...", "sources": [{"file": "...", "excerpt": "...", "effectiveDate": "..."}], "requestId": "..."}`; giao diện hiển thị câu trả lời, danh sách nguồn mở rộng được kèm ngày hiệu lực và thời gian trả lời. Câu hỏi ngoài tài liệu nhận một câu trả lời "không tìm thấy" cố định.
+
+Cập nhật tài liệu: (A) tải lên hoặc xóa tài liệu (kèm file `.metadata.json`) làm S3 gửi sự kiện tới Lambda `rag-kb-sync`; (B) hàm này chạy Sync (`StartIngestionJob`) và gộp các sự kiện đến gần nhau; (C) Knowledge Base cắt đoạn, tạo embedding và ghi vector vào S3 Vectors. Ngay câu hỏi tiếp theo đã dùng được nội dung mới.
 
 Giám sát: metric của Lambda, API Gateway và log JSON của Lambda được gửi lên CloudWatch. Lỗi Bedrock đã được xử lý trả 502 và được alarm 5xx của API phát hiện; lỗi không xử lý được (thiếu cấu hình, timeout) được alarm lỗi Lambda phát hiện. Alarm gửi tới SNS topic, SNS gửi email cho quản trị viên.
 
-Khi bật phần mở rộng: người dùng đăng nhập qua trang managed login của Cognito; giao diện gửi `POST /ask` tới CloudFront (cùng domain) kèm access token; WAF kiểm tra request, CloudFront chuyển tới API Gateway kèm header bí mật; JWT authorizer xác thực token; Lambda kiểm tra header, tăng bộ đếm trong DynamoDB rồi gọi `RetrieveAndGenerate` với bộ lọc `access_level` và Guardrail. Câu trả lời có thêm `requestId` để gửi phản hồi qua `POST /feedback` và ngày hiệu lực của từng nguồn. Tài liệu tải lên bucket tự kích hoạt Lambda `rag-kb-sync` chạy Sync, không cần bấm tay.
+Bản cơ bản (mục 5.4–5.8 của Workshop) không có WAF, Cognito, DynamoDB, Guardrails và bộ lọc `access_level`: trình duyệt gọi thẳng HTTP API, quản trị viên tự bấm Sync thay cho bước A–B.
 
 ## Additional (Optional)
 
