@@ -6,10 +6,10 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Amazon Bedrock Guardrails: blocking prompt attacks, masking ID numbers, and a note on Vietnamese
+# Bedrock reported an IAM permission error, but the real culprit was a quota of zero
 
-+ **Post link:** [To add]
-+ **Published on:** [To add]
++ **Post link:** [https://www.facebook.com/groups/awsstudygroupfcj/posts/2354908918607400/](https://www.facebook.com/groups/awsstudygroupfcj/posts/2354908918607400/)
++ **Published on:** 30/11/2026 (AWS Study Group VN, written in Vietnamese)
 
 ### Summary
 
@@ -17,7 +17,4 @@ pre: " <b> 3.1. </b> "
 
 ### Screenshot
 
-{{% notice note %}}
-**Screenshot to add:** the post in the group, saved as `static/images/3-BlogsPosted/3.1-Blog1/post.png`; then remove `<!--` and `-->` from the image line below.
-{{% /notice %}}
-<!-- ![Blog 1 post in AWS Study Group](/images/3-BlogsPosted/3.1-Blog1/post.png) -->
+![Blog 1 post in AWS Study Group](/images/3-BlogsPosted/3.1-Blog1/post.png)
