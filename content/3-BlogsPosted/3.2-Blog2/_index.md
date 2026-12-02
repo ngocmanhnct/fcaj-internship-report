@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-# Hosting a static website securely with a private S3 bucket and CloudFront OAC
+# Private S3 + CloudFront OAC: edited files still show the old version, and missing files return 403
 
 + **Post link:** [To add]
 + **Published on:** [To add]

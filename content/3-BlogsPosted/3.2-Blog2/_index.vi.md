@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-# Host web tĩnh an toàn với S3 private và CloudFront OAC
+# S3 private + CloudFront OAC: sửa file vẫn thấy bản cũ, thiếu file lại báo 403
 
 + **Link bài đăng:** [Cần bổ sung]
 + **Ngày đăng:** [Cần bổ sung]

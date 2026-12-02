@@ -16,7 +16,7 @@ Các bài blog dưới đây được đăng trên nhóm [AWS Study Group](https
 
 Ba lỗi khác nhau khi nạp tài liệu vào Bedrock Knowledge Bases trên tài khoản AWS mới (Marketplace, IAM và throttling) hóa ra có chung một nguyên nhân: quota gọi model on-demand bằng 0. Bài chỉ cách nhận ra điều này trong Service Quotas, mở case với AWS Support để được cấp quota, và xử lý file bị kẹt ở trạng thái FAILED sau khi Sync lại. Đăng ngày 30/11/2026.
 
-### [Blog 2 – Host web tĩnh an toàn với S3 private và CloudFront OAC](3.2-blog2/)
+### [Blog 2 – S3 private + CloudFront OAC: sửa file vẫn thấy bản cũ, thiếu file lại báo 403](3.2-blog2/)
 
 [Cần bổ sung: tóm tắt 2–3 câu sau khi đăng bài]
 

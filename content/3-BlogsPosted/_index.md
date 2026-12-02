@@ -16,7 +16,7 @@ The blog posts below were published in the [AWS Study Group](https://www.faceboo
 
 Three different errors while ingesting documents into Bedrock Knowledge Bases on a new AWS account (Marketplace, IAM and throttling) turned out to share one cause: on-demand model quotas of zero. The post shows how to spot this in Service Quotas, get the quotas through an AWS Support case, and recover a file stuck in FAILED after syncing again. Published on 30/11/2026 (in Vietnamese).
 
-### [Blog 2 – Hosting a static website securely with a private S3 bucket and CloudFront OAC](3.2-blog2/)
+### [Blog 2 – Private S3 + CloudFront OAC: edited files still show the old version, and missing files return 403](3.2-blog2/)
 
 [To add: a 2–3 sentence summary after posting]
 
