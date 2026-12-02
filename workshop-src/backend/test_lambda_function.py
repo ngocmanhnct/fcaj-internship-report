@@ -337,6 +337,18 @@ class ExtensionTests(unittest.TestCase):
         sources = fn._extract_sources([{"retrievedReferences": [ref]}])
         self.assertEqual(sources[0]["effectiveDate"], "2026-12-01")
 
+    def test_doan_trich_nguon_che_cccd_va_so_dien_thoai(self):
+        # Guardrails chỉ che câu trả lời; đoạn trích nguồn phải được Lambda tự che (lỗi tìm thấy ngày 02/12/2026)
+        ref = {
+            "content": {"text": "Người nhận: Trần Văn Bình. Số CCCD: 079123456789. Số điện thoại: 0901234567."},
+            "location": {"type": "S3", "s3Location": {"uri": "s3://rag-docs-demo/bien-ban-ban-giao-thiet-bi.md"}},
+        }
+        excerpt = fn._extract_sources([{"retrievedReferences": [ref]}])[0]["excerpt"]
+        self.assertNotIn("079123456789", excerpt)
+        self.assertNotIn("0901234567", excerpt)
+        self.assertIn("Số CCCD: {CCCD}", excerpt)
+        self.assertIn("Số điện thoại: {SO_DIEN_THOAI}", excerpt)
+
 
 if __name__ == "__main__":
     unittest.main()

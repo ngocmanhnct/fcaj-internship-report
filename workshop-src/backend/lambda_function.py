@@ -36,6 +36,7 @@ import base64
 import hmac
 import json
 import os
+import re
 import time
 
 import boto3
@@ -64,6 +65,12 @@ MAX_QUESTION_CHARS = 500  # Chặn câu hỏi quá dài: tránh prompt dài làm
 MAX_ANSWER_TOKENS = 400   # Giới hạn độ dài câu trả lời: kiểm soát chi phí Nova Lite
 TEMPERATURE = 0.2         # Thấp để câu trả lời bám sát tài liệu, ít "sáng tạo"
 EXCERPT_CHARS = 300       # Độ dài đoạn trích hiển thị cho mỗi nguồn
+# [Mở rộng] Guardrails chỉ che câu trả lời do model viết; đoạn trích nguồn là văn bản gốc của tài liệu.
+# Lambda che đoạn trích bằng đúng hai biểu thức chính quy đã đặt cho Guardrail (mục 5.9).
+SENSITIVE_PATTERNS = (
+    (re.compile(r"\b\d{12}\b"), "{CCCD}"),
+    (re.compile(r"\b0\d{9}\b"), "{SO_DIEN_THOAI}"),
+)
 FEEDBACK_ANSWER_CHARS = 2000
 FEEDBACK_TTL_DAYS = 30    # Phản hồi tự xóa sau 30 ngày (DynamoDB TTL)
 VN_UTC_OFFSET = 7 * 3600  # Giới hạn mỗi ngày tính theo giờ Việt Nam, reset lúc 0 giờ
@@ -393,7 +400,7 @@ def _extract_sources(citations):
             if not uri or uri in seen:
                 continue
             seen.add(uri)
-            text = " ".join(((ref.get("content") or {}).get("text") or "").split())
+            text = _mask_sensitive(" ".join(((ref.get("content") or {}).get("text") or "").split()))
             excerpt = text[:EXCERPT_CHARS] + ("…" if len(text) > EXCERPT_CHARS else "")
             source = {"file": uri.rsplit("/", 1)[-1], "excerpt": excerpt}
             # [Mở rộng] Ngày hiệu lực lấy từ file .metadata.json đi kèm tài liệu (nếu có).
@@ -402,6 +409,13 @@ def _extract_sources(citations):
                 source["effectiveDate"] = str(effective_date)
             sources.append(source)
     return sources
+
+
+def _mask_sensitive(text):
+    """Che số CCCD và số điện thoại. Che TRƯỚC khi cắt đoạn trích để không lộ nửa con số ở chỗ bị cắt."""
+    for pattern, placeholder in SENSITIVE_PATTERNS:
+        text = pattern.sub(placeholder, text)
+    return text
 
 
 def _log(event_name, request_id, started, **fields):
