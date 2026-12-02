@@ -84,7 +84,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 - [x] User và nhóm trong `rag-users` (`02-cognito-users.png`, đã che email và mã user).
 - [x] Màn hình đăng nhập của trợ lý (`03-login.png`, chụp 30/11).
 - [ ] Cần bổ sung ảnh: cùng một câu hỏi, giao diện của nhân viên và của quản lý cho hai kết quả khác nhau (`04-role-filter.png`).
-- [ ] Cần bổ sung ảnh (cần đăng nhập giao diện): câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`).
+- [x] Câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`): chụp trên giao diện ngày 02/12 bằng tài khoản nhân viên, đã che email.
 - [x] Bảng `rag-feedback` (`08-feedback-table.png`) và số request bị WAF chặn (`09-waf-blocked.png`), chụp 30/11.
 - [x] Kết quả ca 19 khi có token: 403 (chạy 02/12), đã điền vào bảng ở bước 10 của cả hai file và vào summary.
 - [x] Kết quả các ca 18, 20–28 (đã điền ngày 30/11).

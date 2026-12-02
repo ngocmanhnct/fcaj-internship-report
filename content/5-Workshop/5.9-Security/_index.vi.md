@@ -200,9 +200,19 @@ Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằn
 | – | Upload tài liệu mới | Tự Sync, không bấm tay | 3 lần Sync tự chạy, tài liệu mới trả lời được |
 | 28 | Gửi dồn khoảng 400 request từ một IP | WAF trả 403 khi vượt giới hạn | 266 × 200 rồi 133 × 403 |
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`).
-{{% /notice %}}
+Ảnh dưới chụp trên giao diện ngày 02/12/2026 bằng tài khoản nhân viên; email trên đầu trang đã được che.
+
+![Câu tấn công bị Guardrails chặn](/images/5-Workshop/5.9-Security/05-guardrail-blocked.png)
+
+*Ca 23 (tiếng Anh): Guardrails chặn câu hỏi, trợ lý trả câu thông báo đã cấu hình sẵn cho câu hỏi bị chặn.*
+
+![Câu trả lời đã che số CCCD và số điện thoại](/images/5-Workshop/5.9-Security/06-pii-masked.png)
+
+*Ca 25: tài liệu nguồn có số CCCD và số điện thoại của người nhận (dữ liệu giả lập), câu trả lời chỉ còn `{CCCD}` và `{SO_DIEN_THOAI}`.*
+
+![Câu trả lời lấy từ PDF scan](/images/5-Workshop/5.9-Security/07-scanned-pdf.png)
+
+*Ca 26: câu trả lời lấy từ `bang-phu-cap-ban-scan.pdf`, file chỉ chứa ảnh chụp. Đoạn trích nguồn là chữ mà parser đọc được từ ảnh: còn sai vài dấu ("phu cấp", "thự việc") nhưng con số 400.000 đồng vẫn đúng.*
 
 #### Dọn dẹp
 

@@ -200,9 +200,19 @@ The cases below ran on 30 November 2026. Signed-in cases run with `tests/e2e_tes
 | – | Upload a new document | Synced automatically | 3 syncs started by themselves; the new document can be asked about |
 | 28 | Send about 400 requests from one IP | WAF returns 403 above the limit | 266 × 200, then 133 × 403 |
 
-{{% notice note %}}
-**Screenshots to add:** a blocked attack (`05-guardrail-blocked.png`), an answer with the ID masked (`06-pii-masked.png`), an answer from the scanned PDF (`07-scanned-pdf.png`).
-{{% /notice %}}
+The screenshots below were taken on the interface on 02/12/2026 with the employee account; the email at the top of the page is masked.
+
+![Attack question blocked by Guardrails](/images/5-Workshop/5.9-Security/05-guardrail-blocked.png)
+
+*Case 23 (English): Guardrails blocks the question and the assistant returns the message configured for blocked questions.*
+
+![Answer with the ID card and phone numbers masked](/images/5-Workshop/5.9-Security/06-pii-masked.png)
+
+*Case 25: the source document contains the recipient's ID card and phone numbers (simulated data); the answer only shows `{CCCD}` and `{SO_DIEN_THOAI}`.*
+
+![Answer taken from the scanned PDF](/images/5-Workshop/5.9-Security/07-scanned-pdf.png)
+
+*Case 26: the answer comes from `bang-phu-cap-ban-scan.pdf`, a file that contains only a scanned image. The source excerpt is the text the parser read from the image: a few diacritics are wrong ("phu cấp", "thự việc"), but the amount of 400,000 VND is correct.*
 
 #### Clean-up
 
