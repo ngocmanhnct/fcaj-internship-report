@@ -31,7 +31,9 @@ Dự án dùng **dữ liệu mô phỏng**: bộ sổ tay nhân viên mẫu do s
 
 ### 3. Kiến trúc giải pháp
 
-![Sơ đồ kiến trúc trợ lý hỏi đáp tài liệu nội bộ](/images/2-Proposal/architecture.drawio.png)
+[![Sơ đồ kiến trúc trợ lý hỏi đáp tài liệu nội bộ](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
+
+*Sơ đồ kiến trúc đầy đủ sau khi làm phần mở rộng (bấm vào ảnh để xem cỡ lớn). Viền cam đứt nét đánh dấu các thành phần mở rộng; các số 1–10 và A–C được giải thích ở [mục 5.9](../5-workshop/5.9-security/). Kiến trúc cơ bản lúc lập đề xuất ở [mục 5.3](../5-workshop/5.3-architecture/).*
 
 *Luồng hỏi đáp*
 1. Người dùng mở giao diện web (S3 + CloudFront) và gửi câu hỏi.
@@ -55,6 +57,8 @@ Dự án dùng **dữ liệu mô phỏng**: bộ sổ tay nhân viên mẫu do s
 - *AWS IAM*: mỗi thành phần có role riêng theo nguyên tắc quyền tối thiểu.
 
 *Mở rộng nếu đủ thời gian*: Amazon Cognito (đăng nhập), Amazon DynamoDB (lưu lịch sử hội thoại), tự động đồng bộ Knowledge Base khi có tài liệu mới.
+
+*Kết quả phần mở rộng* ([mục 5.9](../5-workshop/5.9-security/)): đã làm Cognito (đăng nhập, phân quyền tài liệu theo nhóm nhân viên và quản lý) và tự động đồng bộ; DynamoDB dùng để giới hạn số câu hỏi mỗi ngày và lưu phản hồi 👍/👎 thay cho lịch sử hội thoại; thêm AWS WAF và Amazon Bedrock Guardrails.
 
 *Đối chiếu AWS Well-Architected Framework*
 - *Security*: bucket private, CloudFront OAC, IAM role quyền tối thiểu cho Lambda (chỉ được gọi Knowledge Base cần dùng), không hard-code thông tin đăng nhập.

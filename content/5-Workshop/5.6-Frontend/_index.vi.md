@@ -126,6 +126,15 @@ Mỗi lần sửa file: upload lại file lên bucket, rồi vào distribution �
 | CloudFront trả 403 cho chính trang chủ | Chưa dán bucket policy, hoặc chọn nhầm origin dạng `s3-website`, hoặc quên Default root object `index.html`. |
 | Giao diện hiện khung vàng "Chưa cấu hình địa chỉ API" | `API_URL` trong `app.js` vẫn là địa chỉ mẫu. |
 
-{{% notice note %}}
-**Cần bổ sung:** lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
-{{% /notice %}}
+#### Lỗi đã thử trên hệ thống thật (02/12/2026)
+
+1. **Sửa file nhưng vẫn thấy bản cũ.** Upload file thử `cache-test.txt` có nội dung `v1`, mở qua CloudFront, rồi upload đè bản `v2`: CloudFront vẫn trả `v1` kèm header `x-cache: Hit from cloudfront`, vì behavior mặc định dùng cache policy `CachingOptimized` (giữ bản cache tới 24 giờ). Tạo invalidation cho đúng đường dẫn đó: lệnh chờ báo xong sau 24 giây, và CloudFront trả `v2` (`x-cache: Miss from cloudfront`). Đã xóa file thử và invalidate lại.
+2. **Gõ sai đường dẫn thì nhận 403 chứ không phải 404.** Mở `/khong-co-trang-nay.html` qua CloudFront: HTTP 403, nội dung XML `<Code>AccessDenied</Code>`, header `x-cache: Error from cloudfront`. Lý do: bucket policy chỉ cho CloudFront quyền `s3:GetObject`, không có `s3:ListBucket`, nên S3 không cho biết file có tồn tại hay không. Quên upload `app.js` cũng nhận đúng lỗi 403 này, dễ tưởng nhầm là lỗi phân quyền. Muốn trả 404 thì cấp thêm `s3:ListBucket` cho CloudFront, hoặc cấu hình **Custom error response** cho mã 403.
+3. **Mở thẳng bucket.** `https://<bucket>.s3.ap-southeast-2.amazonaws.com/index.html` trả `403 AccessDenied`: bucket vẫn private, chỉ CloudFront đọc được, đúng như thiết kế.
+
+```bash
+F=https://<id>.cloudfront.net
+curl -s -i "$F/cache-test.txt" | grep -i '^x-cache'      # Hit: CloudFront đang trả bản cache
+aws cloudfront create-invalidation --distribution-id <DISTRIBUTION_ID> --paths /cache-test.txt
+curl -s -i "$F/khong-co-trang-nay.html" | head -1         # HTTP/2 403
+```

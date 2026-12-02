@@ -35,7 +35,7 @@ Why these values:
 | --- | --- | --- |
 | `KB_ID` | Knowledge Base ID from Step 1 | The Knowledge Base to query |
 | `MODEL_ARN` | `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0` | The answer generation model, running in Sydney |
-| `MAX_RESULTS` | `7` | Number of chunks retrieved per question (5 at first, raised to 7 when the document set grew, see section 5.8) |
+| `MAX_RESULTS` | `10` | Number of chunks retrieved per question (5 at first; raised to 7 when the document set grew, then to 10 so managers still get the right passage, see section 5.8) |
 
 Why environment variables: switching the Knowledge Base or the model needs no code change, and the code on GitHub contains no IDs or account-specific settings.
 
@@ -46,7 +46,7 @@ Open the **Code** tab, replace the whole content of `lambda_function.py` with th
 The code does four things:
 
 1. **Validates the input:** reads `{"question": "..."}` from the body. An empty question, one longer than 500 characters, or a body that is not JSON gets `400` right away, without calling Bedrock, so it costs nothing.
-2. **Calls the Knowledge Base:** `retrieve_and_generate` retrieves the 7 most relevant chunks; Nova Lite generates an answer of at most 400 tokens with `temperature` 0.2 so the answer stays close to the documents.
+2. **Calls the Knowledge Base:** `retrieve_and_generate` retrieves the 10 most relevant chunks; Nova Lite generates an answer of at most 400 tokens with `temperature` 0.2 so the answer stays close to the documents.
 3. **Formats the result:** merges citations from the same file; each source has the file name and up to 300 characters of the cited passage.
 4. **Handles errors and logs:** a throttled Bedrock call returns `429`, other Bedrock errors return `502`, a timeout returns `504`, each with a friendly Vietnamese message and no internal details. Each request writes one JSON log line with the request ID, latency, number of sources and error code; the question text is never logged.
 
@@ -116,6 +116,7 @@ import base64
 import hmac
 import json
 import os
+import re
 import time
 
 import boto3
@@ -144,6 +145,12 @@ MAX_QUESTION_CHARS = 500  # Chặn câu hỏi quá dài: tránh prompt dài làm
 MAX_ANSWER_TOKENS = 400   # Giới hạn độ dài câu trả lời: kiểm soát chi phí Nova Lite
 TEMPERATURE = 0.2         # Thấp để câu trả lời bám sát tài liệu, ít "sáng tạo"
 EXCERPT_CHARS = 300       # Độ dài đoạn trích hiển thị cho mỗi nguồn
+# [Mở rộng] Guardrails chỉ che câu trả lời do model viết; đoạn trích nguồn là văn bản gốc của tài liệu.
+# Lambda che đoạn trích bằng đúng hai biểu thức chính quy đã đặt cho Guardrail (mục 5.9).
+SENSITIVE_PATTERNS = (
+    (re.compile(r"\b\d{12}\b"), "{CCCD}"),
+    (re.compile(r"\b0\d{9}\b"), "{SO_DIEN_THOAI}"),
+)
 FEEDBACK_ANSWER_CHARS = 2000
 FEEDBACK_TTL_DAYS = 30    # Phản hồi tự xóa sau 30 ngày (DynamoDB TTL)
 VN_UTC_OFFSET = 7 * 3600  # Giới hạn mỗi ngày tính theo giờ Việt Nam, reset lúc 0 giờ
@@ -473,7 +480,7 @@ def _extract_sources(citations):
             if not uri or uri in seen:
                 continue
             seen.add(uri)
-            text = " ".join(((ref.get("content") or {}).get("text") or "").split())
+            text = _mask_sensitive(" ".join(((ref.get("content") or {}).get("text") or "").split()))
             excerpt = text[:EXCERPT_CHARS] + ("…" if len(text) > EXCERPT_CHARS else "")
             source = {"file": uri.rsplit("/", 1)[-1], "excerpt": excerpt}
             # [Mở rộng] Ngày hiệu lực lấy từ file .metadata.json đi kèm tài liệu (nếu có).
@@ -482,6 +489,13 @@ def _extract_sources(citations):
                 source["effectiveDate"] = str(effective_date)
             sources.append(source)
     return sources
+
+
+def _mask_sensitive(text):
+    """Che số CCCD và số điện thoại. Che TRƯỚC khi cắt đoạn trích để không lộ nửa con số ở chỗ bị cắt."""
+    for pattern, placeholder in SENSITIVE_PATTERNS:
+        text = pattern.sub(placeholder, text)
+    return text
 
 
 def _log(event_name, request_id, started, **fields):
@@ -663,6 +677,17 @@ A successful response looks like this:
 | `ValidationException` about the model or the Knowledge Base | Wrong Region in `MODEL_ARN`, or wrong `KB_ID`. |
 | The API returns `{"message":"Internal Server Error"}` | Lambda failed with an unhandled error (usually a missing environment variable); check the Lambda logs. |
 
-{{% notice note %}}
-**To add:** any real problem you hit in this step and how you solved it.
-{{% /notice %}}
+#### Errors tried on the live system (2 December 2026)
+
+The two errors below were caused on purpose on the running system to record the real symptoms, and the configuration was restored afterwards.
+
+1. **Lambda timeout.** With the timeout set back to 3 seconds (the console default for a new function), 8 questions all answered in 1.1–1.8 seconds, so nothing failed, but the first call after the configuration change (a cold start) already took 1.84 seconds, leaving only about 1 second of margin. With 1 second, all 3 questions failed with `Sandbox.Timedout` "Task timed out after 1.00 seconds"; through the interface, the API returned 500 and the page showed "Hệ thống đang gặp lỗi, vui lòng thử lại sau." (the system is having a problem, please try again later). The Lambda errors alarm from section 5.7 catches this kind of failure. The timeout was set back to 25 seconds.
+2. **CORS.** A preflight `OPTIONS` request to the API from an unknown origin still gets `204` from API Gateway, but without an `access-control-allow-origin` header, so the error only shows up in the browser (DevTools → Console) and leaves no line in the Lambda log. From the CloudFront domain the response has `access-control-allow-origin`, `access-control-allow-methods: OPTIONS,POST` and `access-control-allow-headers: authorization,content-type`.
+
+```bash
+aws lambda update-function-configuration --function-name rag-query-handler --timeout 1
+# ask a few questions, then set it back
+aws lambda update-function-configuration --function-name rag-query-handler --timeout 25
+
+curl -s -i -X OPTIONS "$API" -H "Origin: https://evil.example" -H "Access-Control-Request-Method: POST"
+```

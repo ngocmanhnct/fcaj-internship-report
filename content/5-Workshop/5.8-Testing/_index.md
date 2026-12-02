@@ -10,7 +10,7 @@ This section tests the system at two levels: unit tests for the Lambda code (run
 
 #### 1. Unit tests for the Lambda code
 
-`workshop-src/backend/test_lambda_function.py` contains 10 test cases for the base system and 12 for the extension (section 5.9); `test_kb_sync_function.py` contains 3 for the automatic sync function. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
+`workshop-src/backend/test_lambda_function.py` contains 10 test cases for the base system and 13 for the extension (section 5.9); `test_kb_sync_function.py` contains 3 for the automatic sync function. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
 
 ```bash
 pip install boto3
@@ -108,10 +108,9 @@ done | sort | uniq -c
 
 *Rerun on 02/12/2026 after the extension (`e2e_test.py --employee <email> --only 1 16 19`, through CloudFront with a token). Case 16: 10 × 200, 8 × 429, 12 × 503, no 500. The same run includes case 1 (HTTP 200 with its source) and case 19 from section 5.9 (calling API Gateway directly with a valid token gets 403). The test user's email is masked.*
 
-{{% notice note %}}
-**Screenshot to add:** the two answers before and after the document update in case 17, taken on the interface (`03-knowledge-update.png`).
-{{% /notice %}}
-<!-- ![Knowledge update before and after sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png) -->
+![Knowledge update before and after sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png)
+
+*Case 17 on the interface on 2 December 2026 (manager account, email masked). Left ("Trước", before): `quy-dinh-gio-lam-viec.md` and its metadata file were deleted from the bucket; the `rag-kb-sync` Lambda started a sync 4 seconds later, it finished within seconds, and the document was gone from the Knowledge Base. Right ("Sau", after): the two files were uploaded again, the sync started by itself and finished about 7 seconds after the upload, and the question was answered with 300% and its source.*
 
 #### 3. Measurements
 
@@ -151,6 +150,9 @@ Fixes made in this workshop:
 
 *Run on 2 December 2026 with `MAX_RESULTS` = 7: cases 1–13, 17 and 20–26 are the existing cases; cases 29–35 ask about the six supplementary documents.*
 
-About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. The rerun on 02/12 (after the extension, through CloudFront with a token) gave 10 × 200, 8 × 429, 12 × 503: again exactly 10 requests succeeded and the rest were rejected with 429 or 503. The split between 429 and 503 changes from run to run because it depends on when each request arrives. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.
+9. **Asking as a manager (afternoon of 2 December 2026):** while taking the case 17 screenshot on the interface with the manager account, the overtime question got the "not found" answer, although it was still correct for an employee. Calling the `Retrieve` API with each role's filter showed that managers can also read `quy-che-luong-thuong.md`, and two passages of that document (which talks a lot about salary, "lương") ranked 3rd and 7th, pushing the overtime passage down to 8th while Lambda only took 7 passages. `check_with_invoke.py` got a `--role manager` option to ask cases 1–13 and 17 as a manager: 13 of 14 cases matched, only case 17 failed.
+10. **Raise `MAX_RESULTS` to 10** (step 2): two reruns, both with 28 of 28 cases for an employee and 14 of 14 for a manager. In exchange, the input tokens measured in CloudWatch rose to about 4,580 per question (about 1,130 more than with 7 passages), see [section 5.10](../5.10-cost/).
+
+About case 16: a new account allows at most 10 concurrent Lambda executions (the Concurrent executions quota is 10). In this run API Gateway rejected only 2 requests with 429, so about 28 requests reached Lambda at once; the ones above 10 were throttled by Lambda (the Lambda `Throttles` metric went up) and API Gateway returned 503. The rerun on 02/12 (after the extension, through CloudFront with a token) gave 10 × 200, 8 × 429, 12 × 503: again exactly 10 requests succeeded and the rest were rejected with 429 or 503. The split between 429 and 503 changes from run to run because it depends on when each request arrives. The Lambda log for this run has no Bedrock error and no daily-limit rejection, so all 8 responses with 429 came from API Gateway throttling, not from Bedrock being overloaded. There was no 500, and the interface retries once on 503. For production use, request a higher Lambda Concurrent executions quota in Service Quotas.
 
 After the extension in [section 5.9](../5.9-security/) is deployed, the API requires sign-in: add `--employee <email>` (and `--manager <email>`) when running `e2e_test.py`. The script gets tokens from Cognito, reruns the cases above as an employee and also runs the extension cases 18–27.

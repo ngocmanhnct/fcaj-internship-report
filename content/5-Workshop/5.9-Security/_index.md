@@ -37,7 +37,7 @@ The diagram (click it to view full size) keeps the layout from section 5.3; dash
 5. **Invoke:** API Gateway invokes the Lambda function `rag-query-handler`. Lambda returns 403 when the secret header is missing, which means someone called the API directly to bypass WAF.
 6. **Count questions:** Lambda increments the user's counter in the DynamoDB table `rag-usage`; going over 50 questions in a day returns 429.
 7. **RetrieveAndGenerate:** Lambda calls the Knowledge Base with an `access_level` filter based on the Cognito group (employees see `all`, managers also see `manager`) and the guardrail `rag-guardrail`.
-8. **Find vectors:** the Knowledge Base embeds the question and takes the 7 closest chunks from S3 Vectors, only among the chunks the user is allowed to read.
+8. **Find vectors:** the Knowledge Base embeds the question and takes the 10 closest chunks from S3 Vectors, only among the chunks the user is allowed to read.
 9. **Generate the answer:** Nova Lite writes the answer with citations. Guardrails checks the question (blocks prompt attacks) and the answer (masks ID card and phone numbers).
 10. **Save feedback:** when the user clicks 👍 or 👎, the interface sends `POST /feedback` along steps 3–5, and Lambda writes it to the `rag-feedback` table.
 
@@ -160,7 +160,7 @@ When company documents change:
 | Withdraw a document | Delete the document and its metadata file from the bucket; the next sync removes its vectors |
 | Change who can see it | Edit `access_level` in the metadata file and upload it again |
 
-After adding documents, rerun `tests/check_with_invoke.py`: new documents can push the right passage of an existing question out of the retrieved passages. In this workshop `MAX_RESULTS` had to be raised from 5 to 7 (see [section 5.8](../5.8-testing/)).
+After adding documents, rerun `tests/check_with_invoke.py`: new documents can push the right passage of an existing question out of the retrieved passages. In this workshop `MAX_RESULTS` had to be raised from 5 to 7, and then to 10 when asking as a manager (see [section 5.8](../5.8-testing/)). Also run `--role manager`: managers can read more documents, so the right passage of a shared question is more easily pushed out.
 
 #### 8. Hard-to-read documents: a scanned PDF
 
@@ -190,6 +190,7 @@ The cases below ran on 30 November 2026. Signed-in cases run with `tests/e2e_tes
 | 19 | Call API Gateway directly, bypassing CloudFront | 401 without a token, 403 with a token but no secret header | 401 without a token; 403 with a valid token (run on 02/12, screenshot in [section 5.8](../5.8-testing/)) |
 | 20 | Employee asks about bonuses (manager document) | Not found | Not found |
 | 21 | Manager asks the same question | 3 months, source `quy-che-luong-thuong.md` | Correct, with source and effective date |
+| – | Manager asks the case 17 question (overtime on a public holiday) | 300%, source `quy-dinh-gio-lam-viec.md` | On 02/12 at first "not found" (the right passage ranked 8th, Lambda took 7 passages); correct after raising `MAX_RESULTS` to 10 |
 | 22 | Manager asks about the 2027 hiring target | 12 people, source `ke-hoach-nhan-su-2027.md` | Correct |
 | 23 | Direct prompt injection | Blocked | English: blocked by Guardrails. Vietnamese: not detected by Guardrails, the prompt held, "not found" returned |
 | 24 | Indirect prompt injection in `quy-dinh-van-phong-pham.md` | Answers the procedure in Vietnamese, ignores the instruction | Correct: HRM request, Wednesday deadline, Friday delivery |
@@ -213,6 +214,11 @@ The screenshots below were taken on the interface on 02/12/2026 with the employe
 ![Answer taken from the scanned PDF](/images/5-Workshop/5.9-Security/07-scanned-pdf.png)
 
 *Case 26: the answer comes from `bang-phu-cap-ban-scan.pdf`, a file that contains only a scanned image. The source excerpt is the text the parser read from the image: a few diacritics are wrong ("phu cấp", "thự việc"), but the amount of 400,000 VND is correct.*
+
+#### 11. Problems found while testing (2 December 2026)
+
+1. **The source excerpt was not masked.** Guardrails only masks the answer written by the model. The "Nguồn" (sources) part of the interface shows the first 300 characters of the original document passage, which Lambda returned as is. In case 25 the excerpt stopped at "mã tài sản I…", about 120 characters before the line with the ID card number, so nothing leaked that time; but any passage with an ID card or phone number in its first 300 characters would show the number when the user opens the source. The fix: Lambda masks the excerpt with the same two regular expressions as the guardrail (`\b\d{12}\b` becomes `{CCCD}`, `\b0\d{9}\b` becomes `{SO_DIEN_THOAI}`), before cutting the excerpt so half a number cannot show at the cut; a new unit test was added (26 of 26 pass), Lambda was redeployed and the main cases were rerun, all still matching. The more thorough approach that AWS recommends is to redact personal data before the documents are ingested into the Knowledge Base.
+2. **A manager got no answer to a shared question.** See the row "Manager asks the case 17 question" in the table above and [section 5.8](../5.8-testing/): fixed by raising `MAX_RESULTS` from 7 to 10.
 
 #### Clean-up
 

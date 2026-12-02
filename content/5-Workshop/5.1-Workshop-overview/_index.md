@@ -60,6 +60,8 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 
 #### Demo
 
+Running interface: <https://d1bq1lk7wg4hpm.cloudfront.net>. The page requires signing in with a Cognito account (two test accounts, employee and manager, not public). After the workshop is approved, the system will be deleted as described in section 5.11 and this link will stop working.
+
 {{% notice note %}}
-**To add:** the link to the running interface (`https://<id>.cloudfront.net`) and the link to a 3–5 minute demo video (unlisted YouTube or Google Drive).
+**To add:** the link to a 3–5 minute demo video (unlisted YouTube or Google Drive).
 {{% /notice %}}

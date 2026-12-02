@@ -60,6 +60,8 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 
 #### Demo
 
+Giao diện đang chạy: <https://d1bq1lk7wg4hpm.cloudfront.net>. Trang yêu cầu đăng nhập bằng tài khoản Cognito (hai tài khoản mẫu nhân viên và quản lý, không công khai). Sau khi bài được duyệt, hệ thống sẽ được xóa theo mục 5.11 và link này không còn hoạt động.
+
 {{% notice note %}}
-**Cần bổ sung:** link giao diện đang chạy (`https://<id>.cloudfront.net`) và link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
+**Cần bổ sung:** link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
 {{% /notice %}}

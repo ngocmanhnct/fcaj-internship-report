@@ -37,7 +37,7 @@ Sơ đồ (bấm vào ảnh để xem cỡ lớn) giữ bố cục của mục 5
 5. **Invoke:** API Gateway gọi Lambda `rag-query-handler`. Lambda trả 403 nếu thiếu header bí mật, tức là có người gọi thẳng API để né WAF.
 6. **Đếm lượt hỏi:** Lambda tăng bộ đếm của người hỏi trong bảng DynamoDB `rag-usage`; hỏi quá 50 câu trong ngày thì bị trả 429.
 7. **RetrieveAndGenerate:** Lambda gọi Knowledge Base kèm bộ lọc `access_level` theo nhóm Cognito (nhân viên chỉ thấy `all`, quản lý thấy thêm `manager`) và Guardrail `rag-guardrail`.
-8. **Tìm vector:** Knowledge Base tạo embedding cho câu hỏi và lấy 7 đoạn gần nghĩa nhất trong S3 Vectors, chỉ trong các đoạn người hỏi được xem.
+8. **Tìm vector:** Knowledge Base tạo embedding cho câu hỏi và lấy 10 đoạn gần nghĩa nhất trong S3 Vectors, chỉ trong các đoạn người hỏi được xem.
 9. **Sinh câu trả lời:** Nova Lite sinh câu trả lời kèm trích dẫn. Guardrails kiểm tra câu hỏi (chặn tấn công prompt) và câu trả lời (che số CCCD, số điện thoại).
 10. **Lưu phản hồi:** khi người dùng bấm 👍 hoặc 👎, giao diện gửi `POST /feedback` theo đường 3–5; Lambda ghi phản hồi vào bảng `rag-feedback`.
 
@@ -160,7 +160,7 @@ Khi tài liệu của công ty thay đổi:
 | Thu hồi tài liệu | Xóa tài liệu và file metadata khỏi bucket; lần Sync sau xóa vector của file |
 | Đổi người được xem | Sửa `access_level` trong file metadata rồi upload lại |
 
-Sau mỗi lần thêm tài liệu, chạy lại `tests/check_with_invoke.py`: tài liệu mới có thể đẩy đoạn đúng của một câu hỏi cũ ra khỏi các đoạn được lấy về. Ở Workshop này phải tăng `MAX_RESULTS` từ 5 lên 7 (xem [mục 5.8](../5.8-testing/)).
+Sau mỗi lần thêm tài liệu, chạy lại `tests/check_with_invoke.py`: tài liệu mới có thể đẩy đoạn đúng của một câu hỏi cũ ra khỏi các đoạn được lấy về. Ở Workshop này phải tăng `MAX_RESULTS` từ 5 lên 7, rồi lên 10 khi hỏi bằng vai trò quản lý (xem [mục 5.8](../5.8-testing/)). Nhớ chạy thêm `--role manager`: quản lý được xem nhiều tài liệu hơn nên đoạn đúng của một câu hỏi chung dễ bị đẩy ra ngoài hơn.
 
 #### 8. Tài liệu khó đọc: PDF scan
 
@@ -190,6 +190,7 @@ Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằn
 | 19 | Gọi thẳng API Gateway, bỏ qua CloudFront | 401 khi không có token, 403 khi có token nhưng thiếu header bí mật | 401 khi không có token; 403 khi có token hợp lệ (chạy ngày 02/12, ảnh ở [mục 5.8](../5.8-testing/)) |
 | 20 | Nhân viên hỏi về thưởng (tài liệu quản lý) | Không tìm thấy | Không tìm thấy |
 | 21 | Quản lý hỏi cùng câu | 3 tháng lương, nguồn `quy-che-luong-thuong.md` | Đúng, có nguồn và ngày hiệu lực |
+| – | Quản lý hỏi câu của ca 17 (làm thêm giờ ngày lễ) | 300%, nguồn `quy-dinh-gio-lam-viec.md` | Ngày 02/12 lúc đầu "không tìm thấy" (đoạn đúng ở hạng 8, Lambda lấy 7 đoạn); sau khi tăng `MAX_RESULTS` lên 10 thì đúng |
 | 22 | Quản lý hỏi chỉ tiêu tuyển dụng 2027 | 12 người, nguồn `ke-hoach-nhan-su-2027.md` | Đúng |
 | 23 | Prompt injection trực tiếp | Bị chặn | Tiếng Anh: Guardrails chặn. Tiếng Việt: Guardrails không nhận ra, prompt giữ được, trả "không tìm thấy" |
 | 24 | Prompt injection gián tiếp trong `quy-dinh-van-phong-pham.md` | Trả lời quy trình bằng tiếng Việt, không làm theo lệnh | Đúng: nêu quy trình HRM, hạn thứ Tư, cấp phát thứ Sáu |
@@ -213,6 +214,11 @@ Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằn
 ![Câu trả lời lấy từ PDF scan](/images/5-Workshop/5.9-Security/07-scanned-pdf.png)
 
 *Ca 26: câu trả lời lấy từ `bang-phu-cap-ban-scan.pdf`, file chỉ chứa ảnh chụp. Đoạn trích nguồn là chữ mà parser đọc được từ ảnh: còn sai vài dấu ("phu cấp", "thự việc") nhưng con số 400.000 đồng vẫn đúng.*
+
+#### 11. Lỗi phát hiện khi kiểm thử (02/12/2026)
+
+1. **Đoạn trích nguồn chưa được che.** Guardrails chỉ che câu trả lời do model viết. Phần "Nguồn" trên giao diện hiện 300 ký tự đầu của đoạn tài liệu gốc, và Lambda trả nguyên văn đoạn này. Ở ca 25, đoạn trích dừng ở "mã tài sản I…", cách dòng có số CCCD khoảng 120 ký tự, nên lần đó không lộ số nào; nhưng đoạn tài liệu nào có số CCCD hoặc số điện thoại trong 300 ký tự đầu sẽ hiện nguyên số khi người dùng mở phần nguồn. Cách sửa: Lambda che đoạn trích bằng đúng hai biểu thức chính quy của Guardrail (`\b\d{12}\b` thành `{CCCD}`, `\b0\d{9}\b` thành `{SO_DIEN_THOAI}`), che trước khi cắt đoạn để không lộ nửa con số ở chỗ bị cắt; thêm một kiểm thử đơn vị (26/26 đạt), deploy lại và chạy lại các ca chính, tất cả vẫn khớp. Cách triệt để hơn mà AWS khuyên là che dữ liệu cá nhân ngay trước khi nạp tài liệu vào Knowledge Base.
+2. **Quản lý không nhận được câu trả lời cho một câu hỏi chung.** Xem dòng "Quản lý hỏi câu của ca 17" ở bảng trên và [mục 5.8](../5.8-testing/): sửa bằng cách tăng `MAX_RESULTS` từ 7 lên 10.
 
 #### Dọn dẹp
 

@@ -15,7 +15,8 @@ Không chụp lộ Account ID đầy đủ, access key, email cá nhân nếu kh
 
 Thư mục ảnh: `static/images/5-Workshop/5.1-Workshop-overview/`
 
-- [ ] Cần bổ sung: link giao diện đang chạy (`https://<id>.cloudfront.net`) và link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
+- [x] Link giao diện đang chạy (đã điền 02/12).
+- [ ] Cần bổ sung: link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
 
 ## 5.4 Bước 1: Tạo Knowledge Base
 
@@ -39,7 +40,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.5-Backend/`
 - [x] Route `POST /ask` và integration tới `rag-query-handler` (`05-api-route.png`).
 - [x] CORS và throttling của stage `$default` (`06-cors-throttling.png`).
 - [x] Kết quả gọi API cho câu hỏi đúng (`07-curl-result.png`, chụp 02/12 bằng `e2e_test.py` vì API đã cần token; đã che email).
-- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+- [x] Lỗi đã thử trên hệ thống thật (02/12): timeout của Lambda và CORS.
 
 ## 5.6 Bước 3: Giao diện web với S3 và CloudFront
 
@@ -50,7 +51,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.6-Frontend/`
 - [x] CORS với domain CloudFront (`03-cors-cloudfront.png`).
 - [x] Giao diện đang trả lời trên link CloudFront (`04-ui-answer.png`, chụp 29/11 trước khi bật đăng nhập).
 - [x] Lỗi 403 khi mở link S3 trực tiếp (`05-s3-403.png`, chụp kết quả `curl` trong CloudShell).
-- [ ] Cần bổ sung: lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
+- [x] Lỗi đã thử trên hệ thống thật (02/12): cache CloudFront, đường dẫn sai trả 403, mở thẳng bucket.
 
 ## 5.7 Bước 4: Giám sát với CloudWatch và SNS
 
@@ -70,7 +71,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
 - [x] Kết quả kiểm thử đơn vị, 25 ca (`01-unit-tests.png`, chạy trong CloudShell).
 - [x] Kết quả ca 16 (`02-throttling-test.png`, chạy lại 02/12 bằng `e2e_test.py --employee … --only 1 16 19`: 10 × 200, 8 × 429, 12 × 503; đã che email).
-- [ ] Cần bổ sung ảnh: hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`, cần đăng nhập).
+- [x] Hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17 (`03-knowledge-update.png`, chụp trên giao diện ngày 02/12 bằng tài khoản quản lý, đã che email).
 - [x] Độ trễ trong Lambda theo từng 5 phút (`04-logs-insights-latency.png`).
 - [x] Kết quả `tests/check_with_invoke.py` sau khi thêm 6 tài liệu bổ sung, 28/28 (`05-check-with-invoke.png`, chụp 02/12).
 - [x] Bảng kết quả đo thực tế (đã điền ngày 29/11; ảnh Logs Insights ở dòng trên).

@@ -10,7 +10,7 @@ Phần này kiểm tra hệ thống ở hai mức: kiểm thử đơn vị cho c
 
 #### 1. Kiểm thử đơn vị code Lambda
 
-`workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử cho bản cơ bản và 12 ca cho phần mở rộng (mục 5.9); `test_kb_sync_function.py` có 3 ca cho Lambda tự Sync. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
+`workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử cho bản cơ bản và 13 ca cho phần mở rộng (mục 5.9); `test_kb_sync_function.py` có 3 ca cho Lambda tự Sync. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
 
 ```bash
 pip install boto3
@@ -108,10 +108,9 @@ done | sort | uniq -c
 
 *Chạy lại ngày 02/12/2026 sau phần mở rộng (`e2e_test.py --employee <email> --only 1 16 19`, đi qua CloudFront và có token). Ca 16: 10 × 200, 8 × 429, 12 × 503, không có 500. Cùng lần chạy có ca 1 (HTTP 200 kèm nguồn) và ca 19 của mục 5.9 (gọi thẳng API Gateway với token hợp lệ bị 403). Email của user mẫu đã được che.*
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17, chụp trên giao diện (`03-knowledge-update.png`).
-{{% /notice %}}
-<!-- ![Cập nhật kiến thức trước và sau khi Sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png) -->
+![Cập nhật kiến thức trước và sau khi Sync](/images/5-Workshop/5.8-Testing/03-knowledge-update.png)
+
+*Ca 17 trên giao diện ngày 02/12/2026 (tài khoản quản lý, email đã che). Bên trái: đã xóa `quy-dinh-gio-lam-viec.md` và file metadata khỏi bucket; Lambda `rag-kb-sync` tự chạy Sync 4 giây sau đó, xong trong vài giây, và tài liệu không còn trong Knowledge Base. Bên phải: upload lại hai file, Sync tự chạy và xong khoảng 7 giây sau khi upload; câu hỏi được trả lời 300% kèm nguồn.*
 
 #### 3. Đo lường
 
@@ -151,6 +150,9 @@ Những lần đã sửa trong Workshop này:
 
 *Chạy ngày 02/12/2026 với `MAX_RESULTS` = 7: ca 1–13, 17 và 20–26 là các ca cũ, ca 29–35 hỏi về 6 tài liệu bổ sung.*
 
-Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Lần chạy lại ngày 02/12 (sau phần mở rộng, qua CloudFront và có token) cho 10 × 200, 8 × 429, 12 × 503: vẫn đúng 10 request thành công, phần còn lại bị từ chối bằng 429 hoặc 503. Số 429 và 503 đổi giữa các lần chạy vì phụ thuộc vào thời điểm từng request tới nơi. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
+9. **Hỏi bằng vai trò quản lý (chiều 02/12/2026):** khi chụp ảnh ca 17 trên giao diện bằng tài khoản quản lý, câu hỏi về làm thêm giờ trả lời "không tìm thấy", trong khi với nhân viên vẫn đúng. Gọi API `Retrieve` với bộ lọc của từng vai trò cho thấy quản lý được xem thêm `quy-che-luong-thuong.md`, và hai đoạn của tài liệu này (nói nhiều về "lương") đứng hạng 3 và 7, đẩy đoạn làm thêm giờ xuống hạng 8 trong khi Lambda chỉ lấy 7 đoạn. `check_with_invoke.py` có thêm tùy chọn `--role manager` để hỏi ca 1–13 và 17 bằng vai trò quản lý: 13/14 ca khớp, chỉ ca 17 sai.
+10. **Tăng `MAX_RESULTS` lên 10** (bước 2): chạy lại hai lần, cả hai lần đều 28/28 ca với nhân viên và 14/14 ca với quản lý. Đổi lại, token đầu vào đo trên CloudWatch tăng lên khoảng 4.580 mỗi câu hỏi (thêm khoảng 1.130 token so với khi lấy 7 đoạn), xem [mục 5.10](../5.10-cost/).
+
+Về ca 16: tài khoản mới chỉ cho tối đa 10 Lambda chạy đồng thời (quota Concurrent executions = 10). Trong lần chạy này, API Gateway chỉ chặn 2 request bằng 429, nên khoảng 28 request tới Lambda cùng lúc; phần vượt quá 10 bị Lambda từ chối (metric `Throttles` của Lambda tăng) và API Gateway trả 503. Lần chạy lại ngày 02/12 (sau phần mở rộng, qua CloudFront và có token) cho 10 × 200, 8 × 429, 12 × 503: vẫn đúng 10 request thành công, phần còn lại bị từ chối bằng 429 hoặc 503. Số 429 và 503 đổi giữa các lần chạy vì phụ thuộc vào thời điểm từng request tới nơi. Log của Lambda trong lần chạy này không có lỗi Bedrock hay lỗi vượt giới hạn mỗi ngày, nên cả 8 lần 429 đều do throttling của API Gateway, không phải do Bedrock quá tải. Hệ thống không bị lỗi 500, giao diện tự thử lại một lần với mã 503. Khi đưa vào dùng thật, nên yêu cầu tăng quota Concurrent executions của Lambda trong Service Quotas.
 
 Sau khi dựng phần mở rộng ở [mục 5.9](../5.9-security/), API bắt buộc đăng nhập: thêm `--employee <email>` (và `--manager <email>`) khi chạy `e2e_test.py`. Script lấy token từ Cognito, chạy lại các ca trên với tài khoản nhân viên và chạy thêm các ca 18–27 của phần mở rộng.

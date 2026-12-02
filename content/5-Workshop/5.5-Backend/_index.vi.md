@@ -35,7 +35,7 @@ Vì sao các thông số này:
 | --- | --- | --- |
 | `KB_ID` | ID Knowledge Base ở Bước 1 | Knowledge Base cần truy vấn |
 | `MODEL_ARN` | `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0` | Model sinh câu trả lời, chạy ngay tại Sydney |
-| `MAX_RESULTS` | `7` | Số đoạn tài liệu lấy về cho mỗi câu hỏi (ban đầu dùng 5, tăng lên 7 khi kho tài liệu lớn hơn, xem mục 5.8) |
+| `MAX_RESULTS` | `10` | Số đoạn tài liệu lấy về cho mỗi câu hỏi (ban đầu dùng 5; tăng lên 7 khi kho tài liệu lớn hơn, rồi lên 10 để quản lý vẫn tìm đúng đoạn, xem mục 5.8) |
 
 Vì sao dùng biến môi trường: đổi Knowledge Base hay model không phải sửa code, và code đưa lên GitHub không chứa ID hay cấu hình riêng của tài khoản.
 
@@ -46,7 +46,7 @@ Mở tab **Code**, thay toàn bộ nội dung `lambda_function.py` bằng code t
 Code làm bốn việc:
 
 1. **Kiểm tra đầu vào:** đọc `{"question": "..."}` từ body. Câu hỏi rỗng, dài quá 500 ký tự hoặc body không phải JSON thì trả `400` ngay, không gọi Bedrock nên không tốn tiền.
-2. **Gọi Knowledge Base:** `retrieve_and_generate` lấy 7 đoạn liên quan nhất; Nova Lite sinh câu trả lời tối đa 400 token với `temperature` 0,2 để câu trả lời bám sát tài liệu.
+2. **Gọi Knowledge Base:** `retrieve_and_generate` lấy 10 đoạn liên quan nhất; Nova Lite sinh câu trả lời tối đa 400 token với `temperature` 0,2 để câu trả lời bám sát tài liệu.
 3. **Định dạng kết quả:** gộp các trích dẫn cùng file; mỗi nguồn gồm tên file và tối đa 300 ký tự của đoạn trích.
 4. **Xử lý lỗi và ghi log:** Bedrock quá tải trả `429`, lỗi khác từ Bedrock trả `502`, chờ quá lâu trả `504`, kèm thông báo tiếng Việt và không lộ chi tiết nội bộ. Mỗi request ghi một dòng log JSON gồm request ID, độ trễ, số nguồn và mã lỗi; không ghi nội dung câu hỏi.
 
@@ -116,6 +116,7 @@ import base64
 import hmac
 import json
 import os
+import re
 import time
 
 import boto3
@@ -144,6 +145,12 @@ MAX_QUESTION_CHARS = 500  # Chặn câu hỏi quá dài: tránh prompt dài làm
 MAX_ANSWER_TOKENS = 400   # Giới hạn độ dài câu trả lời: kiểm soát chi phí Nova Lite
 TEMPERATURE = 0.2         # Thấp để câu trả lời bám sát tài liệu, ít "sáng tạo"
 EXCERPT_CHARS = 300       # Độ dài đoạn trích hiển thị cho mỗi nguồn
+# [Mở rộng] Guardrails chỉ che câu trả lời do model viết; đoạn trích nguồn là văn bản gốc của tài liệu.
+# Lambda che đoạn trích bằng đúng hai biểu thức chính quy đã đặt cho Guardrail (mục 5.9).
+SENSITIVE_PATTERNS = (
+    (re.compile(r"\b\d{12}\b"), "{CCCD}"),
+    (re.compile(r"\b0\d{9}\b"), "{SO_DIEN_THOAI}"),
+)
 FEEDBACK_ANSWER_CHARS = 2000
 FEEDBACK_TTL_DAYS = 30    # Phản hồi tự xóa sau 30 ngày (DynamoDB TTL)
 VN_UTC_OFFSET = 7 * 3600  # Giới hạn mỗi ngày tính theo giờ Việt Nam, reset lúc 0 giờ
@@ -473,7 +480,7 @@ def _extract_sources(citations):
             if not uri or uri in seen:
                 continue
             seen.add(uri)
-            text = " ".join(((ref.get("content") or {}).get("text") or "").split())
+            text = _mask_sensitive(" ".join(((ref.get("content") or {}).get("text") or "").split()))
             excerpt = text[:EXCERPT_CHARS] + ("…" if len(text) > EXCERPT_CHARS else "")
             source = {"file": uri.rsplit("/", 1)[-1], "excerpt": excerpt}
             # [Mở rộng] Ngày hiệu lực lấy từ file .metadata.json đi kèm tài liệu (nếu có).
@@ -482,6 +489,13 @@ def _extract_sources(citations):
                 source["effectiveDate"] = str(effective_date)
             sources.append(source)
     return sources
+
+
+def _mask_sensitive(text):
+    """Che số CCCD và số điện thoại. Che TRƯỚC khi cắt đoạn trích để không lộ nửa con số ở chỗ bị cắt."""
+    for pattern, placeholder in SENSITIVE_PATTERNS:
+        text = pattern.sub(placeholder, text)
+    return text
 
 
 def _log(event_name, request_id, started, **fields):
@@ -663,6 +677,17 @@ Kết quả thành công có dạng:
 | `ValidationException` về model hoặc Knowledge Base | Sai Region trong `MODEL_ARN`, hoặc sai `KB_ID`. |
 | API trả `{"message":"Internal Server Error"}` | Lambda bị lỗi không xử lý được (thường do thiếu biến môi trường); xem log của Lambda. |
 
-{{% notice note %}}
-**Cần bổ sung:** lỗi thực tế bạn gặp ở bước này (nếu có) và cách đã xử lý.
-{{% /notice %}}
+#### Lỗi đã thử trên hệ thống thật (02/12/2026)
+
+Hai lỗi dưới đây được cố ý tạo ra trên hệ thống đang chạy để ghi lại đúng triệu chứng, sau đó khôi phục cấu hình.
+
+1. **Timeout của Lambda.** Đặt timeout về 3 giây (mặc định khi tạo hàm trên console): 8 câu hỏi đều trả lời trong 1,1–1,8 giây nên chưa lỗi, nhưng lần gọi đầu sau khi đổi cấu hình (cold start) đã mất 1,84 giây, chỉ còn dư khoảng 1 giây. Đặt 1 giây: cả 3 câu đều lỗi `Sandbox.Timedout` "Task timed out after 1.00 seconds"; qua giao diện, API trả 500 và trang hiện "Hệ thống đang gặp lỗi, vui lòng thử lại sau.". Alarm lỗi Lambda ở mục 5.7 bắt được loại lỗi này. Đã đặt lại 25 giây.
+2. **CORS.** Gửi preflight `OPTIONS` tới API từ một origin lạ: API Gateway vẫn trả `204` nhưng không kèm header `access-control-allow-origin`, nên lỗi chỉ hiện trong trình duyệt (DevTools → Console), không có dòng nào trong log của Lambda. Gửi từ domain CloudFront thì có đủ `access-control-allow-origin`, `access-control-allow-methods: OPTIONS,POST` và `access-control-allow-headers: authorization,content-type`.
+
+```bash
+aws lambda update-function-configuration --function-name rag-query-handler --timeout 1
+# hỏi thử vài câu, rồi đặt lại
+aws lambda update-function-configuration --function-name rag-query-handler --timeout 25
+
+curl -s -i -X OPTIONS "$API" -H "Origin: https://evil.example" -H "Access-Control-Request-Method: POST"
+```

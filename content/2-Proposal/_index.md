@@ -31,7 +31,9 @@ The project uses **simulated data**: a sample employee handbook written by the s
 
 ### 3. Solution Architecture
 
-![Internal document Q&A assistant architecture](/images/2-Proposal/architecture.drawio.png)
+[![Internal document Q&A assistant architecture](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
+
+*The full architecture after the extension (click the image to view it full size). Dashed orange frames mark the extension components; the numbers 1–10 and A–C are explained in [section 5.9](../5-workshop/5.9-security/), and the diagram labels are in Vietnamese. The basic architecture at proposal time is in [section 5.3](../5-workshop/5.3-architecture/).*
 
 *Question-answering flow*
 1. The user opens the web interface (S3 + CloudFront) and submits a question.
@@ -55,6 +57,8 @@ The project uses **simulated data**: a sample employee handbook written by the s
 - *AWS IAM*: each component has its own role following the principle of least privilege.
 
 *Extensions if time permits*: Amazon Cognito (sign-in), Amazon DynamoDB (conversation history), automatic Knowledge Base sync when new documents arrive.
+
+*Extension result* ([section 5.9](../5-workshop/5.9-security/)): Cognito (sign-in, document access by employee and manager group) and automatic sync were built; DynamoDB is used for the daily question limit and 👍/👎 feedback instead of conversation history; AWS WAF and Amazon Bedrock Guardrails were added.
 
 *Alignment with the AWS Well-Architected Framework*
 - *Security*: private bucket, CloudFront OAC, least-privilege IAM role for Lambda (allowed to call only the required Knowledge Base), no hard-coded credentials.

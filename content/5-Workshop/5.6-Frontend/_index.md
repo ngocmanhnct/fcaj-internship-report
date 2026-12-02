@@ -126,6 +126,15 @@ Each time you change a file: upload it to the bucket again, then open the distri
 | CloudFront returns 403 for the home page | The bucket policy is missing, an `s3-website` origin was chosen, or the default root object `index.html` is not set. |
 | A yellow "API address not configured" banner appears | `API_URL` in `app.js` is still the placeholder. |
 
-{{% notice note %}}
-**To add:** any real problem you hit in this step and how you solved it.
-{{% /notice %}}
+#### Errors tried on the live system (2 December 2026)
+
+1. **A file was changed but the old version still shows.** A test file `cache-test.txt` with the content `v1` was uploaded and opened through CloudFront, then overwritten with `v2`: CloudFront still returned `v1` with the header `x-cache: Hit from cloudfront`, because the default behavior uses the `CachingOptimized` cache policy (cached copies are kept for up to 24 hours). After an invalidation for that path, the wait command reported it finished after 24 seconds and CloudFront returned `v2` (`x-cache: Miss from cloudfront`). The test file was deleted and invalidated again.
+2. **A wrong path gives 403, not 404.** Opening `/khong-co-trang-nay.html` through CloudFront returns HTTP 403 with the XML `<Code>AccessDenied</Code>` and the header `x-cache: Error from cloudfront`. The bucket policy only gives CloudFront `s3:GetObject`, not `s3:ListBucket`, so S3 does not reveal whether a file exists. A missing `app.js` gives the same 403, which is easy to mistake for a permission problem. To return 404 instead, give CloudFront `s3:ListBucket` as well, or set a **Custom error response** for 403.
+3. **Opening the bucket directly.** `https://<bucket>.s3.ap-southeast-2.amazonaws.com/index.html` returns `403 AccessDenied`: the bucket stays private and only CloudFront can read it, as designed.
+
+```bash
+F=https://<id>.cloudfront.net
+curl -s -i "$F/cache-test.txt" | grep -i '^x-cache'      # Hit: CloudFront is serving its cached copy
+aws cloudfront create-invalidation --distribution-id <DISTRIBUTION_ID> --paths /cache-test.txt
+curl -s -i "$F/khong-co-trang-nay.html" | head -1         # HTTP/2 403
+```

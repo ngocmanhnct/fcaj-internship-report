@@ -59,8 +59,9 @@ aws logs put-retention-policy --log-group-name "/aws/lambda/$FN" --retention-in-
 
 log "3. Lambda $FN (Python 3.13, arm64, 512 MB, timeout 25 giây)"
 (cd "$SRC/backend" && python3 -m zipfile -c "$WORK/fn.zip" lambda_function.py)
-# MAX_RESULTS = 7: khi kho tài liệu lớn hơn, 5 đoạn không còn đủ (xem mục 5.8 của Workshop)
-ENV_JSON="{\"Variables\":{\"KB_ID\":\"$KB_ID\",\"MODEL_ARN\":\"$MODEL_ARN\",\"MAX_RESULTS\":\"7\"}}"
+# MAX_RESULTS = 10: kho tài liệu lớn hơn thì 5 đoạn không còn đủ, và quản lý được xem nhiều tài liệu hơn
+# nên cần lấy nhiều đoạn hơn để đoạn đúng không bị đẩy ra ngoài (xem mục 5.8 của Workshop)
+ENV_JSON="{\"Variables\":{\"KB_ID\":\"$KB_ID\",\"MODEL_ARN\":\"$MODEL_ARN\",\"MAX_RESULTS\":\"10\"}}"
 if aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   aws lambda update-function-code --function-name "$FN" --zip-file "fileb://$WORK/fn.zip" >/dev/null
   aws lambda wait function-updated-v2 --function-name "$FN"

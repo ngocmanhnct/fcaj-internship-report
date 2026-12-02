@@ -16,7 +16,7 @@ Các số dưới đây khớp với số trên sơ đồ.
 2. **Gửi câu hỏi:** trình duyệt gửi `POST /ask` với nội dung `{"question": "..."}` tới Amazon API Gateway (HTTP API). API Gateway kiểm tra CORS và giới hạn tốc độ (throttling).
 3. **Invoke:** API Gateway gọi Lambda `rag-query-handler`.
 4. **RetrieveAndGenerate:** Lambda kiểm tra câu hỏi (không rỗng, tối đa 500 ký tự), rồi gọi API `RetrieveAndGenerate` của Bedrock Knowledge Bases kèm prompt tiếng Việt.
-5. **Tìm vector liên quan:** Knowledge Base đổi câu hỏi thành vector bằng Cohere Embed Multilingual v3, rồi tìm 7 đoạn tài liệu gần nghĩa nhất trong Amazon S3 Vectors.
+5. **Tìm vector liên quan:** Knowledge Base đổi câu hỏi thành vector bằng Cohere Embed Multilingual v3, rồi tìm 10 đoạn tài liệu gần nghĩa nhất trong Amazon S3 Vectors.
 6. **Sinh câu trả lời:** Knowledge Base ghép các đoạn đó vào prompt, gọi Amazon Nova Lite sinh câu trả lời và đánh dấu phần nào của câu trả lời lấy từ đoạn tài liệu nào (citations).
 
 Lambda nhận kết quả, gộp các trích dẫn cùng file thành danh sách nguồn, rồi trả JSON `{"answer": "...", "sources": [...]}` ngược về trình duyệt qua API Gateway.

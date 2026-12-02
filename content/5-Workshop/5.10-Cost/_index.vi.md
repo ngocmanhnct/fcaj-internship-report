@@ -46,7 +46,7 @@ Kịch bản tải:
 
 Nhận xét: model sinh câu trả lời chiếm khoảng 76% tổng chi phí, nên đây là trọng tâm khi tối ưu. Nếu không tính Free Tier, chi phí Lambda vẫn dưới 1 USD/tháng.
 
-Đo thực tế bằng metric `InputTokenCount` và `OutputTokenCount` của Amazon Bedrock trên CloudWatch (ngày 02/12): khi lấy 5 đoạn, mỗi câu hỏi dùng khoảng 2.700 token đầu vào; sau khi tăng lên 7 đoạn ([mục 5.8](../5.8-testing/)) là khoảng 3.450 token. Câu trả lời thực tế chỉ khoảng 50 token đầu ra, ít hơn nhiều so với 300 token giả định. Giá token đầu ra của Nova Lite gấp 4 lần token đầu vào, nên tính lại với số đo này thì Nova Lite khoảng 5,4 USD/tháng, tổng bản cơ bản khoảng 6,9 USD/tháng (bảng trên giữ nguyên số của AWS Pricing Calculator).
+Đo thực tế bằng metric `InputTokenCount` và `OutputTokenCount` của Amazon Bedrock trên CloudWatch (ngày 02/12): khi lấy 5 đoạn, mỗi câu hỏi dùng khoảng 2.700 token đầu vào; 7 đoạn là khoảng 3.450 token; 10 đoạn (mức đang dùng, để quản lý vẫn tìm đúng đoạn, xem [mục 5.8](../5.8-testing/)) là khoảng 4.580 token. Câu trả lời thực tế chỉ khoảng 45–50 token đầu ra, ít hơn nhiều so với 300 token giả định. Giá token đầu ra của Nova Lite gấp 4 lần token đầu vào, nên tính lại với số đo của 10 đoạn thì Nova Lite khoảng 7,0 USD/tháng, tổng bản cơ bản khoảng 8,5 USD/tháng (bảng trên giữ nguyên số của AWS Pricing Calculator). So với 7 đoạn, mỗi tháng tốn thêm khoảng 1,7 USD.
 
 ##### Phần mở rộng (mục 5.9)
 
@@ -88,7 +88,7 @@ Ngoại lệ là AWS WAF của phần mở rộng: khoảng 7 USD/tháng kể c�
 | --- | --- |
 | Amazon S3 Vectors thay Amazon OpenSearch Serverless | OpenSearch Serverless có phí nền tối thiểu vài trăm USD/tháng kể cả khi không có truy vấn; S3 Vectors chỉ khoảng 0,06 USD/tháng với tải của dự án |
 | Model sinh cỡ nhỏ (Nova Lite) | Rẻ hơn nhiều lần so với model lớn; có thể chuyển sang Nova Micro nếu chất lượng vẫn đạt |
-| Giới hạn token mỗi request | Câu hỏi tối đa 500 ký tự, 7 đoạn truy xuất, câu trả lời tối đa 400 token |
+| Giới hạn token mỗi request | Câu hỏi tối đa 500 ký tự, 10 đoạn truy xuất, câu trả lời tối đa 400 token |
 | HTTP API thay REST API, Lambda arm64 | Giảm giá mỗi request và mỗi GB-giây chạy Lambda |
 | Log retention 14 ngày | Log không bị lưu và tính phí vĩnh viễn |
 | AWS Budgets và throttling | Cảnh báo sớm khi chi phí tăng bất thường; chặn việc gọi API dồn dập làm tốn tiền Bedrock |

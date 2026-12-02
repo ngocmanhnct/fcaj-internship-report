@@ -9,7 +9,7 @@ Phần mở rộng (mục 5.9) thêm Amazon Cognito, Amazon DynamoDB, Amazon Bed
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `backend/lambda_function.py` | Lambda `rag-query-handler`: kiểm tra câu hỏi, gọi `RetrieveAndGenerate`, trả `answer` + `sources` |
-| `backend/test_lambda_function.py` | 22 ca kiểm thử đơn vị (10 ca bản cơ bản, 12 ca phần mở rộng), chạy trên máy, không cần tài khoản AWS |
+| `backend/test_lambda_function.py` | 23 ca kiểm thử đơn vị (10 ca bản cơ bản, 13 ca phần mở rộng), chạy trên máy, không cần tài khoản AWS |
 | `backend/kb_sync_function.py` | Lambda `rag-kb-sync` (mở rộng): nhận sự kiện S3, tự chạy `StartIngestionJob` khi tài liệu đổi |
 | `backend/test_kb_sync_function.py` | 3 ca kiểm thử đơn vị cho `rag-kb-sync` |
 | `backend/events/*.json` | Test event dán vào tab **Test** của console Lambda |
@@ -28,7 +28,7 @@ Phần mở rộng (mục 5.9) thêm Amazon Cognito, Amazon DynamoDB, Amazon Bed
 
 1. **Lambda**: tạo function `rag-query-handler`, runtime Python 3.13, kiến trúc arm64, 512 MB, timeout 25 giây.
    Dán nội dung `backend/lambda_function.py` vào `lambda_function.py` trên console rồi bấm **Deploy**.
-2. **Biến môi trường**: `KB_ID` = ID Knowledge Base; `MODEL_ARN` = `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0`; `MAX_RESULTS` = `5`.
+2. **Biến môi trường**: `KB_ID` = ID Knowledge Base; `MODEL_ARN` = `arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0`; `MAX_RESULTS` = `10` (ban đầu dùng 5, xem mục 5.8 của Workshop).
 3. **Quyền**: thêm inline policy từ `backend/iam-policy.json` vào execution role của Lambda.
 4. **Thử trên console**: tab **Test**, dán `backend/events/ask-ok.json`, bấm **Test**, kết quả phải có `statusCode: 200`.
 5. **HTTP API**: route `POST /ask` tích hợp Lambda; bật CORS; throttling rate 5, burst 10.
