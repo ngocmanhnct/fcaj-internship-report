@@ -13,7 +13,7 @@ pre: " <b> 3.2. </b> "
 
 ### Summary
 
-[To add: a 3–5 sentence summary of the post, in your own words]
+The post covers two problems hit while hosting a static web front end from a private S3 bucket behind Amazon CloudFront with Origin Access Control (OAC), both reproduced in CloudShell. First, after a file was overwritten, CloudFront still served the old version (`x-cache: Hit`), because the CachingOptimized cache policy keeps files for up to 24 hours when they have no `Cache-Control` header. The post shows how to create an invalidation (the first 1,000 paths each month are free) and recommends versioned file names for the long term, noting that adding `?v=2` to a link does not help because this policy leaves query strings out of the cache key. Second, a missing file returned 403 AccessDenied instead of 404, because S3 returns 404 only to callers with `s3:ListBucket`, while CloudFront is granted only `s3:GetObject`. The post gives the two fixes from the AWS documentation, granting `s3:ListBucket` (while keeping a default root object) or a custom error response (which applies to the whole distribution), and ends with a `curl` command that shows a file's status code and cache state.
 
 ### Screenshot
 
