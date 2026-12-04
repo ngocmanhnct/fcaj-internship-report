@@ -1,48 +1,37 @@
 ---
 title: "Week 10 Worklog"
+date: 2026-12-03
 weight: 10
 chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
 {{% notice info %}}
-Plan for the week of 14/12–20/12/2026. When the week ends I update the sections below with what I actually did and the real results.
+Current week (3/12–9/12/2026). This status is updated through 4/12; remaining work will be recorded when complete.
 {{% /notice %}}
 
-### Week 10 objectives
+### Week 10 (3/12–9/12/2026)
 
-- Post Blog 3; reach 10 office sessions and 3 events.
-- Finish the report and submit the Workshop link and the FCAJ Submission before the 20/12/2026 deadline.
+### Objectives
 
-### Planned tasks
+- Review evidence and finish the Workshop content after system testing.
+- Prepare the demo video, Blog 3 and actual cost figures.
 
-- 3 office sessions (reaching session 10).
-- Post Blog 3 in the AWS Study Group and update section 3.3.
-- Take the actual cost screenshot in Billing or Cost Explorer for section 5.10.
-- Review the whole bilingual report: links, screenshots, figures.
-- Write the Self-evaluation (8 criteria) and Sharing and Feedback.
-- Submit the Workshop link on the FCAJ Portal.
-- Submit `summary.md` and `architecture.xml` on FCAJ Submission.
-- Attend Event 3 if one is scheduled this week.
-- Check the submission status.
-- If the submission is rejected: fix it based on the feedback and resubmit before the 20/12 deadline.
+### Work completed
 
-### Target results
+- Organized test results, evidence screenshots and recorded technical limitations.
+- Checked the bilingual report against the current architecture and configuration.
+- Reviewed the remaining items before completion: demo video, Blog 3, actual cost screenshot and submission materials.
 
-- 3/3 blogs, 10/10 office sessions, 3/3 events.
-- The report has every required part; only the Billing screenshot after clean-up remains in the Workshop.
-- The Workshop link and the FCAJ Submission are in before 20/12, and the submission is approved.
+### Status through 4/12
 
-### Risks and how to handle them
+- Test results, the security extension and Blogs 1–2 are recorded in the previous week's worklog.
+- The worklog now has a 12-week timeline; office dates are left for later.
+- The demo video, Blog 3 and actual cost screenshot remain as next tasks.
 
-- A rejection close to the deadline: submit from 17/12 to leave time for fixes.
-- No Event 3 scheduled yet: watch the Portal notifications and the private group, and register as soon as a link is posted.
+### Learning resources
 
-### References
-
-- [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj/)
-- [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html)
-- [Report content](https://hcm-rules.awsfcaj.com/project/content)
-- [Submitting the Workshop](https://hcm-rules.awsfcaj.com/instructions/workshop)
-- [FCAJ Submission](https://hcm-rules.awsfcaj.com/instructions/fcaj-submission)
-- [Attendance rules](https://hcm-rules.awsfcaj.com/regulations/diligence)
+- [Monitoring serverless applications with CloudWatch 000085](https://000085.awsfcaj.com/)
+- [CloudWatch 000008](https://000008.awsfcaj.com/)
+- [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html)
+- [AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)

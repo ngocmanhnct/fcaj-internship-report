@@ -1,39 +1,41 @@
 ---
 title: "Week 12 Worklog"
+date: 2026-12-17
 weight: 12
 chapter: false
 pre: " <b> 1.12. </b> "
 ---
 
 {{% notice info %}}
-Plan for the week of 28/12/2026–3/1/2027. When the week ends I update the sections below with what I actually did and the real results.
+Plan for 17/12–23/12/2026. The FCAJ deadline is 20/12; update submission status and completed tasks at the end of the week.
 {{% /notice %}}
 
-### Week 12 objectives
+### Week 12 (17/12–23/12/2026)
 
-- Collect the stamped documents.
-- Wrap up the internship, which ends on 01/01/2027.
+### Objectives
 
-### Planned tasks
+- Complete and submit the Workshop and FCAJ Submission before 20/12/2026.
+- Track approval and prepare the internship close-out steps.
 
-- Check Billing and AWS Budgets for any new charges after clean-up.
-- Collect the documents at the office once the stamp request shows Stamped.
-- Update the week 11 and 12 worklog and review the report one last time.
-- Write a wrap-up: the AWS knowledge gained, lessons from building the system, and next steps for the project.
+### Planned work
+
+- Publish Blog 3 and update its report page.
+- Review the Workshop link, demo video, Proposal, architecture, evidence and bilingual report.
+- Submit the Workshop link on the Portal and submit summary.md with architecture.xml.
+- Track review status; revise and resubmit if feedback is received.
+- After approval, clean up AWS resources using the checklist and review Billing/Budgets.
+- Add office dates, stamp status and missing Event information when those records are available.
 
 ### Target results
 
-- No Workshop charges on the account.
-- Stamped documents collected.
-- A 12-week worklog that matches what happened, a complete report and an internship wrap-up.
+- Complete the required deliverables and submit them before the deadline.
+- Have a cleanup and cost-monitoring plan for after the Workshop.
+- Complete 12 weeks of worklog; add office dates and Event details from the actual records.
 
-### Risks and how to handle them
+### Learning resources
 
-- Office hours around the new year may change: ask the admins when the documents can be collected.
-
-### References
-
-- [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
-- [Stamp request](https://hcm-rules.awsfcaj.com/instructions/stamp)
-- [Report content](https://hcm-rules.awsfcaj.com/project/content)
-- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [Manage costs with AWS Budgets 000007](https://000007.awsfcaj.com/)
+- [AWS CLI and resource cleanup 000011](https://000011.awsfcaj.com/)
+- [Workshop section 5.11: resource cleanup](../../5-workshop/5.11-cleanup/)
+- [Submit the Workshop](https://hcm-rules.awsfcaj.com/instructions/workshop)
+- [FCAJ Submission](https://hcm-rules.awsfcaj.com/instructions/fcaj-submission)

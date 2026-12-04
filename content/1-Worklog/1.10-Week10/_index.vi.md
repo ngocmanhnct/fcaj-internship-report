@@ -1,48 +1,37 @@
 ---
 title: "Worklog Tuần 10"
+date: 2026-12-03
 weight: 10
 chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
 {{% notice info %}}
-Kế hoạch cho tuần 14/12–20/12/2026. Khi tuần kết thúc, mình cập nhật các mục bên dưới thành việc đã làm và kết quả thật.
+Tuần hiện tại (3/12–9/12/2026). Tình hình dưới đây được cập nhật đến 4/12; phần việc còn lại sẽ ghi thành kết quả khi hoàn tất.
 {{% /notice %}}
 
-### Mục tiêu tuần 10
+### Tuần 10 (3/12–9/12/2026)
 
-- Đăng Blog 3; đủ 10 buổi lên văn phòng và 3 event.
-- Hoàn thiện báo cáo, nộp Workshop link và FCAJ Submission trước hạn 20/12/2026.
+### Mục tiêu
 
-### Công việc dự kiến
+- Rà soát bằng chứng và hoàn thiện nội dung Workshop sau đợt kiểm thử.
+- Chuẩn bị video demo, Blog 3 và số liệu chi phí thực tế.
 
-- Lên văn phòng 3 buổi (đến buổi thứ 10).
-- Đăng Blog 3 lên nhóm AWS Study Group, cập nhật mục 3.3.
-- Chụp chi phí thực tế trong Billing hoặc Cost Explorer cho mục 5.10.
-- Rà soát toàn bộ báo cáo song ngữ: link, ảnh, số liệu.
-- Viết phần Tự đánh giá (8 tiêu chí) và Sharing and Feedback.
-- Nộp Workshop link trên FCAJ Portal.
-- Nộp `summary.md` và `architecture.xml` trên FCAJ Submission.
-- Tham gia Event 3 nếu có lịch trong tuần.
-- Theo dõi trạng thái bài nộp.
-- Nếu bài bị Reject: sửa theo feedback và nộp lại trước hạn 20/12.
+### Công việc trong tuần
 
-### Kết quả cần đạt
+- Tổng hợp kết quả kiểm thử, ảnh minh chứng và các giới hạn kỹ thuật đã ghi nhận.
+- Đối chiếu nội dung song ngữ của báo cáo với kiến trúc và cấu hình hiện tại.
+- Rà soát các mục còn thiếu trước khi hoàn thiện: video demo, Blog 3, ảnh chi phí thực tế và hồ sơ nộp.
 
-- Đủ 3/3 blog, 10/10 buổi lên văn phòng, 3/3 event.
-- Báo cáo có đủ các phần bắt buộc; bài Workshop chỉ còn chờ ảnh Billing sau dọn dẹp.
-- Đã nộp Workshop link và FCAJ Submission trước hạn 20/12, bài nộp được duyệt.
+### Tình hình đến 4/12
 
-### Rủi ro và cách xử lý
+- Các kết quả kiểm thử, phần mở rộng bảo mật và Blog 1–2 đã được đưa vào worklog theo đúng mốc tuần trước.
+- Worklog đã có lộ trình 12 tuần; ngày lên văn phòng để trống chờ bổ sung.
+- Video demo, Blog 3 và ảnh chi phí thực tế là các đầu việc tiếp theo.
 
-- Bài bị Reject sát hạn: nộp từ 17/12 để còn thời gian sửa theo feedback.
-- Chưa có lịch Event 3: theo dõi Notifications trên Portal và nhóm riêng, đăng ký ngay khi có link.
+### Tài liệu học tập
 
-### Tài liệu tham khảo
-
-- [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj/)
-- [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html)
-- [Nội dung báo cáo](https://hcm-rules.awsfcaj.com/project/content)
-- [Nộp Workshop](https://hcm-rules.awsfcaj.com/instructions/workshop)
-- [Nộp FCAJ Submission](https://hcm-rules.awsfcaj.com/instructions/fcaj-submission)
-- [Quy định chuyên cần](https://hcm-rules.awsfcaj.com/regulations/diligence)
+- [Giám sát ứng dụng serverless với CloudWatch 000085](https://000085.awsfcaj.com/)
+- [CloudWatch 000008](https://000008.awsfcaj.com/)
+- [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html)
+- [AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)

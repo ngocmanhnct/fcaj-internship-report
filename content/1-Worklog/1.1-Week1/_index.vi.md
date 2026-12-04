@@ -1,58 +1,32 @@
 ---
 title: "Worklog Tuần 1"
-date: 2026-10-12
+date: 2026-10-01
 weight: 1
 chapter: false
 pre: " <b> 1.1. </b> "
 ---
 
-### Mục tiêu tuần 1
+### Tuần 1 (1/10–7/10/2026)
 
-- Nắm quy định và tiêu chí đánh giá của chương trình FCAJ.
-- Chọn đề tài Workshop cá nhân.
-- Tạo tài khoản AWS an toàn (Budgets, MFA) và bắt đầu học nền tảng IAM.
+### Mục tiêu
+
+- Nắm các yêu cầu chính của kỳ thực tập FCAJ và Workshop cá nhân.
+- Bắt đầu lộ trình học AWS căn bản và lập kế hoạch cho 12 tuần.
 
 ### Công việc trong tuần
 
-- Đọc nội quy, quy định Workshop, tiêu chí chấm điểm và quy định chuyên cần của FCAJ.
-- Tìm hiểu danh mục lab trên First Cloud Journey.
-- So sánh 3 hướng đề tài (xử lý đơn hàng serverless, hệ thống giám sát, trợ lý hỏi đáp tài liệu).
-- Tìm hiểu chi phí vector store cho Amazon Bedrock Knowledge Bases (OpenSearch Serverless và Amazon S3 Vectors).
-- Lập lộ trình học các lab nền tảng.
-- Tạo tài khoản AWS theo hình thức đăng ký mới (AWS Builder ID, quản lý theo project).
-- Xử lý lỗi project mặc định ở trạng thái "Closed": tạo project mới trong AWS Settings.
-- Tạo AWS Budget theo dõi mức tiêu credit hằng tháng.
-- Lab 000002 (IAM): tìm hiểu IAM User, Group, Role, Policy và cấu trúc policy JSON (Effect, Action, Resource).
-- Lab 000057 (S3 Static Website): tạo S3 bucket, bật Static website hosting, cấp quyền đọc công khai bằng bucket policy; sau đó khóa bucket về private và phân phối qua Amazon CloudFront với Origin Access Control (OAC).
-- Dựng website báo cáo thực tập: fork template FCAJ, cài Hugo v0.134.3, chạy thử local, điền thông tin sinh viên và worklog tuần 1.
+- Đọc nội quy chương trình, tiêu chí Workshop, báo cáo và các đầu việc cần hoàn thành.
+- Mở First Cloud Journey, xem các nhóm lab nền tảng và chọn thứ tự học phù hợp.
+- Lập danh sách yêu cầu cần theo dõi: buổi văn phòng, sự kiện, blog, Workshop và báo cáo song ngữ. Ngày văn phòng sẽ được bổ sung riêng.
 
-### Kết quả đạt được tuần 1
+### Kết quả đạt được
 
-- Nắm được các yêu cầu bắt buộc: 10 buổi lên văn phòng, 3 event, 3 blog, Workshop cá nhân, báo cáo song ngữ.
-- Chốt đề tài: **Trợ lý hỏi đáp tài liệu nội bộ doanh nghiệp trên AWS** (S3, Bedrock Knowledge Bases, S3 Vectors, Lambda, API Gateway, Cognito, DynamoDB, CloudWatch).
-- Chọn S3 Vectors thay cho OpenSearch Serverless để tránh chi phí nền cố định.
-- Tài khoản hoạt động ở gói Free (credit $100, 6 tháng), Region cố định Asia Pacific (Sydney) `ap-southeast-2`.
-- Phát hiện tài khoản kiểu mới không hỗ trợ IAM user đăng nhập console nên không làm được phần Switch Role của lab; thay bằng bài thực hành tạo policy `lab02-ReadCompanyDocs` (chỉ `s3:GetObject`) và role `lab02-LambdaReadDocsRole` cho Lambda.
-- Hiểu hai mặt của một role: trust policy (ai được đội role) và permission policy (role được làm gì).
-- Đã dọn dẹp role và policy sau lab.
-- Host thành công website tĩnh trên S3 (website endpoint, có index và error document).
-- Phân phối website qua CloudFront bằng HTTPS, bucket giữ private; chỉ distribution CloudFront được đọc object nhờ OAC và bucket policy có điều kiện `AWS:SourceArn`.
-- Đã dọn dẹp: tắt và xóa CloudFront distribution, xóa OAC, làm trống và xóa S3 bucket.
-- Website báo cáo chạy được trên máy (localhost:1313), song ngữ Việt/Anh.
+- Có checklist yêu cầu FCAJ và lộ trình học AWS ban đầu.
+- Xác định các chủ đề nền tảng cần học trước khi chọn kiến trúc Workshop.
 
-### Khó khăn và cách giải quyết
+### Tài liệu học tập
 
-- Project mặc định sau khi đăng ký ở trạng thái "Closed", console báo "This project is currently inaccessible". Cách giải quyết: kiểm tra trong AWS Settings, tạo project mới.
-- Tài khoản đăng ký theo hình thức mới không hỗ trợ IAM user đăng nhập console, nên lab IAM (phần Switch Role) không làm theo hướng dẫn gốc được. Cách giải quyết: đối chiếu tài liệu AWS, chuyển sang bài thực hành tạo policy và role cho dịch vụ Lambda, vẫn bao quát cùng khái niệm.
-
-### Tài liệu tham khảo
-
-- [Quy định Workshop](https://hcm-rules.awsfcaj.com/3-project/)
-- [Tiêu chí chấm](https://hcm-rules.awsfcaj.com/5-scoring/)
-- [First Cloud Journey](https://cloudjourney.awsstudygroup.com/)
-- [S3 Vectors GA](https://aws.amazon.com/blogs/aws/amazon-s3-vectors-now-generally-available-with-increased-scale-and-performance)
-- [Sign up for AWS (new)](https://docs.aws.amazon.com/accounts/latest/reference/sign-in-new.html)
-- [Compare sign-up options](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)
-- [Lab 000002 – IAM](https://000002.awsstudygroup.com)
-- [Lab 000057 – S3 Static Website](https://000057.awsstudygroup.com)
-- [FCAJ workshop template](https://github.com/thienluhoan/fcj-workshop-template)
+- [First Cloud Journey](https://cloudjourney.awsfcaj.com/)
+- [Tạo tài khoản AWS](https://000001.awsfcaj.com/)
+- [Quản lý chi phí với AWS Budgets](https://000007.awsfcaj.com/)
+- [Yêu cầu Workshop FCAJ](https://hcm-rules.awsfcaj.com/project/requirement)

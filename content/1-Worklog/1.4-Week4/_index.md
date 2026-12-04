@@ -1,11 +1,33 @@
 ---
 title: "Week 4 Worklog"
-date: 2026-11-02
+date: 2026-10-22
 weight: 4
 chapter: false
 pre: " <b> 1.4. </b> "
 ---
 
-### Week 4 (2/11–8/11/2026)
+### Week 4 (22/10–28/10/2026)
 
-I did no internship work this week: no office session, no event, and no labs or other activity in the AWS account.
+### Objectives
+
+- Review Workshop requirements and identify practical user scenarios.
+- Continue learning about AWS storage, content delivery and monitoring.
+
+### Work completed
+
+- Reviewed FCAJ Workshop deliverables and scoring criteria.
+- Identified the user group and common questions about leave, travel expenses, IT and onboarding.
+- Participated in FCAJ Event 1 on 24/10; event details will be added separately in the Event section.
+- Studied CloudWatch metrics, logs, alarms and dashboards.
+
+### Results
+
+- Prepared a problem statement and a set of scenarios for the assistant.
+- Set the answer requirements: Vietnamese, sources and a clear response when information is missing.
+- Recorded the metrics to monitor during deployment.
+
+### Learning resources
+
+- [Workshop requirements](https://hcm-rules.awsfcaj.com/project/requirement)
+- [CloudWatch Lab 000008](https://000008.awsfcaj.com/)
+- [CloudWatch Logs Insights and alarms](https://000008.awsfcaj.com/)

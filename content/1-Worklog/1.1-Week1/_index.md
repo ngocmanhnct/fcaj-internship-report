@@ -1,58 +1,32 @@
 ---
 title: "Week 1 Worklog"
-date: 2026-10-12
+date: 2026-10-01
 weight: 1
 chapter: false
 pre: " <b> 1.1. </b> "
 ---
 
-### Week 1 objectives
+### Week 1 (1/10–7/10/2026)
 
-- Understand the FCAJ program rules and evaluation criteria.
-- Choose the individual Workshop topic.
-- Set up a secure AWS account (Budgets, MFA) and start learning IAM fundamentals.
+### Objectives
 
-### Tasks this week
+- Understand the FCAJ internship and individual Workshop requirements.
+- Start the AWS fundamentals learning path and plan the 12-week schedule.
 
-- Read the FCAJ office rules, Workshop requirements, scoring criteria and attendance policy.
-- Reviewed the First Cloud Journey lab catalog.
-- Compared three topic options (serverless order processing, monitoring system, document Q&A assistant).
-- Researched vector store costs for Amazon Bedrock Knowledge Bases (OpenSearch Serverless vs. Amazon S3 Vectors).
-- Planned the foundational lab learning path.
-- Created an AWS account through the new sign-up experience (AWS Builder ID, project-based).
-- Resolved the default project being in "Closed" status by creating a new project in AWS Settings.
-- Created an AWS Budget to track monthly credit usage.
-- Lab 000002 (IAM): studied IAM users, groups, roles, policies and the policy JSON structure (Effect, Action, Resource).
-- Lab 000057 (S3 Static Website): created an S3 bucket, enabled Static website hosting and granted public read access with a bucket policy; then made the bucket private again and served the site through Amazon CloudFront with Origin Access Control (OAC).
-- Set up the internship report website: forked the FCAJ template, installed Hugo v0.134.3, ran it locally, and filled in student information and the week 1 worklog.
+### Work completed
 
-### Week 1 achievements
+- Read the programme rules, Workshop criteria, report requirements and required deliverables.
+- Opened First Cloud Journey, reviewed its foundational labs and chose a learning order.
+- Made a checklist for office attendance, events, blogs, the Workshop and the bilingual report. Office dates will be added separately.
 
-- Identified mandatory requirements: 10 office sessions, 3 events, 3 blog posts, an individual Workshop and a bilingual report.
-- Selected topic: **Internal Document Q&A Assistant on AWS** (S3, Bedrock Knowledge Bases, S3 Vectors, Lambda, API Gateway, Cognito, DynamoDB, CloudWatch).
-- Chose S3 Vectors over OpenSearch Serverless to avoid fixed baseline costs.
-- Account runs on the Free plan ($100 credits, 6 months) in the fixed Region Asia Pacific (Sydney) `ap-southeast-2`.
-- Found that the new account type does not support console sign-in for IAM users, so the lab's Switch Role section could not be completed; replaced it with an exercise creating the policy `lab02-ReadCompanyDocs` (only `s3:GetObject`) and the Lambda role `lab02-LambdaReadDocsRole`.
-- Understood the two sides of a role: the trust policy (who can assume it) and the permission policy (what it can do).
-- Cleaned up the role and policy after the lab.
-- Successfully hosted a static website on S3 (website endpoint with index and error documents).
-- Served the website over HTTPS through CloudFront while keeping the bucket private; only the CloudFront distribution can read objects, via OAC and a bucket policy with an `AWS:SourceArn` condition.
-- Cleaned up: disabled and deleted the CloudFront distribution, deleted the OAC, emptied and deleted the S3 bucket.
-- Report website runs locally (localhost:1313) in both Vietnamese and English.
+### Results
 
-### Challenges and solutions
+- Prepared an FCAJ requirements checklist and an initial AWS learning plan.
+- Identified the fundamentals to study before choosing the Workshop architecture.
 
-- The default project created at sign-up was in "Closed" status and the console showed "This project is currently inaccessible". Solution: checked AWS Settings and created a new project.
-- The new sign-up experience does not support console sign-in for IAM users, so the IAM lab's Switch Role section could not be followed as written. Solution: checked the AWS documentation and switched to an exercise creating a policy and a role for the Lambda service, covering the same concepts.
+### Learning resources
 
-### References
-
-- [Workshop rules](https://hcm-rules.awsfcaj.com/3-project/)
-- [Scoring criteria](https://hcm-rules.awsfcaj.com/5-scoring/)
-- [First Cloud Journey](https://cloudjourney.awsstudygroup.com/)
-- [S3 Vectors GA](https://aws.amazon.com/blogs/aws/amazon-s3-vectors-now-generally-available-with-increased-scale-and-performance)
-- [Sign up for AWS (new)](https://docs.aws.amazon.com/accounts/latest/reference/sign-in-new.html)
-- [Compare sign-up options](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)
-- [Lab 000002 – IAM](https://000002.awsstudygroup.com)
-- [Lab 000057 – S3 Static Website](https://000057.awsstudygroup.com)
-- [FCAJ workshop template](https://github.com/thienluhoan/fcj-workshop-template)
+- [First Cloud Journey](https://cloudjourney.awsfcaj.com/)
+- [Create an AWS account](https://000001.awsfcaj.com/)
+- [Manage costs with AWS Budgets](https://000007.awsfcaj.com/)
+- [FCAJ Workshop requirements](https://hcm-rules.awsfcaj.com/project/requirement)

@@ -1,29 +1,36 @@
 ---
 title: "Week 2 Worklog"
-date: 2026-10-19
+date: 2026-10-08
 weight: 2
 chapter: false
 pre: " <b> 1.2. </b> "
 ---
 
-### Week 2 objectives
+### Week 2 (8/10–14/10/2026)
 
-- Attend the second office session.
-- Attend the program's first event.
+### Objectives
 
-### Tasks this week
+- Set up a secure AWS account and cost monitoring.
+- Explore possible Workshop topics.
 
-- Office session (session 2).
-- Signed in to the AWS console and reviewed the IAM dashboard and the roles in the account.
-- Attended Event 1 of the program.
+### Work completed
 
-### Week 2 achievements
+- Created an AWS account using the new sign-up flow and set up a project for resource management.
+- Resolved the default project showing Closed by creating a new project in AWS Settings.
+- Created an AWS Budget to monitor credit usage.
+- Compared serverless project ideas and document assistants; reviewed vector store costs.
 
-- Completed the second office session.
-- 1 of 3 events done; details on the Event 1 page.
+### Results
 
-### References
+- The AWS account was active in a new project with a Budget in place.
+- Selected an internal document assistant as the Workshop topic and continued to define its scope.
 
-- [Attendance rules](https://hcm-rules.awsfcaj.com/regulations/diligence)
-- [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html)
-- [Event 1](../../4-eventparticipated/4.1-event1/)
+### Challenge and response
+
+- The default project was inaccessible. Created a new project in AWS Settings and continued setup.
+
+### Learning resources
+
+- [Create an AWS account](https://000001.awsfcaj.com/)
+- [Manage costs with AWS Budgets](https://000007.awsfcaj.com/)
+- [Compare AWS sign-up options](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)

@@ -1,29 +1,36 @@
 ---
 title: "Worklog Tuần 2"
-date: 2026-10-19
+date: 2026-10-08
 weight: 2
 chapter: false
 pre: " <b> 1.2. </b> "
 ---
 
-### Mục tiêu tuần 2
+### Tuần 2 (8/10–14/10/2026)
 
-- Lên văn phòng buổi thứ 2.
-- Tham gia sự kiện đầu tiên của chương trình.
+### Mục tiêu
+
+- Chuẩn bị tài khoản AWS an toàn và quản lý chi phí.
+- Làm quen với các hướng đề tài cho Workshop.
 
 ### Công việc trong tuần
 
-- Lên văn phòng (buổi 2).
-- Đăng nhập AWS console, xem lại IAM dashboard và các role trong tài khoản.
-- Tham gia Event 1 của chương trình.
+- Tạo tài khoản AWS theo hình thức đăng ký mới và thiết lập project để quản lý tài nguyên.
+- Xử lý project mặc định ở trạng thái Closed bằng cách tạo project mới trong AWS Settings.
+- Tạo AWS Budget để theo dõi mức sử dụng credit.
+- So sánh các hướng đề tài serverless và trợ lý hỏi đáp tài liệu; tìm hiểu chi phí vector store.
 
-### Kết quả đạt được tuần 2
+### Kết quả đạt được
 
-- Hoàn thành buổi lên văn phòng thứ 2.
-- Hoàn thành 1/3 sự kiện; nội dung chi tiết ở trang Event 1.
+- Tài khoản AWS hoạt động trong project mới và có Budget theo dõi chi phí.
+- Chọn hướng trợ lý hỏi đáp tài liệu nội bộ làm đề tài Workshop; tiếp tục xác định phạm vi ở tuần sau.
 
-### Tài liệu tham khảo
+### Khó khăn và cách giải quyết
 
-- [Quy định chuyên cần](https://hcm-rules.awsfcaj.com/regulations/diligence)
-- [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html)
-- [Event 1](../../4-eventparticipated/4.1-event1/)
+- Project mặc định không truy cập được. Tạo project mới trong AWS Settings rồi tiếp tục cấu hình.
+
+### Tài liệu học tập
+
+- [Tạo tài khoản AWS](https://000001.awsfcaj.com/)
+- [Quản lý chi phí với AWS Budgets](https://000007.awsfcaj.com/)
+- [So sánh các cách đăng ký AWS](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)

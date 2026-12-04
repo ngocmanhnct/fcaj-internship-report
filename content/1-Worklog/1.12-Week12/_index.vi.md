@@ -1,39 +1,41 @@
 ---
 title: "Worklog Tuần 12"
+date: 2026-12-17
 weight: 12
 chapter: false
 pre: " <b> 1.12. </b> "
 ---
 
 {{% notice info %}}
-Kế hoạch cho tuần 28/12/2026–3/1/2027. Khi tuần kết thúc, mình cập nhật các mục bên dưới thành việc đã làm và kết quả thật.
+Kế hoạch cho tuần 17/12–23/12/2026. Hạn nộp FCAJ là 20/12; cập nhật trạng thái và việc hoàn tất vào cuối tuần.
 {{% /notice %}}
 
-### Mục tiêu tuần 12
+### Tuần 12 (17/12–23/12/2026)
 
-- Nhận giấy tờ đã đóng mộc.
-- Tổng kết kỳ thực tập, kết thúc ngày 01/01/2027.
+### Mục tiêu
+
+- Hoàn thiện và nộp Workshop cùng FCAJ Submission trước hạn 20/12/2026.
+- Theo dõi xác nhận nộp và chuẩn bị các bước chốt kỳ thực tập.
 
 ### Công việc dự kiến
 
-- Lên văn phòng nhận giấy tờ khi Yêu cầu mộc ở trạng thái Stamped.
-- Kiểm tra Billing và AWS Budgets không còn chi phí phát sinh mới sau dọn dẹp.
-- Cập nhật worklog tuần 11 và 12, rà soát báo cáo lần cuối.
-- Viết tổng kết: kiến thức AWS đã học, bài học khi triển khai, hướng phát triển tiếp của dự án.
+- Đăng Blog 3 và cập nhật trang blog.
+- Rà soát link Workshop, video demo, Proposal, kiến trúc, ảnh minh chứng và báo cáo song ngữ.
+- Nộp link Workshop trên Portal và nộp summary.md cùng architecture.xml.
+- Theo dõi trạng thái duyệt; sửa và nộp lại nếu nhận được góp ý.
+- Sau khi nội dung được chấp nhận, dọn tài nguyên AWS theo checklist và kiểm tra Billing/Budgets.
+- Cập nhật phần nhận mộc, ngày lên văn phòng và các thông tin Event còn thiếu sau khi có dữ liệu.
 
 ### Kết quả cần đạt
 
-- Tài khoản không còn chi phí của Workshop.
-- Nhận được giấy tờ đã đóng mộc.
-- Worklog 12 tuần khớp với thực tế, báo cáo hoàn chỉnh, có bản tổng kết kỳ thực tập.
+- Hoàn tất các đầu mục bắt buộc và nộp trước hạn.
+- Có kế hoạch dọn dẹp tài nguyên và theo dõi chi phí sau khi kết thúc Workshop.
+- Worklog đủ 12 tuần; các ngày văn phòng và thông tin Event được bổ sung theo hồ sơ thực tế.
 
-### Rủi ro và cách xử lý
+### Tài liệu học tập
 
-- Lịch văn phòng dịp cuối năm có thể thay đổi: hỏi admin thời gian nhận giấy tờ trước.
-
-### Tài liệu tham khảo
-
-- [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
-- [Yêu cầu mộc](https://hcm-rules.awsfcaj.com/instructions/stamp)
-- [Nội dung báo cáo](https://hcm-rules.awsfcaj.com/project/content)
-- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [Quản lý chi phí với AWS Budgets 000007](https://000007.awsfcaj.com/)
+- [AWS CLI và dọn tài nguyên 000011](https://000011.awsfcaj.com/)
+- [Workshop mục 5.11: dọn dẹp tài nguyên](../../5-workshop/5.11-cleanup/)
+- [Hướng dẫn nộp Workshop](https://hcm-rules.awsfcaj.com/instructions/workshop)
+- [FCAJ Submission](https://hcm-rules.awsfcaj.com/instructions/fcaj-submission)

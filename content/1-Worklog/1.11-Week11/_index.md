@@ -1,39 +1,39 @@
 ---
 title: "Week 11 Worklog"
+date: 2026-12-10
 weight: 11
 chapter: false
 pre: " <b> 1.11. </b> "
 ---
 
 {{% notice info %}}
-Plan for the week of 21/12–27/12/2026. When the week ends I update the sections below with what I actually did and the real results.
+Plan for 10/12–16/12/2026. Update this page with actual results at the end of the week.
 {{% /notice %}}
 
-### Week 11 objectives
+### Week 11 (10/12–16/12/2026)
 
-- Complete the internship stamp procedure.
-- Clean up the Workshop's AWS resources after the submission is approved.
+### Objectives
 
-### Planned tasks
+- Finish the demo video and Blog 3.
+- Review Workshop quality and actual costs.
 
-- Check the Workshop and stamp request status on the Portal. Once the stamp request is Approved: print the documents and hand them in at the office.
-- Clean up every resource following section 5.11, deleting AWS WAF first because it is billed by the hour.
-- Take the Billing screenshot after clean-up and update section 5.11.
-- Update the week 9 and 10 worklog with what was actually done.
+### Planned work
+
+- Record a 3–5 minute demo showing answers with sources, both roles, a Guardrails case and a document update.
+- Finish Blog 3 about S3 Vectors and measured results.
+- Review Cost Explorer/Billing and capture the Workshop cost evidence.
+- Check screenshots, links, architecture, test cases and bilingual content.
+- Complete the self-evaluation and feedback sections if still missing.
 
 ### Target results
 
-- Documents handed in for stamping.
-- No billable Workshop resources left; section 5.11 has the Billing screenshot and the Workshop has no placeholders left.
-- The week 9 and 10 worklog matches what was done.
+- A demo video link and final Blog 3 draft ready to publish.
+- Cost evidence and screenshots added to the Workshop.
+- A final checklist of remaining FCAJ submissions.
 
-### Risks and how to handle them
+### Learning resources
 
-- A billable resource left behind: rerun the checks in section 5.11 and look at Billing again a few days later.
-
-### References
-
-- [Stamp request](https://hcm-rules.awsfcaj.com/instructions/stamp)
-- [Workshop section 5.11](../../5-workshop/5.11-cleanup/)
-- [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html)
-- [Report content](https://hcm-rules.awsfcaj.com/project/content)
+- [Monitoring serverless apps with CloudWatch 000085](https://000085.awsfcaj.com/)
+- [CloudWatch 000008](https://000008.awsfcaj.com/)
+- [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html)
+- [Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)

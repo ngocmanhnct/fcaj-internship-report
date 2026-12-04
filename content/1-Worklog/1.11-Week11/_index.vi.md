@@ -1,39 +1,39 @@
 ---
 title: "Worklog Tuần 11"
+date: 2026-12-10
 weight: 11
 chapter: false
 pre: " <b> 1.11. </b> "
 ---
 
 {{% notice info %}}
-Kế hoạch cho tuần 21/12–27/12/2026. Khi tuần kết thúc, mình cập nhật các mục bên dưới thành việc đã làm và kết quả thật.
+Kế hoạch cho tuần 10/12–16/12/2026. Cập nhật thành kết quả thực tế khi tuần kết thúc.
 {{% /notice %}}
 
-### Mục tiêu tuần 11
+### Tuần 11 (10/12–16/12/2026)
 
-- Hoàn tất thủ tục nhận mộc thực tập.
-- Dọn dẹp tài nguyên AWS của Workshop sau khi bài được duyệt.
+### Mục tiêu
+
+- Hoàn thiện video demo và Blog 3.
+- Rà soát chất lượng Workshop và chi phí thực tế.
 
 ### Công việc dự kiến
 
-- Kiểm tra trạng thái Workshop và Yêu cầu mộc trên Portal. Khi Yêu cầu mộc ở trạng thái Approved: in giấy tờ, mang lên văn phòng nộp.
-- Dọn dẹp toàn bộ tài nguyên theo mục 5.11, xóa AWS WAF trước vì tính phí cố định theo giờ.
-- Chụp trang Billing sau dọn dẹp, cập nhật mục 5.11.
-- Cập nhật worklog tuần 9 và 10 theo việc đã làm.
+- Quay video demo 3–5 phút, thể hiện câu trả lời có nguồn, hai vai trò, một ca Guardrails và cập nhật tài liệu.
+- Hoàn thiện bản nháp Blog 3 về S3 Vectors và số liệu thực tế.
+- Xem Cost Explorer/Billing, chụp số liệu cho mục chi phí của Workshop.
+- Rà soát ảnh, đường dẫn, kiến trúc, test cases và nội dung song ngữ.
+- Hoàn thiện các mục tự đánh giá và feedback nếu còn thiếu.
 
 ### Kết quả cần đạt
 
-- Giấy tờ đã nộp để đóng mộc.
-- Không còn tài nguyên tính phí của Workshop; mục 5.11 có ảnh Billing, bài Workshop không còn chỗ chờ bổ sung.
-- Worklog tuần 9 và 10 khớp với việc đã làm.
+- Có link video demo và bản cuối Blog 3 sẵn sàng đăng.
+- Các minh chứng và số liệu chi phí được bổ sung vào Workshop.
+- Danh sách việc còn lại trước hạn nộp FCAJ được chốt.
 
-### Rủi ro và cách xử lý
+### Tài liệu học tập
 
-- Còn sót tài nguyên tính phí: chạy lại các lệnh kiểm tra trong mục 5.11 và xem lại Billing sau vài ngày.
-
-### Tài liệu tham khảo
-
-- [Yêu cầu mộc](https://hcm-rules.awsfcaj.com/instructions/stamp)
-- [Workshop mục 5.11](../../5-workshop/5.11-cleanup/)
-- [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html)
-- [Nội dung báo cáo](https://hcm-rules.awsfcaj.com/project/content)
+- [CloudWatch và giám sát ứng dụng serverless 000085](https://000085.awsfcaj.com/)
+- [CloudWatch 000008](https://000008.awsfcaj.com/)
+- [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html)
+- [Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)

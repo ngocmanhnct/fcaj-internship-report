@@ -1,11 +1,33 @@
 ---
 title: "Worklog Tuần 4"
-date: 2026-11-02
+date: 2026-10-22
 weight: 4
 chapter: false
 pre: " <b> 1.4. </b> "
 ---
 
-### Tuần 4 (2/11–8/11/2026)
+### Tuần 4 (22/10–28/10/2026)
 
-Tuần này mình không thực hiện công việc thực tập: không lên văn phòng, không tham gia sự kiện, không làm lab hay thao tác nào trên tài khoản AWS.
+### Mục tiêu
+
+- Rà soát yêu cầu Workshop và xác định tình huống sử dụng thực tế.
+- Tiếp tục học về lưu trữ, phân phối nội dung và giám sát AWS.
+
+### Công việc trong tuần
+
+- Rà soát yêu cầu đầu ra và tiêu chí đánh giá Workshop của FCAJ.
+- Xác định nhóm người dùng và các câu hỏi thường gặp về nghỉ phép, công tác phí, IT và quy trình nhận việc.
+- Tham gia Event 1 của chương trình ngày 24/10; thông tin chi tiết sẽ được bổ sung riêng ở mục Event.
+- Tìm hiểu các khái niệm CloudWatch Metrics, Logs, Alarms và Dashboard.
+
+### Kết quả đạt được
+
+- Có bản mô tả bài toán và nhóm tình huống cần trợ lý trả lời.
+- Xác định câu trả lời cần bằng tiếng Việt, có nguồn và nói rõ khi tài liệu không có thông tin.
+- Ghi lại các chỉ số cần theo dõi khi triển khai ứng dụng.
+
+### Tài liệu học tập
+
+- [Workshop requirements](https://hcm-rules.awsfcaj.com/project/requirement)
+- [CloudWatch Lab 000008](https://000008.awsfcaj.com/)
+- [CloudWatch Logs Insights và alarms](https://000008.awsfcaj.com/)
