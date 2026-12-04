@@ -8,8 +8,8 @@ pre: " <b> 3.2. </b> "
 
 # Private S3 + CloudFront OAC: edited files still show the old version, and missing files return 403
 
-+ **Post link:** [To add]
-+ **Published on:** [To add]
++ **Post link:** [https://www.facebook.com/groups/awsstudygroupfcj/posts/2357006768397615/](https://www.facebook.com/groups/awsstudygroupfcj/posts/2357006768397615/)
++ **Published on:** 03/12/2026 (AWS Study Group VN, written in Vietnamese)
 
 ### Summary
 

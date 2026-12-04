@@ -8,8 +8,8 @@ pre: " <b> 3.2. </b> "
 
 # S3 private + CloudFront OAC: sửa file vẫn thấy bản cũ, thiếu file lại báo 403
 
-+ **Link bài đăng:** [Cần bổ sung]
-+ **Ngày đăng:** [Cần bổ sung]
++ **Link bài đăng:** [https://www.facebook.com/groups/awsstudygroupfcj/posts/2357006768397615/](https://www.facebook.com/groups/awsstudygroupfcj/posts/2357006768397615/)
++ **Ngày đăng:** 03/12/2026 (nhóm AWS Study Group VN)
 
 ### Tóm tắt
 
