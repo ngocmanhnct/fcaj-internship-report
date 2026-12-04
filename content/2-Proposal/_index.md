@@ -21,6 +21,17 @@ The HR and IT teams spend a lot of time answering repetitive questions whose ans
 *Solution*
 A chat-style Q&A assistant: employees ask in natural language, the system finds the most relevant document passages and uses a large language model to compose an answer, together with the source document names so users can verify it. Answers are grounded only in company documents, reducing the risk of the model making up information.
 
+*Objectives*
+- Employees ask questions in Vietnamese and get answers grounded in company documents, with the source document names; when the documents do not cover a question, the system says it found nothing.
+- Administrators update the knowledge by uploading new documents to S3 and syncing the Knowledge Base, with no code changes.
+- No always-on servers; cost follows usage, estimated at about 6.20 USD/month for 200 employees (section 6).
+- Monitoring with email alerts when Lambda fails or latency rises.
+- A step-by-step bilingual guide so others can redeploy the solution and clean up its resources.
+
+*Scope*
+- In scope: the Q&A web interface, the API, a Knowledge Base on S3 Vectors with sample documents, CloudWatch and SNS monitoring, the cost estimate, and the deployment and clean-up guide.
+- Out of the initial scope: sign-in and access control, conversation history, automatic sync (built only if time permits, see section 3), and real company data.
+
 *Data scope*
 The project uses **simulated data**: a sample employee handbook written by the student and some public documents. In a real deployment, the company only needs to replace them with its own documents in the S3 bucket.
 

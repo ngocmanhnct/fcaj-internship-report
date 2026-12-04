@@ -1,57 +1,38 @@
 ---
 title: "Week 9 Worklog"
-date: 2024-01-01
-weight: 1
+weight: 9
 chapter: false
 pre: " <b> 1.9. </b> "
 ---
-{{% notice warning %}} 
-⚠️ **Note:** The following information is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
+
+{{% notice info %}}
+Plan for the week of 7/12–13/12/2026. After each day I replace its row with what I actually did and the real results.
 {{% /notice %}}
 
+### Week 9 objectives
 
-### Week 9 Objectives:
+- Attend 3 office sessions this week.
+- Record the demo video and add its link to the Workshop.
+- Write Blog 3 and the Event 2 page.
 
-* Connect and get acquainted with members of First Cloud AI Journey.
-* Understand basic AWS services, how to use the console & CLI.
+### Tasks this week
 
-### Tasks to be carried out this week:
-| Day | Task                                                                                                                                                                                                   | Start Date | Completion Date | Reference Material                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- | ----------------------------------------- |
-| 2   | - Get acquainted with FCAJ members <br> - Read and take note of internship unit rules and regulations                                                                                                   | 08/11/2025 | 08/11/2025      |
-| 3   | - Learn about AWS and its types of services <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                              | 08/12/2025 | 08/12/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Create AWS Free Tier account <br> - Learn about AWS Console & AWS CLI <br> - **Practice:** <br>&emsp; + Create AWS account <br>&emsp; + Install & configure AWS CLI <br> &emsp; + How to use AWS CLI | 08/13/2025 | 08/13/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Learn basic EC2: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - SSH connection methods to EC2 <br> - Learn about Elastic IP   <br>                            | 08/14/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Practice:** <br>&emsp; + Launch an EC2 instance <br>&emsp; + Connect via SSH <br>&emsp; + Attach an EBS volume                                                                                     | 08/15/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
+| Day | Planned tasks | Target results | References |
+|---|---|---|---|
+| Mon, 7/12/2026 | - Office session.<br>- Write the Event 2 page (AWS re:Invent 2026 Watch & Build Party on 5/12) with the check-in photo.<br>- Update the week 8 worklog with what was actually done.<br>- Upload the school documents to the stamp request on the Portal (if not done yet). | - The Event 2 page has the event name, time, venue, role, main takeaways, check-in photo and lessons.<br>- The stamp request is waiting for review. | [Report content](https://hcm-rules.awsfcaj.com/project/content)<br>[Stamp request](https://hcm-rules.awsfcaj.com/instructions/stamp) |
+| Tue, 8/12/2026 | - Write the script and record a 3–5 minute demo video: answers with sources, signing in with both roles, a question blocked by Guardrails, a document update (case 17), and an alarm email. | - A finished demo video. | [Workshop section 5.1](../../5-workshop/5.1-workshop-overview/) |
+| Wed, 9/12/2026 | - Office session.<br>- Upload the video to YouTube as Unlisted and add the link to section 5.1 and `summary.md`. | - Two Workshop placeholders remain: the actual cost and the Billing screenshot after clean-up. | [YouTube video privacy settings](https://support.google.com/youtube/answer/157177) |
+| Thu, 10/12/2026 | - Write Blog 3 about one specific service (planned: Amazon S3 Vectors instead of OpenSearch Serverless as a low-cost vector store), with real measurements from the system. | - A draft of Blog 3. | [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html) |
+| Fri, 11/12/2026 | - Office session.<br>- Check the actual cost by service in Cost Explorer.<br>- Watch the Portal and the private group for the Event 3 schedule. | - Know the spend so far and the credit left. | [AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html) |
+| Sun, 13/12/2026 | - Book office sessions for the week of 14–18/12 before 17:00.<br>- Finish Blog 3 to post on 14/12. | - Next week's sessions are booked. | [Booking office sessions](https://hcm-rules.awsfcaj.com/instructions/register) |
 
+### Target results by the end of the week
 
-### Week 9 Achievements:
+- 3 office sessions that count (both check-in and check-out).
+- The demo video link is in section 5.1.
+- Drafts of Blog 3 and the Event 2 page.
 
-* Understood what AWS is and mastered the basic service groups: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+### Risks and how to handle them
 
-* Successfully created and configured an AWS Free Tier account.
-
-* Became familiar with the AWS Management Console and learned how to find, access, and use services via the web interface.
-
-* Installed and configured AWS CLI on the computer, including:
-  * Access Key
-  * Secret Key
-  * Default Region
-  * ...
-
-* Used AWS CLI to perform basic operations such as:
-
-  * Check account & configuration information
-  * Retrieve the list of regions
-  * View EC2 service
-  * Create and manage key pairs
-  * Check information about running services
-  * ...
-
-* Acquired the ability to connect between the web interface and CLI to manage AWS resources in parallel.
-* ...
+- A booked session may not be approved, as happened on 1/12: book more days than needed.
+- A session without a check-out does not count: set an alarm for 16:00 on each office day.

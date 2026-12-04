@@ -21,6 +21,17 @@ Phòng HR và IT tốn nhiều thời gian trả lời các câu hỏi lặp l�
 *Giải pháp*
 Một trợ lý hỏi đáp dạng chat: nhân viên hỏi bằng ngôn ngữ tự nhiên, hệ thống tìm các đoạn tài liệu liên quan nhất và dùng mô hình ngôn ngữ lớn để tổng hợp câu trả lời, kèm tên tài liệu nguồn để người dùng tự kiểm chứng. Câu trả lời chỉ dựa trên tài liệu của công ty, giảm rủi ro mô hình "bịa" thông tin.
 
+*Mục tiêu*
+- Nhân viên hỏi bằng tiếng Việt và nhận câu trả lời dựa trên tài liệu của công ty, kèm tên tài liệu nguồn; câu hỏi tài liệu không đề cập thì hệ thống trả lời là không tìm thấy.
+- Quản trị viên cập nhật kiến thức bằng cách tải tài liệu mới lên S3 và đồng bộ Knowledge Base, không phải sửa code.
+- Không có máy chủ chạy thường trực; chi phí theo mức sử dụng, ước tính khoảng 6,20 USD/tháng cho 200 nhân viên (mục 6).
+- Có giám sát và cảnh báo qua email khi Lambda lỗi hoặc độ trễ tăng.
+- Có hướng dẫn song ngữ từng bước để người khác triển khai lại và dọn dẹp tài nguyên.
+
+*Phạm vi*
+- Trong phạm vi: giao diện web hỏi đáp, API, Knowledge Base trên S3 Vectors với tài liệu mẫu, giám sát bằng CloudWatch và SNS, dự toán chi phí, hướng dẫn triển khai và dọn dẹp.
+- Ngoài phạm vi ban đầu: đăng nhập và phân quyền, lưu lịch sử hội thoại, đồng bộ tự động (chỉ làm nếu còn thời gian, xem mục 3), dữ liệu thật của doanh nghiệp.
+
 *Phạm vi dữ liệu*
 Dự án dùng **dữ liệu mô phỏng**: bộ sổ tay nhân viên mẫu do sinh viên tự soạn và một số văn bản công khai. Khi áp dụng thực tế, doanh nghiệp chỉ cần thay bằng tài liệu của mình trong S3 bucket.
 

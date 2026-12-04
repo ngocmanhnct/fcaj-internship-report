@@ -1,59 +1,36 @@
 ---
 title: "Worklog Tuần 10"
-date: 2024-01-01
-weight: 2
+weight: 10
 chapter: false
 pre: " <b> 1.10. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
+
+{{% notice info %}}
+Kế hoạch cho tuần 14/12–20/12/2026. Sau mỗi ngày, mình sửa dòng tương ứng thành việc đã làm và kết quả thật.
 {{% /notice %}}
 
+### Mục tiêu tuần 10
 
-### Mục tiêu tuần 10:
+- Đăng Blog 3; đủ 10 buổi lên văn phòng và 3 event.
+- Hoàn thiện báo cáo, nộp Workshop link và FCAJ Submission trước hạn 20/12/2026.
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+### Công việc trong tuần
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+| Ngày | Công việc dự kiến | Kết quả cần đạt | Tài liệu tham khảo |
+|---|---|---|---|
+| Thứ 2, 14/12/2026 | - Lên văn phòng.<br>- Đăng Blog 3 lên nhóm AWS Study Group, cập nhật mục 3.3. | - Đủ 3/3 blog. | [AWS Study Group](https://www.facebook.com/groups/awsstudygroupfcj/) |
+| Thứ 3, 15/12/2026 | - Chụp chi phí thực tế trong Billing hoặc Cost Explorer cho mục 5.10.<br>- Rà soát toàn bộ báo cáo song ngữ: link, ảnh, số liệu. | - Bài Workshop chỉ còn chờ ảnh Billing sau dọn dẹp. | [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html) |
+| Thứ 4, 16/12/2026 | - Lên văn phòng.<br>- Viết phần Tự đánh giá (8 tiêu chí) và Sharing and Feedback. | - Báo cáo có đủ các phần bắt buộc. | [Nội dung báo cáo](https://hcm-rules.awsfcaj.com/project/content) |
+| Thứ 5, 17/12/2026 | - Nộp Workshop link trên FCAJ Portal.<br>- Nộp `summary.md` và `architecture.xml` trên FCAJ Submission. | - Bài nộp ở trạng thái Pending review. | [Nộp Workshop](https://hcm-rules.awsfcaj.com/instructions/workshop)<br>[Nộp FCAJ Submission](https://hcm-rules.awsfcaj.com/instructions/fcaj-submission) |
+| Thứ 6, 18/12/2026 | - Lên văn phòng (buổi thứ 10).<br>- Tham gia Event 3 nếu có lịch trong tuần.<br>- Theo dõi trạng thái bài nộp. | - Đủ 10 buổi lên văn phòng và 3 event. | [Quy định chuyên cần](https://hcm-rules.awsfcaj.com/regulations/diligence) |
+| Thứ 7 và Chủ nhật, 19–20/12/2026 | - Nếu bài bị Reject: sửa theo feedback và nộp lại trước hạn 20/12. | - Bài nộp được duyệt. | [Nộp Workshop](https://hcm-rules.awsfcaj.com/instructions/workshop) |
 
+### Kết quả cần đạt cuối tuần
 
-### Kết quả đạt được tuần 10:
+- Đủ 3/3 blog, 10/10 buổi lên văn phòng, 3/3 event.
+- Đã nộp Workshop link và FCAJ Submission trước hạn 20/12.
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+### Rủi ro và cách xử lý
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
-
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
-
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+- Bài bị Reject sát hạn: nộp từ 17/12 để còn thời gian sửa theo feedback.
+- Chưa có lịch Event 3: theo dõi Notifications trên Portal và nhóm riêng, đăng ký ngay khi có link.

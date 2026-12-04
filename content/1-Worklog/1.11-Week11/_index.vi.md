@@ -1,59 +1,33 @@
 ---
 title: "Worklog Tuần 11"
-date: 2024-01-01
-weight: 2
+weight: 11
 chapter: false
 pre: " <b> 1.11. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
+
+{{% notice info %}}
+Kế hoạch cho tuần 21/12–27/12/2026. Sau mỗi ngày, mình sửa dòng tương ứng thành việc đã làm và kết quả thật.
 {{% /notice %}}
 
+### Mục tiêu tuần 11
 
-### Mục tiêu tuần 11:
+- Hoàn tất thủ tục nhận mộc thực tập.
+- Dọn dẹp tài nguyên AWS của Workshop sau khi bài được duyệt.
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+### Công việc trong tuần
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+| Ngày | Công việc dự kiến | Kết quả cần đạt | Tài liệu tham khảo |
+|---|---|---|---|
+| Thứ 2, 21/12/2026 | - Kiểm tra trạng thái Workshop và Yêu cầu mộc trên Portal. Khi Yêu cầu mộc ở trạng thái Approved: in giấy tờ, mang lên văn phòng nộp. | - Giấy tờ đã nộp để đóng mộc. | [Yêu cầu mộc](https://hcm-rules.awsfcaj.com/instructions/stamp) |
+| Thứ 3, 22/12/2026 | - Dọn dẹp toàn bộ tài nguyên theo mục 5.11, xóa AWS WAF trước vì tính phí cố định theo giờ. | - Không còn tài nguyên tính phí của Workshop. | [Workshop mục 5.11](../../5-workshop/5.11-cleanup/) |
+| Thứ 5, 24/12/2026 | - Chụp trang Billing sau dọn dẹp, cập nhật mục 5.11. | - Bài Workshop không còn chỗ chờ bổ sung. | [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html) |
+| Thứ 6, 25/12/2026 | - Cập nhật worklog tuần 9 và 10 theo việc đã làm. | - Worklog khớp với thực tế. | [Nội dung báo cáo](https://hcm-rules.awsfcaj.com/project/content) |
 
+### Kết quả cần đạt cuối tuần
 
-### Kết quả đạt được tuần 11:
+- Giấy tờ đã nộp để đóng mộc.
+- Tài nguyên AWS của Workshop đã dọn, mục 5.11 có ảnh Billing.
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+### Rủi ro và cách xử lý
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
-
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
-
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+- Còn sót tài nguyên tính phí: chạy lại các lệnh kiểm tra trong mục 5.11 và xem lại Billing sau vài ngày.

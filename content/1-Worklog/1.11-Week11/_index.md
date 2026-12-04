@@ -1,57 +1,33 @@
 ---
 title: "Week 11 Worklog"
-date: 2024-01-01
-weight: 2
+weight: 11
 chapter: false
 pre: " <b> 1.11. </b> "
 ---
-{{% notice warning %}} 
-⚠️ **Note:** The following information is for reference purposes only. Please **do not copy verbatim** for your own report, including this warning.
+
+{{% notice info %}}
+Plan for the week of 21/12–27/12/2026. After each day I replace its row with what I actually did and the real results.
 {{% /notice %}}
 
+### Week 11 objectives
 
-### Week 11 Objectives:
+- Complete the internship stamp procedure.
+- Clean up the Workshop's AWS resources after the submission is approved.
 
-* Connect and get acquainted with members of First Cloud AI Journey.
-* Understand basic AWS services, how to use the console & CLI.
+### Tasks this week
 
-### Tasks to be carried out this week:
-| Day | Task                                                                                                                                                                                                   | Start Date | Completion Date | Reference Material                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --------------- | ----------------------------------------- |
-| 2   | - Get acquainted with FCAJ members <br> - Read and take note of internship unit rules and regulations                                                                                                   | 08/11/2025 | 08/11/2025      |
-| 3   | - Learn about AWS and its types of services <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                              | 08/12/2025 | 08/12/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Create AWS Free Tier account <br> - Learn about AWS Console & AWS CLI <br> - **Practice:** <br>&emsp; + Create AWS account <br>&emsp; + Install & configure AWS CLI <br> &emsp; + How to use AWS CLI | 08/13/2025 | 08/13/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Learn basic EC2: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - SSH connection methods to EC2 <br> - Learn about Elastic IP   <br>                            | 08/14/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Practice:** <br>&emsp; + Launch an EC2 instance <br>&emsp; + Connect via SSH <br>&emsp; + Attach an EBS volume                                                                                     | 08/15/2025 | 08/15/2025      | <https://cloudjourney.awsstudygroup.com/> |
+| Day | Planned tasks | Target results | References |
+|---|---|---|---|
+| Mon, 21/12/2026 | - Check the Workshop and stamp request status on the Portal. Once the stamp request is Approved: print the documents and hand them in at the office. | - Documents handed in for stamping. | [Stamp request](https://hcm-rules.awsfcaj.com/instructions/stamp) |
+| Tue, 22/12/2026 | - Clean up every resource following section 5.11, deleting AWS WAF first because it is billed by the hour. | - No billable Workshop resources left. | [Workshop section 5.11](../../5-workshop/5.11-cleanup/) |
+| Thu, 24/12/2026 | - Take the Billing screenshot after clean-up and update section 5.11. | - No Workshop placeholders left. | [AWS Billing and Cost Management](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html) |
+| Fri, 25/12/2026 | - Update the week 9 and 10 worklog with what was actually done. | - The worklog matches what happened. | [Report content](https://hcm-rules.awsfcaj.com/project/content) |
 
+### Target results by the end of the week
 
-### Week 11 Achievements:
+- Documents handed in for stamping.
+- The Workshop's AWS resources are cleaned up, and section 5.11 has the Billing screenshot.
 
-* Understood what AWS is and mastered the basic service groups: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+### Risks and how to handle them
 
-* Successfully created and configured an AWS Free Tier account.
-
-* Became familiar with the AWS Management Console and learned how to find, access, and use services via the web interface.
-
-* Installed and configured AWS CLI on the computer, including:
-  * Access Key
-  * Secret Key
-  * Default Region
-  * ...
-
-* Used AWS CLI to perform basic operations such as:
-
-  * Check account & configuration information
-  * Retrieve the list of regions
-  * View EC2 service
-  * Create and manage key pairs
-  * Check information about running services
-  * ...
-
-* Acquired the ability to connect between the web interface and CLI to manage AWS resources in parallel.
-* ...
+- A billable resource left behind: rerun the checks in section 5.11 and look at Billing again a few days later.

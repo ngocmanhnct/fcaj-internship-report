@@ -1,59 +1,38 @@
 ---
 title: "Worklog Tuần 9"
-date: 2024-01-01
-weight: 1
+weight: 9
 chapter: false
 pre: " <b> 1.9. </b> "
 ---
-{{% notice warning %}}
-⚠️ **Lưu ý:** Các thông tin dưới đây chỉ nhằm mục đích tham khảo, vui lòng **không sao chép nguyên văn** cho bài báo cáo của bạn kể cả warning này.
+
+{{% notice info %}}
+Kế hoạch cho tuần 7/12–13/12/2026. Sau mỗi ngày, mình sửa dòng tương ứng thành việc đã làm và kết quả thật.
 {{% /notice %}}
 
+### Mục tiêu tuần 9
 
-### Mục tiêu tuần 9:
+- Lên văn phòng đủ 3 buổi trong tuần.
+- Quay video demo và điền link vào bài Workshop.
+- Viết Blog 3 và trang Event 2.
 
-* Kết nối, làm quen với các thành viên trong First Cloud AI Journey.
-* Hiểu dịch vụ AWS cơ bản, cách dùng console & CLI.
+### Công việc trong tuần
 
-### Các công việc cần triển khai trong tuần này:
-| Thứ | Công việc                                                                                                                                                                                   | Ngày bắt đầu | Ngày hoàn thành | Nguồn tài liệu                            |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------- | ----------------------------------------- |
-| 2   | - Làm quen với các thành viên FCAJ <br> - Đọc và lưu ý các nội quy, quy định tại đơn vị thực tập                                                                                             | 11/08/2025   | 11/08/2025      |
-| 3   | - Tìm hiểu AWS và các loại dịch vụ <br>&emsp; + Compute <br>&emsp; + Storage <br>&emsp; + Networking <br>&emsp; + Database <br>&emsp; + ... <br>                                            | 12/08/2025   | 12/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 4   | - Tạo AWS Free Tier account <br> - Tìm hiểu AWS Console & AWS CLI <br> - **Thực hành:** <br>&emsp; + Tạo AWS account <br>&emsp; + Cài AWS CLI & cấu hình <br> &emsp; + Cách sử dụng AWS CLI | 13/08/2025   | 13/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 5   | - Tìm hiểu EC2 cơ bản: <br>&emsp; + Instance types <br>&emsp; + AMI <br>&emsp; + EBS <br>&emsp; + ... <br> - Các cách remote SSH vào EC2 <br> - Tìm hiểu Elastic IP   <br>                  | 14/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
-| 6   | - **Thực hành:** <br>&emsp; + Tạo EC2 instance <br>&emsp; + Kết nối SSH <br>&emsp; + Gắn EBS volume                                                                                         | 15/08/2025   | 15/08/2025      | <https://cloudjourney.awsstudygroup.com/> |
+| Ngày | Công việc dự kiến | Kết quả cần đạt | Tài liệu tham khảo |
+|---|---|---|---|
+| Thứ 2, 7/12/2026 | - Lên văn phòng.<br>- Viết trang Event 2 (AWS re:Invent 2026 Watch & Build Party ngày 5/12) kèm ảnh check-in.<br>- Cập nhật worklog tuần 8 theo việc đã làm.<br>- Tải giấy tờ trường lên mục Yêu cầu mộc trên Portal (nếu chưa làm). | - Trang Event 2 có đủ tên sự kiện, thời gian, địa điểm, vai trò, nội dung chính, ảnh check-in và bài học.<br>- Yêu cầu mộc ở trạng thái chờ duyệt. | [Nội dung báo cáo](https://hcm-rules.awsfcaj.com/project/content)<br>[Yêu cầu mộc](https://hcm-rules.awsfcaj.com/instructions/stamp) |
+| Thứ 3, 8/12/2026 | - Viết kịch bản và quay video demo 3–5 phút: hỏi đáp có nguồn, đăng nhập hai vai trò, câu bị Guardrails chặn, cập nhật tài liệu (ca 17), alarm gửi email. | - Video demo hoàn chỉnh. | [Workshop mục 5.1](../../5-workshop/5.1-workshop-overview/) |
+| Thứ 4, 9/12/2026 | - Lên văn phòng.<br>- Đăng video lên YouTube ở chế độ Unlisted, điền link vào mục 5.1 và `summary.md`. | - Bài Workshop còn 2 chỗ chờ bổ sung: chi phí thực tế và Billing sau dọn dẹp. | [Chế độ hiển thị video trên YouTube](https://support.google.com/youtube/answer/157177) |
+| Thứ 5, 10/12/2026 | - Viết Blog 3 về một dịch vụ cụ thể (dự kiến: dùng Amazon S3 Vectors thay OpenSearch Serverless làm vector store chi phí thấp), có số đo thật từ hệ thống. | - Bản nháp Blog 3. | [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html) |
+| Thứ 6, 11/12/2026 | - Lên văn phòng.<br>- Xem chi phí thực tế theo dịch vụ trong Cost Explorer.<br>- Theo dõi lịch Event 3 trên Portal và nhóm riêng. | - Biết chi phí đã dùng đến hiện tại và còn lại bao nhiêu credit. | [AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html) |
+| Chủ nhật, 13/12/2026 | - Đăng ký lịch văn phòng tuần 14–18/12 trước 17:00.<br>- Hoàn thiện Blog 3 để đăng ngày 14/12. | - Lịch tuần sau đã đăng ký. | [Đăng ký lên văn phòng](https://hcm-rules.awsfcaj.com/instructions/register) |
 
+### Kết quả cần đạt cuối tuần
 
-### Kết quả đạt được tuần 9:
+- 3 buổi lên văn phòng được tính (có đủ check-in và check-out).
+- Video demo đã có link trong mục 5.1.
+- Có bản nháp Blog 3 và trang Event 2.
 
-* Hiểu AWS là gì và nắm được các nhóm dịch vụ cơ bản: 
-  * Compute
-  * Storage
-  * Networking 
-  * Database
-  * ...
+### Rủi ro và cách xử lý
 
-* Đã tạo và cấu hình AWS Free Tier account thành công.
-
-* Làm quen với AWS Management Console và biết cách tìm, truy cập, sử dụng dịch vụ từ giao diện web.
-
-* Cài đặt và cấu hình AWS CLI trên máy tính bao gồm:
-  * Access Key
-  * Secret Key
-  * Region mặc định
-  * ...
-
-* Sử dụng AWS CLI để thực hiện các thao tác cơ bản như:
-
-  * Kiểm tra thông tin tài khoản & cấu hình
-  * Lấy danh sách region
-  * Xem dịch vụ EC2
-  * Tạo và quản lý key pair
-  * Kiểm tra thông tin dịch vụ đang chạy
-  * ...
-
-* Có khả năng kết nối giữa giao diện web và CLI để quản lý tài nguyên AWS song song.
-* ...
-
-
+- Lịch lên văn phòng có thể không được duyệt, như ngày 1/12: đăng ký nhiều ngày hơn số buổi cần.
+- Quên check-out thì buổi đó không được tính: đặt báo thức lúc 16:00 mỗi buổi.
