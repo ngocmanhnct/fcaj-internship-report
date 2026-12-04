@@ -4,6 +4,7 @@ date: 2026-10-01
 weight: 1
 chapter: false
 pre: " <b> 1. </b> "
+alwaysopen: true
 ---
 
 Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồm 12 giai đoạn liên tiếp, mỗi giai đoạn 7 ngày, bắt đầu từ 01/10 và kết thúc ngày 23/12. Tính đến 04/12, mình đang ở tuần 10; tuần 11–12 là kế hoạch theo hạn nộp FCAJ ngày 20/12 và sẽ được cập nhật theo kết quả thực tế. Ngày lên văn phòng và thông tin Event sẽ được bổ sung riêng.

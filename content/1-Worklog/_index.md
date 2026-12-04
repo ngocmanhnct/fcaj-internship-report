@@ -4,6 +4,7 @@ date: 2026-10-01
 weight: 1
 chapter: false
 pre: " <b> 1. </b> "
+alwaysopen: true
 ---
 
 The FCAJ internship runs from 01/10/2026 to 01/01/2027. This worklog has 12 consecutive seven-day periods, starting on 01/10 and ending on 23/12. As of 04/12, Week 10 is in progress; Weeks 11–12 are plans leading to the 20/12 FCAJ deadline and will be updated with actual results. Office dates and Event details will be added separately.
