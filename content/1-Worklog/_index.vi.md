@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-Kỳ thực tập FCAJ của mình kéo dài từ 01/10/2026 đến 01/01/2027. Worklog tính từ tuần có buổi lên văn phòng đầu tiên (16/10/2026) và gồm 12 tuần. Mỗi tuần ghi công việc theo ngày, kết quả và tài liệu tham khảo; các tuần chưa diễn ra là kế hoạch và được sửa thành việc đã làm sau mỗi ngày.
+Kỳ thực tập FCAJ của mình kéo dài từ 01/10/2026 đến 01/01/2027. Worklog tính từ tuần có buổi lên văn phòng đầu tiên (16/10/2026) và gồm 12 tuần. Mỗi tuần ghi công việc đã làm, kết quả và tài liệu tham khảo; các tuần chưa diễn ra là kế hoạch và được cập nhật thành việc đã làm khi tuần đó kết thúc.
 
 **Tuần 1 (12/10–18/10):** [Tìm hiểu quy định FCAJ, chọn đề tài, lab IAM và S3 Static Website](1.1-week1/)
 

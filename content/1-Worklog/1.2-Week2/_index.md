@@ -13,11 +13,17 @@ pre: " <b> 1.2. </b> "
 
 ### Tasks this week
 
-| Day | Tasks | Results | References |
-|---|---|---|---|
-| Thu, 22/10/2026 | - Office session (session 2).<br>- Signed in to the AWS console and reviewed the IAM dashboard and the roles in the account. | - Completed the second office session. | [Attendance rules](https://hcm-rules.awsfcaj.com/regulations/diligence)<br>[IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html) |
-| Sat, 24/10/2026 | - Attended Event 1 of the program. | - 1 of 3 events done; details on the Event 1 page. | [Event 1](../../4-eventparticipated/4.1-event1/) |
+- Office session (session 2).
+- Signed in to the AWS console and reviewed the IAM dashboard and the roles in the account.
+- Attended Event 1 of the program.
 
 ### Week 2 achievements
 
-- 2 office sessions and 1 event by the end of the week.
+- Completed the second office session.
+- 1 of 3 events done; details on the Event 1 page.
+
+### References
+
+- [Attendance rules](https://hcm-rules.awsfcaj.com/regulations/diligence)
+- [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html)
+- [Event 1](../../4-eventparticipated/4.1-event1/)

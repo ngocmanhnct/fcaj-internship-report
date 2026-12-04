@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-My FCAJ internship runs from 01/10/2026 to 01/01/2027. The worklog starts in the week of my first office session (16/10/2026) and covers 12 weeks. Each week lists the daily tasks, results and references; weeks that have not happened yet are plans, and each row is replaced with what I actually did once the day is over.
+My FCAJ internship runs from 01/10/2026 to 01/01/2027. The worklog starts in the week of my first office session (16/10/2026) and covers 12 weeks. Each week lists the work done, the results and references; weeks that have not happened yet are plans and are updated with what I actually did when the week ends.
 
 **Week 1 (12/10–18/10):** [FCAJ rules, choosing the topic, IAM and S3 Static Website labs](1.1-week1/)
 
