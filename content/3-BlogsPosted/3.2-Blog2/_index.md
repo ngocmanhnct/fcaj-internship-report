@@ -17,7 +17,4 @@ The post covers two problems hit while hosting a static web front end from a pri
 
 ### Screenshot
 
-{{% notice note %}}
-**Screenshot to add:** the post in the group, saved as `static/images/3-BlogsPosted/3.2-Blog2/post.png`; then remove `<!--` and `-->` from the image line below.
-{{% /notice %}}
-<!-- ![Blog 2 post in AWS Study Group](/images/3-BlogsPosted/3.2-Blog2/post.png) -->
+![Blog 2 post in AWS Study Group](/images/3-BlogsPosted/3.2-Blog2/post.png)

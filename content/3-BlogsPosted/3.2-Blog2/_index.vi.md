@@ -17,7 +17,4 @@ Bài viết kể hai lỗi gặp khi host giao diện web tĩnh bằng một buc
 
 ### Hình ảnh
 
-{{% notice note %}}
-**Cần bổ sung ảnh:** ảnh chụp bài đăng trên nhóm, lưu vào `static/images/3-BlogsPosted/3.2-Blog2/post.png`, rồi xóa dấu `<!--` và `-->` ở dòng ảnh bên dưới.
-{{% /notice %}}
-<!-- ![Bài đăng Blog 2 trên AWS Study Group](/images/3-BlogsPosted/3.2-Blog2/post.png) -->
+![Bài đăng Blog 2 trên AWS Study Group](/images/3-BlogsPosted/3.2-Blog2/post.png)
