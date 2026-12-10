@@ -9,18 +9,18 @@ pre: " <b> 4. </b> "
 Trong thời gian thực tập, em tham gia các sự kiện chuyên môn và cộng đồng dưới đây. Mỗi sự kiện có trang riêng gồm nội dung chính tiếp thu, ảnh check-in và bài học rút ra.
 
 {{% notice note %}}
-**Cần bổ sung:** thông tin của từng sự kiện. Chương trình yêu cầu tối thiểu 3 sự kiện, mỗi sự kiện có ảnh check-in rõ mặt.
+**Cần bổ sung:** thông tin Event 2 và Event 3. Chương trình yêu cầu tối thiểu 3 sự kiện, mỗi sự kiện có ảnh check-in rõ mặt.
 {{% /notice %}}
 
 ### [Event 1](4.1-event1/)
 
-&emsp;**Tên sự kiện:** [Cần bổ sung]
+&emsp;**Tên sự kiện:** First Cloud AI Journey Meetup
 
 &emsp;**Thời gian:** 24/10/2026
 
-&emsp;**Địa điểm:** [Cần bổ sung]
+&emsp;**Địa điểm:** Tầng 26, Bitexco Financial Tower, TP. Hồ Chí Minh
 
-&emsp;**Vai trò tham gia:** [Cần bổ sung]
+&emsp;**Vai trò tham gia:** Người tham dự
 
 ### [Event 2](4.2-event2/)
 

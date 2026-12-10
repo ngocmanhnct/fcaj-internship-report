@@ -9,18 +9,18 @@ pre: " <b> 4. </b> "
 During the internship I took part in the professional and community events below. Each event has its own page with the key takeaways, a check-in photo and lessons learned.
 
 {{% notice note %}}
-**To add:** the details of each event. The programme requires at least 3 events, each with a check-in photo showing your face clearly.
+**To add:** the details of Event 2 and Event 3. The programme requires at least 3 events, each with a check-in photo showing your face clearly.
 {{% /notice %}}
 
 ### [Event 1](4.1-event1/)
 
-&emsp;**Event name:** [To add]
+&emsp;**Event name:** First Cloud AI Journey Meetup
 
 &emsp;**Date:** 24/10/2026
 
-&emsp;**Location:** [To add]
+&emsp;**Location:** Floor 26, Bitexco Financial Tower, Ho Chi Minh City
 
-&emsp;**Role:** [To add]
+&emsp;**Role:** Attendee
 
 ### [Event 2](4.2-event2/)
 
