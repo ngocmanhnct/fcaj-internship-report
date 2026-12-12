@@ -37,7 +37,7 @@ Lambda receives the result, merges citations from the same file into a source li
 | Service | Why it was chosen | Alternative considered |
 | --- | --- | --- |
 | Amazon Bedrock Knowledge Bases | Fully managed RAG: chunking, embeddings, retrieval and citations, no custom pipeline to build | A custom LangChain pipeline: more code and more to operate |
-| Amazon S3 Vectors | Charged by storage and queries, with no baseline cost | Amazon OpenSearch Serverless: a fixed baseline cost even with no traffic |
+| Amazon S3 Vectors | Charged by storage and queries, with no capacity to provision | Amazon OpenSearch Serverless: charged by the OCUs provisioned per hour, with minimum and maximum capacity to configure |
 | Cohere Embed Multilingual v3 | Multilingual, including Vietnamese | Amazon Titan Text Embeddings V2 as a fallback |
 | Amazon Nova Lite | Small, inexpensive, available in Sydney, good enough to summarize from documents | Larger models: better quality but many times more expensive |
 | AWS Lambda | Pay only per request, scales automatically | EC2 or containers: cost money even when idle |
@@ -52,7 +52,7 @@ Lambda receives the result, merges citations from the same file into a source li
 | Security | Private buckets, CloudFront OAC, HTTPS; least-privilege IAM roles (Lambda can read only one Knowledge Base and call only Nova Lite); no access keys in code; CORS limited to the CloudFront domain; input validation; S3 data encrypted with SSE-S3 |
 | Reliability | Managed services running across multiple Availability Zones; document Versioning; boto3 retries when Bedrock is busy; clear error codes (400, 429, 502, 504); alarms tested with a real failure |
 | Performance Efficiency | Serverless scaling with traffic; CloudFront caching; a deliberate number of retrieved chunks (5) and answer length limit (400 tokens); arm64 Lambda |
-| Cost Optimization | S3 Vectors instead of OpenSearch Serverless; Nova Lite; HTTP API; arm64 Lambda; 14-day log retention; AWS Budgets; an estimate of about 6.20 USD per month for 200 employees |
+| Cost Optimization | S3 Vectors instead of OpenSearch Serverless; Nova Lite; HTTP API; arm64 Lambda; 14-day log retention; AWS Budgets; an estimate of about 6.20 USD per month for 200 employees (about 8.5 USD measured, see section 5.10) |
 
 #### Known limitations
 

@@ -10,7 +10,7 @@ pre : " <b> 5.10. </b> "
 
 Hầu hết dịch vụ trong bài tính tiền theo lượng sử dụng, nên chi phí làm workshop rất nhỏ:
 
-+ **Amazon Bedrock:** mỗi câu hỏi tốn khoảng 0,0002 USD (khoảng 2.000 token đầu vào và 300 token đầu ra với Nova Lite). Hỏi thử khoảng 100 câu chỉ vài cent. Sync vài tài liệu nhỏ gần như bằng 0.
++ **Amazon Bedrock:** mỗi câu hỏi tốn khoảng 0,0003 USD (đo thực tế khoảng 4.580 token đầu vào và 50 token đầu ra với Nova Lite khi lấy 10 đoạn). Hỏi thử khoảng 100 câu chỉ vài cent. Sync vài tài liệu nhỏ gần như bằng 0.
 + **Lambda, API Gateway, CloudFront, S3, S3 Vectors:** với vài trăm request và vài MB dữ liệu, chi phí gần như bằng 0.
 + **CloudWatch:** 3 alarm và 1 dashboard; nếu còn trong Free Tier thì không mất phí, nếu không thì mỗi alarm khoảng 0,10 USD/tháng.
 + **Phần mở rộng (mục 5.9):** Cognito, DynamoDB và Guardrails với vài chục câu hỏi thử chỉ tốn vài cent. Riêng AWS WAF tính phí cố định theo giờ (5 USD/tháng cho web ACL, 1 USD/tháng cho mỗi rule), tức khoảng 0,23 USD cho mỗi ngày còn giữ web ACL.
@@ -64,17 +64,17 @@ Các khoản dưới đây tính theo bảng giá công khai của [Amazon Bedro
 | **Cộng thêm** | | **10,35 USD/tháng** |
 | Kiểm tra bám nguồn (nếu bật) | 22.000 câu × khoảng 8 text unit (đoạn tài liệu, câu hỏi và câu trả lời đều tính), 0,10 USD/1.000 text unit | 17,60 USD |
 
-| Phương án | Chi phí/tháng | 12 tháng |
-| --- | --- | --- |
-| Bản cơ bản (mục 5.4–5.7) | 6,20 USD | 74,40 USD |
-| Cơ bản + mở rộng (mặc định, tắt kiểm tra bám nguồn) | 16,55 USD | 198,60 USD |
-| Cơ bản + mở rộng + kiểm tra bám nguồn | 34,15 USD | 409,80 USD |
+| Phương án | Theo AWS Pricing Calculator | Theo số đo token (10 đoạn) | 12 tháng (theo số đo) |
+| --- | --- | --- | --- |
+| Bản cơ bản (mục 5.4–5.7) | 6,20 USD/tháng | 8,50 USD/tháng | 102,00 USD |
+| Cơ bản + mở rộng (mặc định, tắt kiểm tra bám nguồn) | 16,55 USD/tháng | 18,85 USD/tháng | 226,20 USD |
+| Cơ bản + mở rộng + kiểm tra bám nguồn | 34,15 USD/tháng | 36,45 USD/tháng | 437,40 USD |
 
 Nhận xét:
 
-+ Phần mở rộng làm chi phí tăng khoảng 2,7 lần nhưng vẫn chỉ khoảng 0,08 USD cho mỗi nhân viên mỗi tháng.
++ Phần mở rộng làm chi phí tăng khoảng 2,2–2,7 lần nhưng vẫn dưới 0,10 USD cho mỗi nhân viên mỗi tháng.
 + WAF là khoản lớn nhất và là phí cố định: vẫn khoảng 7 USD/tháng dù không ai hỏi. Từ 1/2/2027, AWS đổi cách tính WAF: bỏ phí web ACL và rule, thay bằng 0,01 USD mỗi giờ cho mỗi tài nguyên được bảo vệ (khoảng 7,30 USD/tháng). Với dự án này, tổng phí WAF gần như không đổi, khoảng 7,33 USD/tháng.
-+ Kiểm tra bám nguồn tính trên cả các đoạn tài liệu truy xuất, nên một mình nó đắt gần gấp 3 toàn bộ bản cơ bản. Cộng với việc tier Classic chưa hỗ trợ tiếng Việt, đây là lý do thứ hai để tắt mặc định.
++ Kiểm tra bám nguồn tính trên cả các đoạn tài liệu truy xuất, nên một mình nó đã đắt hơn gấp đôi toàn bộ bản cơ bản. Cộng với việc tier Classic chưa hỗ trợ tiếng Việt, đây là lý do thứ hai để tắt mặc định.
 
 #### 3. Chi phí khi hệ thống để không
 
@@ -86,7 +86,7 @@ Ngoại lệ là AWS WAF của phần mở rộng: khoảng 7 USD/tháng kể c�
 
 | Giải pháp | Tác dụng |
 | --- | --- |
-| Amazon S3 Vectors thay Amazon OpenSearch Serverless | OpenSearch Serverless có phí nền tối thiểu vài trăm USD/tháng kể cả khi không có truy vấn; S3 Vectors chỉ khoảng 0,06 USD/tháng với tải của dự án |
+| Amazon S3 Vectors thay Amazon OpenSearch Serverless | OpenSearch Serverless tính phí theo số OCU được cấp mỗi giờ (theo thông báo năm 2024 của AWS, tối thiểu 2 OCU cho production, 1 OCU cho dev/test; collection group mới cho phép đặt tối thiểu 0 OCU); S3 Vectors không cần cấp năng lực, chỉ khoảng 0,06 USD/tháng với tải của dự án |
 | Model sinh cỡ nhỏ (Nova Lite) | Rẻ hơn nhiều lần so với model lớn; có thể chuyển sang Nova Micro nếu chất lượng vẫn đạt |
 | Giới hạn token mỗi request | Câu hỏi tối đa 500 ký tự, 10 đoạn truy xuất, câu trả lời tối đa 400 token |
 | HTTP API thay REST API, Lambda arm64 | Giảm giá mỗi request và mỗi GB-giây chạy Lambda |

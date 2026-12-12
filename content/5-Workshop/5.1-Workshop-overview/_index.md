@@ -22,6 +22,22 @@ This workshop builds an **internal document Q&A assistant** with a chat interfac
 
 The technique is **RAG (Retrieval-Augmented Generation)**: before generating an answer, the system retrieves relevant passages and puts them into the prompt, so the model answers from the company's own data rather than from its general knowledge.
 
+[![Architecture of the internal document Q&A assistant, full version with the extension](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
+
+*The full architecture after the extension (click the image to view it full size). The base version is explained in [section 5.3](../5.3-architecture/), and the extension components (dashed orange frames) in [section 5.9](../5.9-security/). Diagram labels are in Vietnamese.*
+
+#### Results
+
+| Criterion | Result | Details |
+| --- | --- | --- |
+| Correct answers with the right sources | 28/28 test questions with the employee account, 14/14 with the manager account | [Section&nbsp;5.8](../5.8-testing/) |
+| Unit tests | 26/26 pass, run locally without an AWS account | [Section&nbsp;5.8](../5.8-testing/) |
+| Latency | 0.94 seconds on average, 1.12 seconds at p90, covering both retrieval and answer generation (measured from CloudShell on 29 November) | [Section&nbsp;5.8](../5.8-testing/) |
+| Security | Cognito sign-in, documents filtered by group at retrieval time, Guardrails blocking prompt attacks and masking ID card and phone numbers, WAF rate limiting | [Section&nbsp;5.9](../5.9-security/) |
+| Knowledge updates | Upload a document to S3 and the Knowledge Base syncs by itself, with no code changes | [Section&nbsp;5.9](../5.9-security/) |
+| Running cost for 200 employees | About 8.5 USD per month for the base system based on measured tokens; the extension adds about 10.35 USD per month | [Section&nbsp;5.10](../5.10-cost/) |
+| Clean-up | A step-by-step deletion guide in the right order, with a final checklist | [Section&nbsp;5.11](../5.11-cleanup/) |
+
 #### AWS services used
 
 | Service | Role in this workshop |
@@ -50,10 +66,25 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 + Test answer quality, measure latency and estimate running costs.
 + (Extension) Prepare it for real use: sign-in, document access by group, Guardrails, usage limits, WAF, automatic sync when documents change, and reading scanned PDFs.
 
+#### Workshop roadmap
+
+| Section | What you do | Time (estimate) |
+| --- | --- | --- |
+| [5.2 Prerequisites](../5.2-prerequisite/) | Check the account, the Sydney Region, Bedrock models, tools and sample code | 15 minutes |
+| [5.3 Architecture](../5.3-architecture/) | Understand the question-answering flow and why each service was chosen | 10 minutes |
+| [5.4 Knowledge Base](../5.4-knowledge-base/) | Create the document bucket and a Knowledge Base on S3 Vectors, sync and test | 45 minutes |
+| [5.5 Backend](../5.5-backend/) | A Lambda function calling `RetrieveAndGenerate` behind the HTTP API `POST /ask` | 60 minutes |
+| [5.6 Web interface](../5.6-frontend/) | The chat interface on private S3 with CloudFront OAC | 30 minutes |
+| [5.7 Monitoring](../5.7-monitoring/) | Dashboard, alarms and email alerts through SNS | 30 minutes |
+| [5.8 Testing](../5.8-testing/) | Unit tests, end-to-end tests and latency measurement | 30 minutes |
+| [5.9 Extension](../5.9-security/) | Sign-in, document access control, Guardrails, WAF, automatic sync, scanned PDFs | 60 minutes |
+| [5.10 Cost](../5.10-cost/) | Estimate, measured figures and optimizations | 10 minutes |
+| [5.11 Clean up](../5.11-cleanup/) | Delete resources in the right order | 20 minutes |
+
 #### Quick facts
 
 + **Region:** Asia Pacific (Sydney) `ap-southeast-2`.
-+ **Time required:** about 3–4 hours, plus about 1 hour for the extension.
++ **Time required:** about 4 hours for the base version, plus about 1 hour for the extension (the total of the roadmap above).
 + **Cost of doing the workshop:** estimated under 1 USD if you clean up right after finishing; the extension adds about 0.23 USD for each day you keep WAF (details in [section 5.10](../5.10-cost/)).
 + **Data:** a simulated employee handbook of the fictional company AnyCompany Vietnam.
 + **Source code:** the [workshop-src folder on GitHub](https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src).

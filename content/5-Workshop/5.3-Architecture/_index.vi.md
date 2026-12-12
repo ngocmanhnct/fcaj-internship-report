@@ -37,7 +37,7 @@ Lambda nhận kết quả, gộp các trích dẫn cùng file thành danh sách 
 | Dịch vụ | Lý do chọn | Phương án đã cân nhắc |
 | --- | --- | --- |
 | Amazon Bedrock Knowledge Bases | RAG được AWS quản lý trọn gói: cắt đoạn, embedding, truy xuất, trích dẫn; không phải tự viết pipeline | Tự viết pipeline bằng LangChain: nhiều code và nhiều thứ phải vận hành hơn |
-| Amazon S3 Vectors | Tính phí theo dung lượng và số truy vấn, không có phí nền | Amazon OpenSearch Serverless: có phí nền cố định kể cả khi không ai hỏi |
+| Amazon S3 Vectors | Tính phí theo dung lượng và số truy vấn, không phải cấp năng lực trước | Amazon OpenSearch Serverless: tính phí theo số OCU được cấp mỗi giờ, phải đặt mức năng lực tối thiểu và tối đa |
 | Cohere Embed Multilingual v3 | Hỗ trợ nhiều ngôn ngữ, trong đó có tiếng Việt | Amazon Titan Text Embeddings V2: phương án dự phòng |
 | Amazon Nova Lite | Model cỡ nhỏ, rẻ, chạy ngay tại Sydney, đủ tốt để tóm tắt từ tài liệu | Model lớn hơn: chất lượng cao hơn nhưng đắt hơn nhiều lần |
 | AWS Lambda | Chỉ tính tiền khi có request, tự co giãn | EC2 hoặc container: tốn tiền cả khi không có ai dùng |
@@ -52,7 +52,7 @@ Lambda nhận kết quả, gộp các trích dẫn cùng file thành danh sách 
 | Security | Bucket private, CloudFront OAC, HTTPS; IAM role quyền tối thiểu (Lambda chỉ đọc đúng một Knowledge Base, chỉ gọi đúng Nova Lite); không có access key trong code; CORS chỉ cho domain CloudFront; kiểm tra đầu vào; dữ liệu S3 được mã hóa SSE-S3 |
 | Reliability | Toàn bộ là dịch vụ managed chạy trên nhiều Availability Zone; Versioning cho tài liệu; boto3 tự thử lại khi Bedrock bận; mã lỗi rõ ràng (400, 429, 502, 504); alarm phát hiện lỗi đã được thử bằng lỗi thật |
 | Performance Efficiency | Serverless tự co giãn theo lượng request; CloudFront cache giao diện; số đoạn truy xuất (5) và giới hạn độ dài câu trả lời (400 token) được chọn có lý do; Lambda arm64 |
-| Cost Optimization | S3 Vectors thay OpenSearch Serverless; Nova Lite; HTTP API; Lambda arm64; log retention 14 ngày; AWS Budgets; dự toán khoảng 6,20 USD/tháng cho 200 nhân viên |
+| Cost Optimization | S3 Vectors thay OpenSearch Serverless; Nova Lite; HTTP API; Lambda arm64; log retention 14 ngày; AWS Budgets; dự toán khoảng 6,20 USD/tháng cho 200 nhân viên (đo thực tế khoảng 8,5 USD/tháng, xem mục 5.10) |
 
 #### Giới hạn đã biết
 

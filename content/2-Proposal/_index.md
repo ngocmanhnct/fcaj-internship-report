@@ -59,7 +59,7 @@ The project uses **simulated data**: a sample employee handbook written by the s
 *AWS services used and rationale*
 - *Amazon S3*: stores source documents and hosts the static web interface. Durable, low-cost, and a data source natively supported by Bedrock Knowledge Bases.
 - *Amazon Bedrock Knowledge Bases*: a managed RAG service (chunking, embedding, retrieval), so no custom pipeline has to be operated.
-- *Amazon S3 Vectors*: the vector store. Chosen over Amazon OpenSearch Serverless because OpenSearch Serverless has a fixed baseline cost even with no queries, which does not suit low traffic; S3 Vectors is billed by storage and number of queries. Trade-off: higher query latency, which is acceptable for a chat application.
+- *Amazon S3 Vectors*: the vector store. Chosen over Amazon OpenSearch Serverless because OpenSearch Serverless charges for compute capacity (OCUs) provisioned per hour, which does not suit low traffic; S3 Vectors is billed only by storage and number of queries. Trade-off: higher query latency, which is acceptable for a chat application.
 - *Amazon Bedrock (foundation models)*: Cohere Embed Multilingual for embeddings (good Vietnamese support) and Amazon Nova Lite for answer generation (a small, low-cost model). Pay per token, no GPU servers to run.
 - *AWS Lambda*: handles Q&A requests, builds the Vietnamese prompt and formats citations. Billed only when it runs.
 - *Amazon API Gateway (HTTP API)*: provides the API for the web interface, cheaper than REST API, with throttling to prevent abuse.
@@ -122,7 +122,7 @@ The estimate was created with AWS Pricing Calculator for the Asia Pacific (Sydne
 *Observation*: the text generation model accounts for about 76% of the total cost, so it is the main focus of optimization. Without the Free Tier, Lambda would cost an estimated less than 1 USD/month.
 
 *Cost optimization*
-- Use **Amazon S3 Vectors** instead of Amazon OpenSearch Serverless: OpenSearch Serverless has a minimum baseline of several hundred USD per month even with no queries, while S3 Vectors costs about 0.06 USD/month at this project's load.
+- Use **Amazon S3 Vectors** instead of Amazon OpenSearch Serverless: OpenSearch Serverless charges by the OCUs provisioned per hour (per AWS's 2024 announcement, at least 2 OCUs for production and 1 OCU for dev/test), while S3 Vectors costs about 0.06 USD/month at this project's load.
 - Choose a small generation model (Nova Lite); switch to Nova Micro if answer quality remains acceptable.
 - Limit the number of retrieved passages and the answer length to reduce tokens per request.
 - Use **HTTP API** instead of REST API and **Arm (Graviton)** Lambda to reduce cost.

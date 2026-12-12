@@ -22,6 +22,22 @@ Workshop xây dựng một **trợ lý hỏi đáp tài liệu nội bộ** dạ
 
 Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trước khi sinh câu trả lời, hệ thống truy xuất các đoạn tài liệu liên quan và đưa vào prompt. Nhờ vậy mô hình trả lời dựa trên dữ liệu của công ty thay vì kiến thức chung của nó.
 
+[![Kiến trúc trợ lý hỏi đáp tài liệu nội bộ, bản đầy đủ phần mở rộng](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
+
+*Kiến trúc đầy đủ sau phần mở rộng (bấm vào ảnh để xem cỡ lớn). Bản cơ bản giải thích ở [mục 5.3](../5.3-architecture/), các thành phần mở rộng (khung cam nét đứt) ở [mục 5.9](../5.9-security/).*
+
+#### Kết quả đạt được
+
+| Tiêu chí | Kết quả | Chi tiết |
+| --- | --- | --- |
+| Trả lời đúng, kèm đúng nguồn | 28/28 câu hỏi kiểm thử với tài khoản nhân viên, 14/14 với tài khoản quản lý | [Mục&nbsp;5.8](../5.8-testing/) |
+| Kiểm thử đơn vị | 26/26 ca đạt, chạy trên máy, không cần tài khoản AWS | [Mục&nbsp;5.8](../5.8-testing/) |
+| Độ trễ | Trung bình 0,94 giây, p90 1,12 giây cho cả tìm đoạn lẫn sinh câu trả lời (đo từ CloudShell ngày 29/11) | [Mục&nbsp;5.8](../5.8-testing/) |
+| Bảo mật | Đăng nhập bằng Cognito, lọc tài liệu theo nhóm ngay ở bước truy xuất, Guardrails chặn tấn công prompt và che số CCCD, số điện thoại, WAF giới hạn request | [Mục&nbsp;5.9](../5.9-security/) |
+| Cập nhật kiến thức | Tải tài liệu lên S3 là Knowledge Base tự Sync, không cần sửa code | [Mục&nbsp;5.9](../5.9-security/) |
+| Chi phí vận hành cho 200 nhân viên | Khoảng 8,5 USD/tháng cho bản cơ bản theo số token đo thật; phần mở rộng thêm khoảng 10,35 USD/tháng | [Mục&nbsp;5.10](../5.10-cost/) |
+| Dọn dẹp | Hướng dẫn xoá từng tài nguyên theo thứ tự, kèm bảng kiểm tra lại | [Mục&nbsp;5.11](../5.11-cleanup/) |
+
 #### Dịch vụ AWS sử dụng
 
 | Dịch vụ | Vai trò trong workshop |
@@ -50,10 +66,25 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 + Kiểm thử chất lượng câu trả lời, đo độ trễ và ước tính chi phí vận hành.
 + (Mở rộng) Chuẩn bị cho môi trường thật: đăng nhập, phân quyền tài liệu theo nhóm, Guardrails, giới hạn sử dụng, WAF, tự Sync khi tài liệu đổi và đọc PDF scan.
 
+#### Lộ trình workshop
+
+| Mục | Bạn làm gì | Thời gian (ước tính) |
+| --- | --- | --- |
+| [5.2 Chuẩn bị](../5.2-prerequisite/) | Kiểm tra tài khoản, Region Sydney, model Bedrock, công cụ và mã nguồn mẫu | 15 phút |
+| [5.3 Kiến trúc](../5.3-architecture/) | Hiểu luồng hỏi đáp và lý do chọn từng dịch vụ | 10 phút |
+| [5.4 Knowledge Base](../5.4-knowledge-base/) | Tạo bucket tài liệu, Knowledge Base dùng S3 Vectors, Sync và hỏi thử | 45 phút |
+| [5.5 Backend](../5.5-backend/) | Lambda gọi `RetrieveAndGenerate` và HTTP API `POST /ask` | 60 phút |
+| [5.6 Giao diện](../5.6-frontend/) | Giao diện chat trên S3 private và CloudFront OAC | 30 phút |
+| [5.7 Giám sát](../5.7-monitoring/) | Dashboard, alarm và email cảnh báo qua SNS | 30 phút |
+| [5.8 Kiểm thử](../5.8-testing/) | Kiểm thử đơn vị, kiểm thử đầu cuối, đo độ trễ | 30 phút |
+| [5.9 Mở rộng](../5.9-security/) | Đăng nhập, phân quyền tài liệu, Guardrails, WAF, tự Sync, đọc PDF scan | 60 phút |
+| [5.10 Chi phí](../5.10-cost/) | Dự toán, số đo thực tế và các cách tối ưu | 10 phút |
+| [5.11 Dọn dẹp](../5.11-cleanup/) | Xoá tài nguyên theo đúng thứ tự | 20 phút |
+
 #### Thông tin nhanh
 
 + **Region:** Asia Pacific (Sydney) `ap-southeast-2`.
-+ **Thời gian thực hiện:** khoảng 3–4 giờ, thêm khoảng 1 giờ nếu làm phần mở rộng.
++ **Thời gian thực hiện:** khoảng 4 giờ cho bản cơ bản, thêm khoảng 1 giờ nếu làm phần mở rộng (cộng từ bảng lộ trình ở trên).
 + **Chi phí làm workshop:** ước tính dưới 1 USD nếu dọn dẹp ngay sau khi xong; phần mở rộng thêm khoảng 0,23 USD cho mỗi ngày giữ WAF (chi tiết ở [mục 5.10](../5.10-cost/)).
 + **Dữ liệu:** sổ tay nhân viên mô phỏng của công ty giả định AnyCompany Việt Nam.
 + **Mã nguồn:** thư mục [workshop-src trên GitHub](https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src).

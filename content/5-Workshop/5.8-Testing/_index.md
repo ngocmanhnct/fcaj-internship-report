@@ -8,6 +8,11 @@ pre : " <b> 5.8. </b> "
 
 This section tests the system at two levels: unit tests for the Lambda code (run locally, no AWS account needed) and end-to-end tests on the live system with 17 cases.
 
+{{% notice info %}}
+**Results at a glance:** unit tests pass 26/26. End-to-end tests, 17 cases on the live system (29 November): 11/11 correct answers, 2/2 with no made-up answer, 2/2 bad inputs handled, 0.94 seconds average latency. After adding six documents and the extension (2 December): 28/28 cases with the employee account and 14/14 with the manager account. Details in parts 3 and 4 below.
+{{% /notice %}}
+
+
 #### 1. Unit tests for the Lambda code
 
 `workshop-src/backend/test_lambda_function.py` contains 10 test cases for the base system and 13 for the extension (section 5.9); `test_kb_sync_function.py` contains 3 for the automatic sync function. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
@@ -47,15 +52,16 @@ The extension cases (each one turns on only the feature it tests, so the 10 case
 | 20 | Send 👎 | Rating, role, question and answer stored in `rag-feedback` |
 | 21 | Invalid rating | `400` |
 | 22 | A passage with `effective_date` metadata | The source carries the effective date |
-| 23 | Automatic sync: a sync already started after the file changed | Skipped |
-| 24 | Automatic sync: no sync running | A sync is started |
-| 25 | Automatic sync: an earlier sync still running | Waits for it, then starts a new one |
+| 23 | A source passage containing an ID card number and a phone number | The passage is masked as `{CCCD}` and `{SO_DIEN_THOAI}` |
+| 24 | Automatic sync: a sync already started after the file changed | Skipped |
+| 25 | Automatic sync: no sync running | A sync is started |
+| 26 | Automatic sync: an earlier sync still running | Waits for it, then starts a new one |
 
-Expected last lines: `Ran 25 tests` and `OK`.
+Expected last lines: `Ran 26 tests` and `OK`.
 
 ![Unit test results](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
 
-*Run in CloudShell; the Lambda JSON logs and the class names in parentheses are hidden to keep it short.*
+*Run in CloudShell; the Lambda JSON logs and the class names in parentheses are hidden to keep it short. The screenshot was taken before case 23 was added (section 5.9, 2 December), so it still shows `Ran 25 tests`.*
 
 #### 2. End-to-end tests
 

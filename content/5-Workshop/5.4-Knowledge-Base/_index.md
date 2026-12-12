@@ -46,7 +46,7 @@ Do not upload the file in `upload-later/` yet. It is used to test knowledge upda
 
 The Bedrock console changes often. If the button names in your console differ, choose: a Knowledge Base with a vector store, an Amazon S3 data source, the Cohere Embed Multilingual v3 embeddings model and the Amazon S3 Vectors vector store.
 
-Why S3 Vectors: Amazon OpenSearch Serverless has a fixed baseline cost even when nobody asks anything, while S3 Vectors charges only for storage and queries. For a small document set and low traffic, S3 Vectors is far cheaper; the trade-off is slightly higher query latency, which is acceptable for a chat application.
+Why S3 Vectors: Amazon OpenSearch Serverless charges by the OCUs (compute capacity units) provisioned each hour, and the minimum OCUs set for a collection are billed even when nobody asks anything. S3 Vectors needs no capacity up front and charges only for storage and queries. For a small document set and low traffic, S3 Vectors is far cheaper; the trade-off is slightly higher query latency, which is acceptable for a chat application.
 
 Why Cohere Embed Multilingual v3: it supports many languages, including Vietnamese, so Vietnamese questions are matched to Vietnamese passages by meaning more accurately.
 
@@ -90,7 +90,7 @@ Expected result: the answers give the exact figures from the documents (12 days,
 
 | Symptom | Cause and fix |
 | --- | --- |
-| Amazon S3 Vectors is not in the vector store list | Check that the Region is Sydney and that **Quick create a new vector store** is selected. Do not pick OpenSearch Serverless because of its fixed baseline cost. |
+| Amazon S3 Vectors is not in the vector store list | Check that the Region is Sydney and that **Quick create a new vector store** is selected. Do not pick OpenSearch Serverless: it charges for capacity provisioned per hour, which does not suit this workshop's small load. |
 | Model access error | Check the model pages in the **Model catalog**; the account must be able to use both Cohere Embed Multilingual v3 and Amazon Nova Lite. |
 | Sync fails or skips files | Check that the file formats are supported and that the bucket is in the same Region as the Knowledge Base. |
 | The test answer says nothing was found | The data has not been synced or the sync is not finished; check the sync history. |

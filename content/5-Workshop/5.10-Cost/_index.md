@@ -10,7 +10,7 @@ pre : " <b> 5.10. </b> "
 
 Almost every service in this workshop is billed by usage, so doing the workshop costs very little:
 
-+ **Amazon Bedrock:** each question costs about 0.0002 USD (about 2,000 input tokens and 300 output tokens with Nova Lite). Around 100 test questions cost a few cents. Syncing a few small documents is close to zero.
++ **Amazon Bedrock:** each question costs about 0.0003 USD (measured at about 4,580 input tokens and 50 output tokens with Nova Lite when retrieving 10 chunks). Around 100 test questions cost a few cents. Syncing a few small documents is close to zero.
 + **Lambda, API Gateway, CloudFront, S3, S3 Vectors:** with a few hundred requests and a few MB of data, the cost is close to zero.
 + **CloudWatch:** 3 alarms and 1 dashboard; free within the Free Tier, otherwise about 0.10 USD per alarm per month.
 + **Extension (section 5.9):** Cognito, DynamoDB and Guardrails with a few dozen test questions cost a few cents. AWS WAF, however, has a fixed hourly charge (5 USD per month for the web ACL, 1 USD per month per rule), about 0.23 USD for each day you keep the web ACL.
@@ -64,17 +64,17 @@ The items below are calculated from the public price lists of [Amazon Bedrock](h
 | **Extension subtotal** | | **10.35 USD per month** |
 | Grounding check (if enabled) | 22,000 questions × about 8 text units (retrieved passages, question and answer all count), 0.10 USD per 1,000 text units | 17.60 USD |
 
-| Option | Per month | Per 12 months |
-| --- | --- | --- |
-| Base system (sections 5.4–5.7) | 6.20 USD | 74.40 USD |
-| Base + extension (default, grounding check off) | 16.55 USD | 198.60 USD |
-| Base + extension + grounding check | 34.15 USD | 409.80 USD |
+| Option | AWS Pricing Calculator | Measured tokens (10 chunks) | 12 months (measured) |
+| --- | --- | --- | --- |
+| Base system (sections 5.4–5.7) | 6.20 USD/month | 8.50 USD/month | 102.00 USD |
+| Base + extension (default, grounding check off) | 16.55 USD/month | 18.85 USD/month | 226.20 USD |
+| Base + extension + grounding check | 34.15 USD/month | 36.45 USD/month | 437.40 USD |
 
 Observations:
 
-+ The extension raises the cost about 2.7 times, which is still only about 0.08 USD per employee per month.
++ The extension raises the cost about 2.2 to 2.7 times, which is still under 0.10 USD per employee per month.
 + WAF is the largest item and a fixed one: about 7 USD per month even when nobody asks anything. From 1 February 2027, AWS changes how WAF is billed: the web ACL and rule fees are removed and replaced by 0.01 USD per hour for each protected resource (about 7.30 USD per month). For this project the WAF total stays almost the same, about 7.33 USD per month.
-+ The grounding check is billed on the retrieved passages as well, so on its own it costs almost 3 times the whole base system. Together with the Classic tier not supporting Vietnamese, this is the second reason it is off by default.
++ The grounding check is billed on the retrieved passages as well, so on its own it costs more than twice the whole base system. Together with the Classic tier not supporting Vietnamese, this is the second reason it is off by default.
 
 #### 3. Cost when the system is idle
 
@@ -86,7 +86,7 @@ The exception is the extension's AWS WAF: about 7 USD per month even with no req
 
 | Optimization | Effect |
 | --- | --- |
-| Amazon S3 Vectors instead of Amazon OpenSearch Serverless | OpenSearch Serverless has a minimum baseline of a few hundred USD per month even with no queries; S3 Vectors costs about 0.06 USD per month at this project's load |
+| Amazon S3 Vectors instead of Amazon OpenSearch Serverless | OpenSearch Serverless charges by the OCUs provisioned per hour (per AWS's 2024 announcement, at least 2 OCUs for production and 1 OCU for dev/test; newer collection groups allow a minimum of 0 OCUs); S3 Vectors needs no provisioned capacity and costs about 0.06 USD per month at this project's load |
 | A small generation model (Nova Lite) | Many times cheaper than large models; Nova Micro is an option if quality stays acceptable |
 | Token limits per request | Questions up to 500 characters, 10 retrieved chunks, answers up to 400 tokens |
 | HTTP API instead of REST API, arm64 Lambda | Lower price per request and per Lambda GB-second |

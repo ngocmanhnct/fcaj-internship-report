@@ -8,6 +8,11 @@ pre : " <b> 5.8. </b> "
 
 Phần này kiểm tra hệ thống ở hai mức: kiểm thử đơn vị cho code Lambda (chạy trên máy, không cần tài khoản AWS) và kiểm thử đầu cuối trên hệ thống thật với 17 ca.
 
+{{% notice info %}}
+**Tóm tắt kết quả:** kiểm thử đơn vị đạt 26/26. Kiểm thử đầu cuối 17 ca trên hệ thống thật (29/11): trả lời đúng 11/11, không bịa 2/2, xử lý đầu vào lỗi 2/2, độ trễ trung bình 0,94 giây. Sau khi thêm 6 tài liệu và phần mở rộng (02/12): 28/28 ca với tài khoản nhân viên và 14/14 ca với tài khoản quản lý. Chi tiết ở phần 3 và 4 bên dưới.
+{{% /notice %}}
+
+
 #### 1. Kiểm thử đơn vị code Lambda
 
 `workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử cho bản cơ bản và 13 ca cho phần mở rộng (mục 5.9); `test_kb_sync_function.py` có 3 ca cho Lambda tự Sync. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
@@ -47,15 +52,16 @@ Các ca của phần mở rộng (mỗi ca chỉ bật đúng tính năng đang 
 | 20 | Gửi 👎 | Lưu đánh giá, vai trò, câu hỏi và câu trả lời vào `rag-feedback` |
 | 21 | Đánh giá không hợp lệ | `400` |
 | 22 | Đoạn trích có metadata `effective_date` | Nguồn có ngày hiệu lực |
-| 23 | Tự Sync: đã có lần Sync bắt đầu sau khi file đổi | Bỏ qua |
-| 24 | Tự Sync: không có lần Sync nào đang chạy | Bắt đầu Sync |
-| 25 | Tự Sync: lần Sync trước đang chạy | Chờ xong rồi mới bắt đầu |
+| 23 | Đoạn trích nguồn có số CCCD và số điện thoại | Đoạn trích bị che thành `{CCCD}` và `{SO_DIEN_THOAI}` |
+| 24 | Tự Sync: đã có lần Sync bắt đầu sau khi file đổi | Bỏ qua |
+| 25 | Tự Sync: không có lần Sync nào đang chạy | Bắt đầu Sync |
+| 26 | Tự Sync: lần Sync trước đang chạy | Chờ xong rồi mới bắt đầu |
 
-Kết quả mong đợi ở dòng cuối: `Ran 25 tests` và `OK`.
+Kết quả mong đợi ở dòng cuối: `Ran 26 tests` và `OK`.
 
 ![Kết quả kiểm thử đơn vị](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
 
-*Chạy trong CloudShell; ảnh ẩn bớt log JSON của Lambda và phần tên lớp trong ngoặc cho gọn.*
+*Chạy trong CloudShell; ảnh ẩn bớt log JSON của Lambda và phần tên lớp trong ngoặc cho gọn. Ảnh chụp trước khi thêm ca 23 (mục 5.9, ngày 02/12) nên còn hiện `Ran 25 tests`.*
 
 #### 2. Kiểm thử đầu cuối
 

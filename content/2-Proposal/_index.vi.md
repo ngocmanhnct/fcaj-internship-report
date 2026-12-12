@@ -59,7 +59,7 @@ Dự án dùng **dữ liệu mô phỏng**: bộ sổ tay nhân viên mẫu do s
 *Dịch vụ AWS sử dụng và lý do lựa chọn*
 - *Amazon S3*: lưu tài liệu gốc và host giao diện web tĩnh. Bền, rẻ, là nguồn dữ liệu được Bedrock Knowledge Bases hỗ trợ trực tiếp.
 - *Amazon Bedrock Knowledge Bases*: dịch vụ RAG được AWS quản lý (cắt đoạn, embedding, truy xuất), không phải tự vận hành pipeline.
-- *Amazon S3 Vectors*: nơi lưu vector. Chọn thay cho Amazon OpenSearch Serverless vì OpenSearch Serverless có chi phí nền cố định ngay cả khi không có truy vấn, không phù hợp với lượng truy cập nhỏ; S3 Vectors tính phí theo dung lượng và số truy vấn. Đánh đổi: độ trễ truy vấn cao hơn, chấp nhận được với ứng dụng chat.
+- *Amazon S3 Vectors*: nơi lưu vector. Chọn thay cho Amazon OpenSearch Serverless vì OpenSearch Serverless tính phí theo năng lực tính toán (OCU) được cấp mỗi giờ, không phù hợp với lượng truy cập nhỏ; S3 Vectors chỉ tính phí theo dung lượng và số truy vấn. Đánh đổi: độ trễ truy vấn cao hơn, chấp nhận được với ứng dụng chat.
 - *Amazon Bedrock (mô hình nền tảng)*: Cohere Embed Multilingual để tạo embedding (hỗ trợ tốt tiếng Việt) và Amazon Nova Lite để sinh câu trả lời (mô hình cỡ nhỏ, chi phí thấp). Trả phí theo token, không cần thuê máy chủ GPU.
 - *AWS Lambda*: xử lý request hỏi đáp, ghép prompt tiếng Việt và định dạng trích dẫn. Chỉ tính phí khi chạy.
 - *Amazon API Gateway (HTTP API)*: cung cấp API cho giao diện web, chi phí thấp hơn REST API, có throttling để chống lạm dụng.
@@ -122,7 +122,7 @@ Dự toán lập bằng AWS Pricing Calculator, Region Asia Pacific (Sydney):
 *Nhận xét*: chi phí mô hình sinh văn bản chiếm khoảng 76% tổng chi phí, nên đây là trọng tâm tối ưu. Nếu không tính Free Tier, chi phí Lambda ước khoảng dưới 1 USD/tháng.
 
 *Giải pháp tối ưu chi phí*
-- Dùng **Amazon S3 Vectors** thay cho Amazon OpenSearch Serverless: OpenSearch Serverless có chi phí nền tối thiểu vài trăm USD/tháng ngay cả khi không có truy vấn, trong khi S3 Vectors chỉ khoảng 0,06 USD/tháng với tải của dự án.
+- Dùng **Amazon S3 Vectors** thay cho Amazon OpenSearch Serverless: OpenSearch Serverless tính phí theo số OCU được cấp mỗi giờ (theo thông báo năm 2024 của AWS, tối thiểu 2 OCU cho production, 1 OCU cho dev/test), trong khi S3 Vectors chỉ khoảng 0,06 USD/tháng với tải của dự án.
 - Chọn mô hình sinh cỡ nhỏ (Nova Lite); có thể chuyển sang Nova Micro nếu chất lượng trả lời vẫn đạt yêu cầu.
 - Giới hạn số đoạn tài liệu truy xuất và độ dài câu trả lời để giảm token mỗi request.
 - Dùng **HTTP API** thay cho REST API và Lambda kiến trúc **Arm (Graviton)** để giảm chi phí.

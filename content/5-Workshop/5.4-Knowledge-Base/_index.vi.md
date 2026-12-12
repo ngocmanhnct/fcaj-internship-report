@@ -46,7 +46,7 @@ Chưa tải file trong thư mục `upload-later/`. File đó dùng để thử t
 
 Giao diện Bedrock thay đổi khá thường xuyên. Nếu tên nút trên console của bạn khác, cứ chọn: Knowledge Base dùng vector store, data source Amazon S3, embedding Cohere Embed Multilingual v3, vector store Amazon S3 Vectors.
 
-Vì sao chọn S3 Vectors: Amazon OpenSearch Serverless có phí nền cố định kể cả khi không ai hỏi, còn S3 Vectors chỉ tính theo dung lượng lưu và số lần truy vấn. Với lượng tài liệu và lượt hỏi nhỏ, S3 Vectors rẻ hơn rất nhiều; đổi lại độ trễ truy vấn cao hơn một chút, vẫn chấp nhận được với ứng dụng chat.
+Vì sao chọn S3 Vectors: Amazon OpenSearch Serverless tính phí theo số OCU (đơn vị năng lực tính toán) được cấp mỗi giờ, và mức OCU tối thiểu đặt cho collection vẫn được tính kể cả khi không ai hỏi. S3 Vectors không cần cấp năng lực trước, chỉ tính theo dung lượng lưu và số lần truy vấn. Với lượng tài liệu và lượt hỏi nhỏ, S3 Vectors rẻ hơn rất nhiều; đổi lại độ trễ truy vấn cao hơn một chút, vẫn chấp nhận được với ứng dụng chat.
 
 Vì sao chọn Cohere Embed Multilingual v3: model hỗ trợ nhiều ngôn ngữ, trong đó có tiếng Việt, nên câu hỏi và tài liệu tiếng Việt được so khớp theo nghĩa chính xác hơn.
 
@@ -90,7 +90,7 @@ Kết quả mong đợi: câu trả lời nêu đúng con số trong tài liệu
 
 | Hiện tượng | Nguyên nhân và cách xử lý |
 | --- | --- |
-| Không thấy Amazon S3 Vectors trong danh sách vector store | Kiểm tra Region là Sydney và đang chọn **Quick create a new vector store**. Không chọn OpenSearch Serverless vì có phí nền cố định. |
+| Không thấy Amazon S3 Vectors trong danh sách vector store | Kiểm tra Region là Sydney và đang chọn **Quick create a new vector store**. Không chọn OpenSearch Serverless: dịch vụ này tính phí theo năng lực được cấp mỗi giờ, không hợp với tải nhỏ của workshop. |
 | Báo không có quyền dùng model | Kiểm tra trang của model trong **Model catalog**; tài khoản phải dùng được cả Cohere Embed Multilingual v3 và Amazon Nova Lite. |
 | Sync báo lỗi hoặc bỏ qua file | Kiểm tra định dạng file được hỗ trợ và bucket cùng Region với Knowledge Base. |
 | Hỏi thử nhưng trợ lý trả lời không tìm thấy | Chưa Sync hoặc Sync chưa xong; xem lại lịch sử Sync. |

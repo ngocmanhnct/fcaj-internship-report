@@ -66,7 +66,7 @@ cd backend
 python -m unittest -v test_lambda_function.py test_kb_sync_function.py
 ```
 
-Kết quả mong đợi: `Ran 25 tests`, `OK`.
+Kết quả mong đợi: `Ran 26 tests`, `OK`.
 
 ## Kiểm thử đầu cuối trên hệ thống thật
 
