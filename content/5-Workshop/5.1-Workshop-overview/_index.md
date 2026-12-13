@@ -85,7 +85,7 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 
 + **Region:** Asia Pacific (Sydney) `ap-southeast-2`.
 + **Time required:** about 4 hours for the base version, plus about 1 hour for the extension (the total of the roadmap above).
-+ **Cost of doing the workshop:** estimated under 1 USD if you clean up right after finishing; the extension adds about 0.23 USD for each day you keep WAF (details in [section 5.10](../5.10-cost/)).
++ **Cost of doing the workshop:** estimated under 1 USD if you clean up right after finishing; the extension adds about 0.23 USD for each day you keep WAF. The actual cost up to 13 December was 3.09 USD, of which WAF was 2.93 USD, because the system is kept running until the review (details in [section 5.10](../5.10-cost/)).
 + **Data:** a simulated employee handbook of the fictional company AnyCompany Vietnam.
 + **Source code:** the [workshop-src folder on GitHub](https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src).
 

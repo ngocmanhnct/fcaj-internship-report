@@ -17,10 +17,16 @@ Hầu hết dịch vụ trong bài tính tiền theo lượng sử dụng, nên 
 
 Ước tính tổng cộng **dưới 1 USD** nếu dọn dẹp ngay sau khi xong; nếu làm cả phần mở rộng, cộng thêm khoảng 0,23 USD cho mỗi ngày giữ WAF.
 
-{{% notice note %}}
-**Cần bổ sung:** chi phí thực tế sau khi làm workshop: ảnh trang **Billing and Cost Management → Bills** hoặc **Cost Explorer** lọc theo dịch vụ (`01-actual-cost.png`).
-{{% /notice %}}
-<!-- ![Chi phí thực tế](/images/5-Workshop/5.10-Cost/01-actual-cost.png) -->
+![Chi phí thực tế từ 01/11 đến 13/12/2026 trong Cost Explorer](/images/5-Workshop/5.10-Cost/01-actual-cost.png)
+
+*Cost Explorer từ 01/11 đến 13/12/2026, nhóm theo dịch vụ, lọc bỏ khoản Credit để thấy chi phí sử dụng thật (số của tháng 12 là ước tính đến ngày chụp). Khi không lọc, tổng là 0 USD vì credit của gói Free đã trừ hết.*
+
+Số thực tế khớp với ước tính ở trên:
+
++ Tổng cộng 3,09 USD cho toàn bộ quá trình làm, kiểm thử và giữ hệ thống chạy để chờ duyệt.
++ AWS WAF chiếm 2,93 USD (khoảng 95%), đúng với mức khoảng 0,23 USD cho mỗi ngày giữ web ACL.
++ Bedrock chỉ 0,15 USD cho tất cả các lần hỏi thử và kiểm thử. Cohere Embed, S3, Lambda, API Gateway, CloudFront, DynamoDB, Cognito và CloudWatch đều dưới 0,01 USD.
++ Không tính WAF, phần còn lại khoảng 0,16 USD, dưới mức 1 USD đã ước tính.
 
 #### 2. Dự toán khi vận hành thật
 

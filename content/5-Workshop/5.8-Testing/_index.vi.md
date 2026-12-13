@@ -61,7 +61,7 @@ Kết quả mong đợi ở dòng cuối: `Ran 26 tests` và `OK`.
 
 ![Kết quả kiểm thử đơn vị](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
 
-*Chạy trong CloudShell; ảnh ẩn bớt log JSON của Lambda và phần tên lớp trong ngoặc cho gọn. Ảnh chụp trước khi thêm ca 23 (mục 5.9, ngày 02/12) nên còn hiện `Ran 25 tests`.*
+*Chạy trong CloudShell (Region Sydney) ngày 13/12; ảnh ẩn bớt log JSON của Lambda và phần tên lớp trong ngoặc cho gọn.*
 
 #### 2. Kiểm thử đầu cuối
 

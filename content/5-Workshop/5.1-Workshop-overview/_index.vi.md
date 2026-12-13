@@ -85,7 +85,7 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 
 + **Region:** Asia Pacific (Sydney) `ap-southeast-2`.
 + **Thời gian thực hiện:** khoảng 4 giờ cho bản cơ bản, thêm khoảng 1 giờ nếu làm phần mở rộng (cộng từ bảng lộ trình ở trên).
-+ **Chi phí làm workshop:** ước tính dưới 1 USD nếu dọn dẹp ngay sau khi xong; phần mở rộng thêm khoảng 0,23 USD cho mỗi ngày giữ WAF (chi tiết ở [mục 5.10](../5.10-cost/)).
++ **Chi phí làm workshop:** ước tính dưới 1 USD nếu dọn dẹp ngay sau khi xong; phần mở rộng thêm khoảng 0,23 USD cho mỗi ngày giữ WAF. Thực tế đến 13/12 là 3,09 USD, trong đó WAF 2,93 USD vì hệ thống được giữ lại chờ duyệt (chi tiết ở [mục 5.10](../5.10-cost/)).
 + **Dữ liệu:** sổ tay nhân viên mô phỏng của công ty giả định AnyCompany Việt Nam.
 + **Mã nguồn:** thư mục [workshop-src trên GitHub](https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src).
 

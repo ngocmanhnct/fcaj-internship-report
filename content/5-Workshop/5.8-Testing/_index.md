@@ -61,7 +61,7 @@ Expected last lines: `Ran 26 tests` and `OK`.
 
 ![Unit test results](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
 
-*Run in CloudShell; the Lambda JSON logs and the class names in parentheses are hidden to keep it short. The screenshot was taken before case 23 was added (section 5.9, 2 December), so it still shows `Ran 25 tests`.*
+*Run in CloudShell (Sydney Region) on 13 December; the Lambda JSON logs and the class names in parentheses are hidden to keep it short.*
 
 #### 2. End-to-end tests
 

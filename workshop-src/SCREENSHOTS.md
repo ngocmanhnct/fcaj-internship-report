@@ -69,7 +69,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 
 Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
-- [x] Kết quả kiểm thử đơn vị, 25 ca (`01-unit-tests.png`, chạy trong CloudShell).
+- [x] Kết quả kiểm thử đơn vị, 26 ca (`01-unit-tests.png`, chạy trong CloudShell).
 - [x] Kết quả ca 16 (`02-throttling-test.png`, chạy lại 02/12 bằng `e2e_test.py --employee … --only 1 16 19`: 10 × 200, 8 × 429, 12 × 503; đã che email).
 - [x] Hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17 (`03-knowledge-update.png`, chụp trên giao diện ngày 02/12 bằng tài khoản quản lý, đã che email).
 - [x] Độ trễ trong Lambda theo từng 5 phút (`04-logs-insights-latency.png`).
@@ -94,7 +94,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 
 Thư mục ảnh: `static/images/5-Workshop/5.10-Cost/`
 
-- [ ] Cần bổ sung: chi phí thực tế sau khi làm workshop: ảnh trang **Billing and Cost Management → Bills** hoặc **Cost Explorer** lọc theo dịch vụ (`01-actual-cost.png`).
+- [x] Chi phí thực tế sau khi làm workshop: ảnh trang **Billing and Cost Management → Bills** hoặc **Cost Explorer** lọc theo dịch vụ (`01-actual-cost.png`).
 
 ## 5.11 Dọn dẹp tài nguyên
 

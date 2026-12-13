@@ -17,10 +17,16 @@ Almost every service in this workshop is billed by usage, so doing the workshop 
 
 The estimated total is **under 1 USD** if you clean up right after finishing; with the extension, add about 0.23 USD for each day you keep WAF.
 
-{{% notice note %}}
-**To add:** the actual cost after the workshop: a screenshot of **Billing and Cost Management → Bills** or **Cost Explorer** grouped by service (`01-actual-cost.png`).
-{{% /notice %}}
-<!-- ![Actual cost](/images/5-Workshop/5.10-Cost/01-actual-cost.png) -->
+![Actual cost from 1 November to 13 December 2026 in Cost Explorer](/images/5-Workshop/5.10-Cost/01-actual-cost.png)
+
+*Cost Explorer from 1 November to 13 December 2026, grouped by service, with the Credit charge type excluded to show the real usage cost (the December figures are estimates up to the day of the screenshot). Without the filter the total is 0 USD, because the Free plan credits covered all of it.*
+
+The actual figures match the estimate above:
+
++ 3.09 USD in total for building, testing and keeping the system running while it waits for review.
++ AWS WAF accounts for 2.93 USD (about 95%), in line with about 0.23 USD for each day the web ACL is kept.
++ Bedrock is only 0.15 USD for all the test questions. Cohere Embed, S3, Lambda, API Gateway, CloudFront, DynamoDB, Cognito and CloudWatch are each under 0.01 USD.
++ Without WAF, the rest comes to about 0.16 USD, under the 1 USD estimate.
 
 #### 2. Estimate for production use
 
