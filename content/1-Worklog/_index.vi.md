@@ -27,8 +27,8 @@ Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồ
 
 **Tuần 9 (26/11–02/12):** [Hoàn thiện Proposal, triển khai và kiểm thử Workshop](1.9-week9/)
 
-**Tuần 10 (03/12–09/12):** [Rà soát minh chứng, chuẩn bị demo và Blog 3](1.10-week10/)
+**Tuần 10 (03/12–09/12):** [Rà soát minh chứng và chuẩn bị demo](1.10-week10/)
 
-**Tuần 11 (10/12–16/12):** [Kế hoạch hoàn thiện video demo, Blog 3 và Workshop](1.11-week11/)
+**Tuần 11 (10/12–16/12):** [Kế hoạch hoàn thiện video demo và Workshop](1.11-week11/)
 
 **Tuần 12 (17/12–23/12):** [Kế hoạch nộp FCAJ, theo dõi duyệt và dọn tài nguyên](1.12-week12/)

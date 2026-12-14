@@ -15,19 +15,19 @@ Tuần hiện tại (3/12–9/12/2026). Tình hình dưới đây được cập
 ### Mục tiêu
 
 - Rà soát bằng chứng và hoàn thiện nội dung Workshop sau đợt kiểm thử.
-- Chuẩn bị video demo, Blog 3 và số liệu chi phí thực tế.
+- Chuẩn bị video demo và số liệu chi phí thực tế.
 
 ### Công việc trong tuần
 
 - Tổng hợp kết quả kiểm thử, ảnh minh chứng và các giới hạn kỹ thuật đã ghi nhận.
 - Đối chiếu nội dung song ngữ của báo cáo với kiến trúc và cấu hình hiện tại.
-- Rà soát các mục còn thiếu trước khi hoàn thiện: video demo, Blog 3, ảnh chi phí thực tế và hồ sơ nộp.
+- Rà soát các mục còn thiếu trước khi hoàn thiện: video demo, ảnh chi phí thực tế và hồ sơ nộp.
 
 ### Tình hình đến 4/12
 
 - Các kết quả kiểm thử, phần mở rộng bảo mật và Blog 1–2 đã được đưa vào worklog theo đúng mốc tuần trước.
 - Worklog đã có lộ trình 12 tuần; ngày lên văn phòng để trống chờ bổ sung.
-- Video demo, Blog 3 và ảnh chi phí thực tế là các đầu việc tiếp theo.
+- Video demo và ảnh chi phí thực tế là các đầu việc tiếp theo.
 
 ### Tài liệu học tập
 

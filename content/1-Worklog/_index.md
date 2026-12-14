@@ -27,8 +27,8 @@ The FCAJ internship runs from 01/10/2026 to 01/01/2027. This worklog has 12 cons
 
 **Week 9 (26/11–02/12):** [Finalize the Proposal, deploy and test the Workshop](1.9-week9/)
 
-**Week 10 (03/12–09/12):** [Review evidence and prepare the demo and Blog 3](1.10-week10/)
+**Week 10 (03/12–09/12):** [Review evidence and prepare the demo](1.10-week10/)
 
-**Week 11 (10/12–16/12):** [Plan to finish the demo video, Blog 3 and Workshop](1.11-week11/)
+**Week 11 (10/12–16/12):** [Plan to finish the demo video and Workshop](1.11-week11/)
 
 **Week 12 (17/12–23/12):** [Plan FCAJ submission, review and resource cleanup](1.12-week12/)

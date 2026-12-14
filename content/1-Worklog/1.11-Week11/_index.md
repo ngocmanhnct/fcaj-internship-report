@@ -14,20 +14,19 @@ Plan for 10/12–16/12/2026. Update this page with actual results at the end of 
 
 ### Objectives
 
-- Finish the demo video and Blog 3.
+- Finish the demo video and review the Workshop.
 - Review Workshop quality and actual costs.
 
 ### Planned work
 
 - Record a 3–5 minute demo showing answers with sources, both roles, a Guardrails case and a document update.
-- Finish Blog 3 about S3 Vectors and measured results.
 - Review Cost Explorer/Billing and capture the Workshop cost evidence.
 - Check screenshots, links, architecture, test cases and bilingual content.
 - Complete the self-evaluation and feedback sections if still missing.
 
 ### Target results
 
-- A demo video link and final Blog 3 draft ready to publish.
+- A demo video link and actual cost evidence.
 - Cost evidence and screenshots added to the Workshop.
 - A final checklist of remaining FCAJ submissions.
 

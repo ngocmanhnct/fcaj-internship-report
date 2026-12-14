@@ -15,19 +15,19 @@ Current week (3/12–9/12/2026). This status is updated through 4/12; remaining 
 ### Objectives
 
 - Review evidence and finish the Workshop content after system testing.
-- Prepare the demo video, Blog 3 and actual cost figures.
+- Prepare the demo video and actual cost figures.
 
 ### Work completed
 
 - Organized test results, evidence screenshots and recorded technical limitations.
 - Checked the bilingual report against the current architecture and configuration.
-- Reviewed the remaining items before completion: demo video, Blog 3, actual cost screenshot and submission materials.
+- Reviewed the remaining items before completion: demo video, actual cost screenshot and submission materials.
 
 ### Status through 4/12
 
 - Test results, the security extension and Blogs 1–2 are recorded in the previous week's worklog.
 - The worklog now has a 12-week timeline; office dates are left for later.
-- The demo video, Blog 3 and actual cost screenshot remain as next tasks.
+- The demo video and actual cost screenshot remain as next tasks.
 
 ### Learning resources
 

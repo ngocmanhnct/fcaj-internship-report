@@ -14,20 +14,19 @@ Kế hoạch cho tuần 10/12–16/12/2026. Cập nhật thành kết quả th�
 
 ### Mục tiêu
 
-- Hoàn thiện video demo và Blog 3.
+- Hoàn thiện video demo và rà soát Workshop.
 - Rà soát chất lượng Workshop và chi phí thực tế.
 
 ### Công việc dự kiến
 
 - Quay video demo 3–5 phút, thể hiện câu trả lời có nguồn, hai vai trò, một ca Guardrails và cập nhật tài liệu.
-- Hoàn thiện bản nháp Blog 3 về S3 Vectors và số liệu thực tế.
 - Xem Cost Explorer/Billing, chụp số liệu cho mục chi phí của Workshop.
 - Rà soát ảnh, đường dẫn, kiến trúc, test cases và nội dung song ngữ.
 - Hoàn thiện các mục tự đánh giá và feedback nếu còn thiếu.
 
 ### Kết quả cần đạt
 
-- Có link video demo và bản cuối Blog 3 sẵn sàng đăng.
+- Có link video demo và số liệu chi phí thực tế.
 - Các minh chứng và số liệu chi phí được bổ sung vào Workshop.
 - Danh sách việc còn lại trước hạn nộp FCAJ được chốt.
 

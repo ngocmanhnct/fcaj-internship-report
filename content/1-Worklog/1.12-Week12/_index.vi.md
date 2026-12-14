@@ -19,7 +19,6 @@ Kế hoạch cho tuần 17/12–23/12/2026. Hạn nộp FCAJ là 20/12; cập nh
 
 ### Công việc dự kiến
 
-- Đăng Blog 3 và cập nhật trang blog.
 - Rà soát link Workshop, video demo, Proposal, kiến trúc, ảnh minh chứng và báo cáo song ngữ.
 - Nộp link Workshop trên Portal và nộp summary.md cùng architecture.xml.
 - Theo dõi trạng thái duyệt; sửa và nộp lại nếu nhận được góp ý.

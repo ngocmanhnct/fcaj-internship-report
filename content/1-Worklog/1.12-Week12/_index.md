@@ -19,7 +19,6 @@ Plan for 17/12–23/12/2026. The FCAJ deadline is 20/12; update submission statu
 
 ### Planned work
 
-- Publish Blog 3 and update its report page.
 - Review the Workshop link, demo video, Proposal, architecture, evidence and bilingual report.
 - Submit the Workshop link on the Portal and submit summary.md with architecture.xml.
 - Track review status; revise and resubmit if feedback is received.
