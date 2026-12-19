@@ -609,14 +609,17 @@ async function changeLabel(doc, select) {
   }
 }
 
-// Xoá cần bấm hai lần (nút đổi thành "Bấm lần nữa để xoá" trong 4 giây), không dùng hộp thoại confirm().
+// Xoá cần bấm hai lần (nút đổi thành "Xoá?" trong 4 giây), không dùng hộp thoại confirm().
 async function deleteDocument(doc, button) {
   if (!button.classList.contains("confirm")) {
     button.classList.add("confirm");
-    button.textContent = "Bấm lần nữa để xoá";
+    // Nhãn xác nhận ngắn và nút có độ rộng cố định: bảng không giãn ra, nút không chạy khỏi chỗ con trỏ.
+    button.textContent = "Xoá?";
+    button.title = "Bấm lần nữa trong 4 giây để xoá";
     setTimeout(() => {
       button.classList.remove("confirm");
       button.textContent = "Xoá";
+      button.title = "";
     }, 4000);
     return;
   }

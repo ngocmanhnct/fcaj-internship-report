@@ -283,6 +283,7 @@ body {
   font: inherit; font-size: 0.85rem;
   background: none; border: 1px solid var(--border); border-radius: 8px;
   padding: 5px 10px; color: var(--error-text); cursor: pointer; white-space: nowrap;
+  min-width: 3.75rem; text-align: center;
 }
 .danger-button.confirm { background: var(--error-bg); border-color: var(--error-text); }
 .danger-button:disabled { opacity: 0.5; cursor: default; }
