@@ -6,28 +6,26 @@ chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
-{{% notice info %}}
-Tuần hiện tại (3/12–9/12/2026). Tình hình dưới đây được cập nhật đến 4/12; phần việc còn lại sẽ ghi thành kết quả khi hoàn tất.
-{{% /notice %}}
-
 ### Tuần 10 (3/12–9/12/2026)
 
 ### Mục tiêu
 
-- Rà soát bằng chứng và hoàn thiện nội dung Workshop sau đợt kiểm thử.
-- Chuẩn bị video demo và số liệu chi phí thực tế.
+- Đăng Blog 2 và rà soát minh chứng của Workshop sau đợt kiểm thử.
+- Hoàn thiện khung worklog 12 tuần, chuẩn bị video demo và số liệu chi phí thực tế.
 
 ### Công việc trong tuần
 
+- Đăng [Blog 2](../../3-blogsposted/3.2-blog2/) về S3 private + CloudFront OAC ngày 03/12, bổ sung link và ảnh bài đăng vào mục 3.2.
+- Lên văn phòng buổi 4 ngày 04/12: check-in 09:08, check-out 16:00.
+- Viết lại worklog thành 12 tuần liên tiếp từ 01/10 và đối chiếu nội dung song ngữ với kiến trúc, cấu hình hiện tại.
+- Tham gia [Event 2](../../4-eventparticipated/4.2-event2/) (AWS re:Invent 2026 Watch & Build Party) ngày 05/12.
 - Tổng hợp kết quả kiểm thử, ảnh minh chứng và các giới hạn kỹ thuật đã ghi nhận.
-- Đối chiếu nội dung song ngữ của báo cáo với kiến trúc và cấu hình hiện tại.
-- Rà soát các mục còn thiếu trước khi hoàn thiện: video demo, ảnh chi phí thực tế và hồ sơ nộp.
 
-### Tình hình đến 4/12
+### Kết quả đạt được
 
-- Các kết quả kiểm thử, phần mở rộng bảo mật và Blog 1–2 đã được đưa vào worklog theo đúng mốc tuần trước.
-- Worklog đã có lộ trình 12 tuần; ngày lên văn phòng để trống chờ bổ sung.
-- Video demo và ảnh chi phí thực tế là các đầu việc tiếp theo.
+- Đã đăng 2/3 blog; worklog có đủ khung 12 tuần.
+- Thêm 1 buổi văn phòng (tổng 4) và tham gia Event 2.
+- Chốt việc cho tuần sau: video demo, ảnh chi phí thực tế, Blog 3 và các trang Event.
 
 ### Tài liệu học tập
 

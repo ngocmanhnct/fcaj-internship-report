@@ -7,7 +7,23 @@ pre: " <b> 1. </b> "
 alwaysopen: true
 ---
 
-Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồm 12 giai đoạn liên tiếp, mỗi giai đoạn 7 ngày, bắt đầu từ 01/10 và kết thúc ngày 23/12. Tính đến 04/12, mình đang ở tuần 10; tuần 11–12 là kế hoạch theo hạn nộp FCAJ ngày 20/12 và sẽ được cập nhật theo kết quả thực tế. Ngày lên văn phòng và thông tin Event sẽ được bổ sung riêng.
+Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồm 12 giai đoạn liên tiếp, mỗi giai đoạn 7 ngày, bắt đầu từ 01/10 và kết thúc ngày 23/12. Nội dung cập nhật đến 19/12/2026; tuần 12 đang diễn ra.
+
+### Các buổi lên văn phòng
+
+Ca 09:00 tại tầng 26, Bitexco Financial Tower. Giờ check-in và check-out lấy theo lịch sử trên Portal FCAJ.
+
+| Buổi | Ngày | Check-in | Check-out | Tuần |
+|---|---|---|---|---|
+| 1 | Thứ Sáu, 16/10/2026 | 10:34 | 16:18 | [3](1.3-week3/) |
+| 2 | Thứ Năm, 22/10/2026 | 09:59 | 16:10 | [4](1.4-week4/) |
+| 3 | Thứ Hai, 23/11/2026 | 09:01 | 16:00 | [8](1.8-week8/) |
+| 4 | Thứ Sáu, 04/12/2026 | 09:08 | 16:00 | [10](1.10-week10/) |
+| 5 | Thứ Hai, 14/12/2026 | 09:01 | 16:00 | [11](1.11-week11/) |
+
+Ngày 24/10/2026 là Event 1 nên không tính là buổi văn phòng. Các buổi tiếp theo sẽ được bổ sung khi hoàn thành.
+
+### Các tuần
 
 **Tuần 1 (01/10–07/10):** [Làm quen yêu cầu FCAJ và chọn lộ trình học AWS](1.1-week1/)
 
@@ -27,8 +43,8 @@ Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồ
 
 **Tuần 9 (26/11–02/12):** [Hoàn thiện Proposal, triển khai và kiểm thử Workshop](1.9-week9/)
 
-**Tuần 10 (03/12–09/12):** [Rà soát minh chứng và chuẩn bị demo](1.10-week10/)
+**Tuần 10 (03/12–09/12):** [Đăng Blog 2, hoàn thiện worklog và tham gia Event 2](1.10-week10/)
 
-**Tuần 11 (10/12–16/12):** [Kế hoạch hoàn thiện video demo và Workshop](1.11-week11/)
+**Tuần 11 (10/12–16/12):** [Đăng Blog 3, chi phí thực tế và video demo bản đầu](1.11-week11/)
 
-**Tuần 12 (17/12–23/12):** [Kế hoạch nộp FCAJ, theo dõi duyệt và dọn tài nguyên](1.12-week12/)
+**Tuần 12 (17/12–23/12):** [Vai trò Quản lý tài liệu, Event 3 và nộp FCAJ](1.12-week12/)

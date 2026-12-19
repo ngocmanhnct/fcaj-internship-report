@@ -15,9 +15,10 @@ pre: " <b> 1.4. </b> "
 
 ### Công việc trong tuần
 
+- Lên văn phòng buổi 2 ngày 22/10: check-in 09:59, check-out 16:10.
 - Rà soát yêu cầu đầu ra và tiêu chí đánh giá Workshop của FCAJ.
 - Xác định nhóm người dùng và các câu hỏi thường gặp về nghỉ phép, công tác phí, IT và quy trình nhận việc.
-- Tham gia Event 1 của chương trình ngày 24/10; thông tin chi tiết sẽ được bổ sung riêng ở mục Event.
+- Tham gia [Event 1](../../4-eventparticipated/4.1-event1/) của chương trình ngày 24/10 tại tầng 26.
 - Tìm hiểu các khái niệm CloudWatch Metrics, Logs, Alarms và Dashboard.
 
 ### Kết quả đạt được

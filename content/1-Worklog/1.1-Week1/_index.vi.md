@@ -17,7 +17,7 @@ pre: " <b> 1.1. </b> "
 
 - Đọc nội quy chương trình, tiêu chí Workshop, báo cáo và các đầu việc cần hoàn thành.
 - Mở First Cloud Journey, xem các nhóm lab nền tảng và chọn thứ tự học phù hợp.
-- Lập danh sách yêu cầu cần theo dõi: buổi văn phòng, sự kiện, blog, Workshop và báo cáo song ngữ. Ngày văn phòng sẽ được bổ sung riêng.
+- Lập danh sách yêu cầu cần theo dõi: buổi văn phòng, sự kiện, blog, Workshop và báo cáo song ngữ. Các buổi lên văn phòng được tổng hợp ở trang [Nhật ký công việc](../).
 
 ### Kết quả đạt được
 

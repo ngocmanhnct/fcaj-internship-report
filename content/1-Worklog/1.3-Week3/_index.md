@@ -15,6 +15,7 @@ pre: " <b> 1.3. </b> "
 
 ### Work completed
 
+- Office session 1 on 16/10 (floor 26, Bitexco): checked in 10:34, checked out 16:18.
 - Studied IAM users, groups, roles, policies and JSON policy structure.
 - Practiced S3 static website hosting: created a bucket, configured the site, then made the bucket private and distributed it through CloudFront OAC.
 - Forked the FCAJ report template, installed Hugo and ran the site locally.

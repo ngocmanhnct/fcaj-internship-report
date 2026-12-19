@@ -15,6 +15,7 @@ pre: " <b> 1.3. </b> "
 
 ### Công việc trong tuần
 
+- Lên văn phòng buổi 1 ngày 16/10 (tầng 26, Bitexco): check-in 10:34, check-out 16:18.
 - Học IAM User, Group, Role, Policy và cấu trúc policy JSON.
 - Thực hành S3 Static Website: tạo bucket, cấu hình website, sau đó khóa bucket và phân phối nội dung qua CloudFront OAC.
 - Fork template báo cáo FCAJ, cài Hugo và chạy website ở máy cá nhân.

@@ -15,9 +15,10 @@ pre: " <b> 1.4. </b> "
 
 ### Work completed
 
+- Office session 2 on 22/10: checked in 09:59, checked out 16:10.
 - Reviewed FCAJ Workshop deliverables and scoring criteria.
 - Identified the user group and common questions about leave, travel expenses, IT and onboarding.
-- Participated in FCAJ Event 1 on 24/10; event details will be added separately in the Event section.
+- Attended FCAJ [Event 1](../../4-eventparticipated/4.1-event1/) on 24/10 on floor 26.
 - Studied CloudWatch metrics, logs, alarms and dashboards.
 
 ### Results

@@ -6,28 +6,26 @@ chapter: false
 pre: " <b> 1.10. </b> "
 ---
 
-{{% notice info %}}
-Current week (3/12–9/12/2026). This status is updated through 4/12; remaining work will be recorded when complete.
-{{% /notice %}}
-
 ### Week 10 (3/12–9/12/2026)
 
 ### Objectives
 
-- Review evidence and finish the Workshop content after system testing.
-- Prepare the demo video and actual cost figures.
+- Publish Blog 2 and review the Workshop evidence after system testing.
+- Finish the 12-week worklog outline and prepare the demo video and actual cost figures.
 
 ### Work completed
 
+- Published [Blog 2](../../3-blogsposted/3.2-blog2/) on private S3 + CloudFront OAC on 03/12 and added its link and screenshot to section 3.2.
+- Office session 4 on 04/12: checked in 09:08, checked out 16:00.
+- Rewrote the worklog as 12 consecutive weeks from 01/10 and checked the bilingual content against the current architecture and configuration.
+- Attended [Event 2](../../4-eventparticipated/4.2-event2/) (AWS re:Invent 2026 Watch & Build Party) on 05/12.
 - Organized test results, evidence screenshots and recorded technical limitations.
-- Checked the bilingual report against the current architecture and configuration.
-- Reviewed the remaining items before completion: demo video, actual cost screenshot and submission materials.
 
-### Status through 4/12
+### Results
 
-- Test results, the security extension and Blogs 1–2 are recorded in the previous week's worklog.
-- The worklog now has a 12-week timeline; office dates are left for later.
-- The demo video and actual cost screenshot remain as next tasks.
+- 2 of 3 blogs published; the worklog has a complete 12-week outline.
+- One more office session (4 in total) and Event 2 attended.
+- Set the next week's tasks: demo video, actual cost screenshot, Blog 3 and the Event pages.
 
 ### Learning resources
 

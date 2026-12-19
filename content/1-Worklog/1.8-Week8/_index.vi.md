@@ -15,6 +15,7 @@ pre: " <b> 1.8. </b> "
 
 ### Công việc trong tuần
 
+- Lên văn phòng buổi 3 ngày 23/11: check-in 09:01, check-out 16:00.
 - Rà soát tiêu chuẩn Workshop và nội dung báo cáo FCAJ.
 - Viết dàn ý Proposal: vấn đề, người dùng, phạm vi, kiến trúc, dịch vụ, chi phí và rủi ro.
 - Phác thảo kiến trúc gồm S3, Bedrock Knowledge Bases, S3 Vectors, Lambda, API Gateway, CloudFront, CloudWatch và SNS.

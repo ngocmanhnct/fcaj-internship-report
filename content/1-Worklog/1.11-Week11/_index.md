@@ -6,29 +6,32 @@ chapter: false
 pre: " <b> 1.11. </b> "
 ---
 
-{{% notice info %}}
-Plan for 10/12–16/12/2026. Update this page with actual results at the end of the week.
-{{% /notice %}}
-
 ### Week 11 (10/12–16/12/2026)
 
 ### Objectives
 
-- Finish the demo video and review the Workshop.
-- Review Workshop quality and actual costs.
+- Publish Blog 3 and complete the Event pages.
+- Capture actual cost figures and a first demo video for the Workshop.
 
-### Planned work
+### Work completed
 
-- Record a 3–5 minute demo showing answers with sources, both roles, a Guardrails case and a document update.
-- Review Cost Explorer/Billing and capture the Workshop cost evidence.
-- Check screenshots, links, architecture, test cases and bilingual content.
-- Complete the self-evaluation and feedback sections if still missing.
+- Wrote the Event 1 and Event 2 pages with content and check-in photos (10/12).
+- Published [Blog 3](../../3-blogsposted/3.3-blog3/) on S3 Vectors for Bedrock Knowledge Bases on 11/12 and updated section 3.3.
+- Reviewed the Workshop overview, fixed the OpenSearch and cost figures and added a test summary table (12/12).
+- Captured actual costs in Cost Explorer from 01/11 to 13/12 for section 5.10 and retook the unit test screenshot for section 5.8 (13/12).
+- Recorded and edited the first demo video (14/12).
+- Updated the university's new name and the class code on the student info page (14/12).
+- Office session 5 on 14/12: checked in 09:01, checked out 16:00.
 
-### Target results
+### Results
 
-- A demo video link and actual cost evidence.
-- Cost evidence and screenshots added to the Workshop.
-- A final checklist of remaining FCAJ submissions.
+- All 3 of 3 blogs published; the Event 1 and Event 2 pages are complete.
+- Actual cost through 13/12 was $3.09, of which AWS WAF was $2.93 (about 95%); the figures are in section 5.10.
+- A first demo video and 5 office sessions in total.
+
+### Challenge and response
+
+- WAF is billed per hour, so it made up almost all of the cost despite very little traffic. Recorded this in section 5.10 and put WAF first in the cleanup list in section 5.11.
 
 ### Learning resources
 

@@ -20,14 +20,14 @@ pre: " <b> 1.9. </b> "
 - Resolved a zero model quota by checking Service Quotas, opening an AWS Support case and syncing the documents again.
 - Added Cognito, DynamoDB, Guardrails, automatic document sync, a scanned-PDF parser and AWS WAF.
 - Added six Word, Excel, PDF, English and manager-only sample documents; retested both user roles.
-- Tested alarms with real failures and published Blog 1 and Blog 2.
+- Tested alarms with real failures and published Blog 1 (30/11).
 
 ### Results
 
 - All four documents synced after the quota increase; the core application returned Vietnamese answers with sources.
 - Passed 11/11 core questions, 28/28 employee cases and 14/14 manager cases; unit tests passed 26/26.
 - Both alarms worked during failure tests; tested document permissions, access limits, Guardrails and WAF.
-- Published Blog 1 and Blog 2. The extended design is estimated at about $16.55/month.
+- Published Blog 1. The extended design is estimated at about $16.55/month.
 - Recorded a limitation: contextual grounding incorrectly blocked some Vietnamese answers, so it was disabled.
 
 ### Learning resources

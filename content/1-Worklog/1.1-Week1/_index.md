@@ -17,7 +17,7 @@ pre: " <b> 1.1. </b> "
 
 - Read the programme rules, Workshop criteria, report requirements and required deliverables.
 - Opened First Cloud Journey, reviewed its foundational labs and chose a learning order.
-- Made a checklist for office attendance, events, blogs, the Workshop and the bilingual report. Office dates will be added separately.
+- Made a checklist for office attendance, events, blogs, the Workshop and the bilingual report. Office sessions are listed on the [Worklog](../) page.
 
 ### Results
 

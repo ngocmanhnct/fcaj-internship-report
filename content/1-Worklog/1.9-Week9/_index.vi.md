@@ -20,14 +20,14 @@ pre: " <b> 1.9. </b> "
 - Xử lý quota gọi mô hình bằng 0: kiểm tra Service Quotas, mở case AWS Support và đồng bộ lại tài liệu.
 - Bổ sung Cognito, DynamoDB, Guardrails, tự đồng bộ tài liệu, parser PDF scan và AWS WAF.
 - Thêm 6 tài liệu mẫu ở định dạng Word, Excel, PDF, tiếng Anh và tài liệu dành cho quản lý; kiểm thử lại hai vai trò.
-- Thử alarm bằng lỗi thật và đăng Blog 1, Blog 2.
+- Thử alarm bằng lỗi thật và đăng Blog 1 (30/11).
 
 ### Kết quả đạt được
 
 - 4/4 tài liệu đồng bộ thành công sau khi quota được cấp; bản cốt lõi trả lời tiếng Việt kèm nguồn.
 - Kiểm thử đạt 11/11 câu hỏi của bản cốt lõi, 28/28 ca cho nhân viên và 14/14 ca cho quản lý; unit test đạt 26/26.
 - Hai alarm hoạt động khi thử lỗi; kiểm tra quyền tài liệu, giới hạn truy cập, Guardrails và WAF.
-- Blog 1 và Blog 2 đã được đăng. Dự toán bản mở rộng khoảng 16,55 USD/tháng.
+- Blog 1 đã được đăng. Dự toán bản mở rộng khoảng 16,55 USD/tháng.
 - Ghi nhận giới hạn: contextual grounding chặn nhầm một số câu trả lời tiếng Việt nên tắt tính năng này.
 
 ### Tài liệu học tập

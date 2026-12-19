@@ -7,7 +7,23 @@ pre: " <b> 1. </b> "
 alwaysopen: true
 ---
 
-The FCAJ internship runs from 01/10/2026 to 01/01/2027. This worklog has 12 consecutive seven-day periods, starting on 01/10 and ending on 23/12. As of 04/12, Week 10 is in progress; Weeks 11–12 are plans leading to the 20/12 FCAJ deadline and will be updated with actual results. Office dates and Event details will be added separately.
+The FCAJ internship runs from 01/10/2026 to 01/01/2027. This worklog has 12 consecutive seven-day periods, starting on 01/10 and ending on 23/12. Updated through 19/12/2026; Week 12 is in progress.
+
+### Office sessions
+
+09:00 shift on floor 26, Bitexco Financial Tower. Check-in and check-out times are from the FCAJ Portal history.
+
+| Session | Date | Check-in | Check-out | Week |
+|---|---|---|---|---|
+| 1 | Friday, 16/10/2026 | 10:34 | 16:18 | [3](1.3-week3/) |
+| 2 | Thursday, 22/10/2026 | 09:59 | 16:10 | [4](1.4-week4/) |
+| 3 | Monday, 23/11/2026 | 09:01 | 16:00 | [8](1.8-week8/) |
+| 4 | Friday, 04/12/2026 | 09:08 | 16:00 | [10](1.10-week10/) |
+| 5 | Monday, 14/12/2026 | 09:01 | 16:00 | [11](1.11-week11/) |
+
+24/10/2026 was Event 1, so it is not counted as an office session. Further sessions will be added when complete.
+
+### Weeks
 
 **Week 1 (01/10–07/10):** [FCAJ requirements and AWS learning plan](1.1-week1/)
 
@@ -27,8 +43,8 @@ The FCAJ internship runs from 01/10/2026 to 01/01/2027. This worklog has 12 cons
 
 **Week 9 (26/11–02/12):** [Finalize the Proposal, deploy and test the Workshop](1.9-week9/)
 
-**Week 10 (03/12–09/12):** [Review evidence and prepare the demo](1.10-week10/)
+**Week 10 (03/12–09/12):** [Blog 2, the full worklog and Event 2](1.10-week10/)
 
-**Week 11 (10/12–16/12):** [Plan to finish the demo video and Workshop](1.11-week11/)
+**Week 11 (10/12–16/12):** [Blog 3, actual costs and the first demo video](1.11-week11/)
 
-**Week 12 (17/12–23/12):** [Plan FCAJ submission, review and resource cleanup](1.12-week12/)
+**Week 12 (17/12–23/12):** [Document manager role, Event 3 and FCAJ submission](1.12-week12/)

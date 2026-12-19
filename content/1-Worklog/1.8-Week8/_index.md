@@ -15,6 +15,7 @@ pre: " <b> 1.8. </b> "
 
 ### Work completed
 
+- Office session 3 on 23/11: checked in 09:01, checked out 16:00.
 - Reviewed the FCAJ Workshop standard and report requirements.
 - Outlined the Proposal: problem, users, scope, architecture, services, cost and risks.
 - Sketched an architecture with S3, Bedrock Knowledge Bases, S3 Vectors, Lambda, API Gateway, CloudFront, CloudWatch and SNS.
