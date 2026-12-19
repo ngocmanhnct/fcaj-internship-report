@@ -81,7 +81,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
 Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 
-- [x] Sơ đồ kiến trúc bản mở rộng (`01-architecture-extended.png`, vẽ 02/12; file gốc `architecture-extended.drawio` cùng thư mục, ảnh PNG cũng nhúng sẵn sơ đồ nên mở thẳng bằng draw.io được). Sửa sơ đồ thì xuất lại PNG và chép XML không nén sang `submission/architecture.xml`.
+- [x] Sơ đồ kiến trúc bản mở rộng (`01-architecture-extended.png`, vẽ 02/12, vẽ lại 19/12 thêm luồng D–E của vai trò Quản lý tài liệu; file gốc `architecture-extended.drawio` cùng thư mục, ảnh PNG cũng nhúng sẵn sơ đồ nên mở thẳng bằng draw.io được). Sửa sơ đồ thì xuất lại PNG và chép XML không nén sang `submission/architecture.xml`.
 - [x] User và nhóm trong `rag-users` (`02-cognito-users.png`, đã che email và mã user).
 - [x] Màn hình đăng nhập của trợ lý (`03-login.png`, chụp 30/11).
 - [x] Cùng một câu hỏi, nhân viên và quản lý nhận hai kết quả khác nhau (`04-role-filter.png`, ghép 2 ảnh chụp trên giao diện ngày 02/12, đã che email).

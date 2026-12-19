@@ -64,7 +64,9 @@ Question and answer:
 
 Lambda returns `{"answer": "...", "sources": [{"file": "...", "excerpt": "...", "effectiveDate": "..."}], "requestId": "..."}`, and the interface shows the answer, the expandable source list with each source's effective date, and the response time. Questions outside the documents get a fixed "not found" answer.
 
-Document updates: (A) a member of the document manager group uploads, relabels or deletes a document on the web page (or an administrator works directly in S3); uploading or deleting a document (with its `.metadata.json` file) sends an S3 event to the `rag-kb-sync` Lambda; (B) the function starts a Sync (`StartIngestionJob`) and merges events that arrive close together; (C) the Knowledge Base chunks the files, creates embeddings and writes the vectors to S3 Vectors. The next question can already use the new content.
+Document management on the web: (D) a member of the `quan-ly-tai-lieu` group calls `/docs` along path 3–5; Lambda checks the group in the token, then lists, relabels or deletes documents, or writes the label first and issues a presigned upload URL; (E) the browser sends the file straight to the documents bucket with that URL (10 MB maximum, valid for 5 minutes). Every change made in D–E then runs flow A–C.
+
+Document updates: (A) uploading or deleting a document (with its `.metadata.json` file) sends an S3 event to the `rag-kb-sync` Lambda; (B) the function starts a Sync (`StartIngestionJob`) and merges events that arrive close together; (C) the Knowledge Base chunks the files, creates embeddings and writes the vectors to S3 Vectors. The next question can already use the new content.
 
 Monitoring: Lambda and API Gateway metrics and the Lambda JSON logs go to CloudWatch. Handled Bedrock failures return 502 and are caught by the API 5xx alarm; unhandled failures (missing configuration, timeouts) are caught by the Lambda errors alarm. Alarms notify the SNS topic, which emails the administrator.
 

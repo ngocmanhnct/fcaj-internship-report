@@ -44,13 +44,16 @@ The diagram (click it to view full size) keeps the layout from section 5.3; dash
 
 **Document update flow** (A–C replace the manual Sync click from section 5.3):
 
-- **A.** A member of the document manager group uploads, relabels or deletes a document on the web page (step 10), or an administrator works directly in the documents bucket (together with the `.metadata.json` file); S3 sends an event to the Lambda function `rag-kb-sync`.
+- **A.** A file is added, changed or deleted in the documents bucket (together with its `.metadata.json` file), either by a member of the document manager group on the web page (D–E below) or by an administrator directly; S3 sends an event to the Lambda function `rag-kb-sync`.
 - **B.** `rag-kb-sync` calls `StartIngestionJob` (step 7 below explains how several events share one sync).
 - **C.** The Knowledge Base reads the files, splits them into chunks, creates embeddings, writes the new vectors to S3 Vectors and removes the vectors of deleted files.
 
 The monitoring flow is the same as in section 5.3: logs and metrics go to CloudWatch, and alarms email the administrator through SNS.
 
-The document manager role in step 10 adds no new service: it reuses Cognito, CloudFront, API Gateway, the `rag-query-handler` Lambda and the documents bucket, then feeds flow A–C, so the diagram does not draw it separately.
+**Document management on the web** (step 10, no new service):
+
+- **D.** A member of the `quan-ly-tai-lieu` group calls `/docs` along path 3–5 (CloudFront, JWT authorizer, Lambda). The `rag-query-handler` Lambda checks the group in the token, then lists documents, writes a label file, deletes a document, or writes the label first and issues a presigned upload URL.
+- **E.** The browser sends the file straight to the documents bucket with that URL (10 MB maximum, valid for 5 minutes; the bucket's CORS only accepts requests from the assistant's CloudFront domain). Every change made in D–E then runs flow A–C.
 
 #### How to deploy
 

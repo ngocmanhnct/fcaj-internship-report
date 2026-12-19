@@ -64,7 +64,9 @@ Luồng hỏi đáp:
 
 Lambda trả `{"answer": "...", "sources": [{"file": "...", "excerpt": "...", "effectiveDate": "..."}], "requestId": "..."}`; giao diện hiển thị câu trả lời, danh sách nguồn mở rộng được kèm ngày hiệu lực và thời gian trả lời. Câu hỏi ngoài tài liệu nhận một câu trả lời "không tìm thấy" cố định.
 
-Cập nhật tài liệu: (A) người thuộc nhóm Quản lý tài liệu upload, đổi nhãn hoặc xoá trên trang web (hoặc quản trị viên làm trực tiếp trên S3); tải lên hoặc xóa tài liệu (kèm file `.metadata.json`) làm S3 gửi sự kiện tới Lambda `rag-kb-sync`; (B) hàm này chạy Sync (`StartIngestionJob`) và gộp các sự kiện đến gần nhau; (C) Knowledge Base cắt đoạn, tạo embedding và ghi vector vào S3 Vectors. Ngay câu hỏi tiếp theo đã dùng được nội dung mới.
+Quản lý tài liệu trên web: (D) người thuộc nhóm `quan-ly-tai-lieu` gọi `/docs` theo đường 3–5; Lambda kiểm tra nhóm trong token, rồi liệt kê, đổi nhãn, xoá tài liệu, hoặc ghi nhãn trước rồi cấp URL upload ký trước; (E) trình duyệt gửi file thẳng lên bucket tài liệu bằng URL đó (tối đa 10 MB, hạn 5 phút). Mọi thay đổi ở D–E chạy tiếp luồng A–C.
+
+Cập nhật tài liệu: (A) tải lên hoặc xóa tài liệu (kèm file `.metadata.json`) làm S3 gửi sự kiện tới Lambda `rag-kb-sync`; (B) hàm này chạy Sync (`StartIngestionJob`) và gộp các sự kiện đến gần nhau; (C) Knowledge Base cắt đoạn, tạo embedding và ghi vector vào S3 Vectors. Ngay câu hỏi tiếp theo đã dùng được nội dung mới.
 
 Giám sát: metric của Lambda, API Gateway và log JSON của Lambda được gửi lên CloudWatch. Lỗi Bedrock đã được xử lý trả 502 và được alarm 5xx của API phát hiện; lỗi không xử lý được (thiếu cấu hình, timeout) được alarm lỗi Lambda phát hiện. Alarm gửi tới SNS topic, SNS gửi email cho quản trị viên.
 

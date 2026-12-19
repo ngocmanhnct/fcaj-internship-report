@@ -44,13 +44,16 @@ Sơ đồ (bấm vào ảnh để xem cỡ lớn) giữ bố cục của mục 5
 
 **Luồng cập nhật tài liệu** (A–C thay cho bước bấm Sync bằng tay ở mục 5.3):
 
-- **A.** Người thuộc nhóm Quản lý tài liệu upload, đổi nhãn hoặc xoá tài liệu trên trang web (bước 10), hoặc quản trị viên làm trực tiếp trong bucket tài liệu (kèm file `.metadata.json`); S3 gửi sự kiện tới Lambda `rag-kb-sync`.
+- **A.** Có file thêm, sửa hoặc xoá trong bucket tài liệu (kèm file `.metadata.json`), do người thuộc nhóm Quản lý tài liệu làm trên trang web (D–E bên dưới) hoặc quản trị viên làm trực tiếp; S3 gửi sự kiện tới Lambda `rag-kb-sync`.
 - **B.** `rag-kb-sync` gọi `StartIngestionJob` (cách gộp nhiều sự kiện vào một lần Sync ở bước 7 bên dưới).
 - **C.** Knowledge Base đọc file, cắt đoạn, tạo embedding, ghi vector mới vào S3 Vectors và xóa vector của file đã bị xóa.
 
 Luồng giám sát giữ nguyên như mục 5.3: log và metric lên CloudWatch, alarm qua SNS gửi email cho quản trị viên.
 
-Vai trò Quản lý tài liệu ở bước 10 không thêm dịch vụ nào: nó dùng lại Cognito, CloudFront, API Gateway, Lambda `rag-query-handler` và bucket tài liệu, rồi đi vào luồng A–C, nên sơ đồ không vẽ riêng luồng này.
+**Luồng quản lý tài liệu trên web** (bước 10, không thêm dịch vụ mới):
+
+- **D.** Người thuộc nhóm `quan-ly-tai-lieu` gọi `/docs` theo đường 3–5 (CloudFront, JWT authorizer, Lambda). Lambda `rag-query-handler` kiểm tra nhóm trong token, rồi liệt kê tài liệu, ghi file nhãn, xoá tài liệu, hoặc ghi nhãn trước rồi cấp URL upload ký trước.
+- **E.** Trình duyệt gửi file thẳng lên bucket tài liệu bằng URL đó (tối đa 10 MB, hạn 5 phút; CORS của bucket chỉ nhận request từ domain CloudFront của trợ lý). Mọi thay đổi ở D–E đều chạy tiếp luồng A–C.
 
 #### Cách triển khai
 

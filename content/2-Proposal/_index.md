@@ -44,7 +44,7 @@ The project uses **simulated data**: a sample employee handbook written by the s
 
 [![Internal document Q&A assistant architecture](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
 
-*The full architecture after the extension (click the image to view it full size). Dashed orange frames mark the extension components; the numbers 1–10 and A–C are explained in [section 5.9](../5-workshop/5.9-security/), and the diagram labels are in Vietnamese. The basic architecture at proposal time is in [section 5.3](../5-workshop/5.3-architecture/).*
+*The full architecture after the extension (click the image to view it full size). Dashed orange frames mark the extension components; the numbers 1–10, A–C and D–E are explained in [section 5.9](../5-workshop/5.9-security/), and the diagram labels are in Vietnamese. The basic architecture at proposal time is in [section 5.3](../5-workshop/5.3-architecture/).*
 
 *Question-answering flow*
 1. The user opens the web interface (S3 + CloudFront) and submits a question.

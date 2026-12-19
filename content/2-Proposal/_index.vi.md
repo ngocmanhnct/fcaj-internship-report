@@ -44,7 +44,7 @@ Dự án dùng **dữ liệu mô phỏng**: bộ sổ tay nhân viên mẫu do s
 
 [![Sơ đồ kiến trúc trợ lý hỏi đáp tài liệu nội bộ](/images/5-Workshop/5.9-Security/01-architecture-extended.png)](/images/5-Workshop/5.9-Security/01-architecture-extended.png)
 
-*Sơ đồ kiến trúc đầy đủ sau khi làm phần mở rộng (bấm vào ảnh để xem cỡ lớn). Viền cam đứt nét đánh dấu các thành phần mở rộng; các số 1–10 và A–C được giải thích ở [mục 5.9](../5-workshop/5.9-security/). Kiến trúc cơ bản lúc lập đề xuất ở [mục 5.3](../5-workshop/5.3-architecture/).*
+*Sơ đồ kiến trúc đầy đủ sau khi làm phần mở rộng (bấm vào ảnh để xem cỡ lớn). Viền cam đứt nét đánh dấu các thành phần mở rộng; các số 1–10, A–C và D–E được giải thích ở [mục 5.9](../5-workshop/5.9-security/). Kiến trúc cơ bản lúc lập đề xuất ở [mục 5.3](../5-workshop/5.3-architecture/).*
 
 *Luồng hỏi đáp*
 1. Người dùng mở giao diện web (S3 + CloudFront) và gửi câu hỏi.
