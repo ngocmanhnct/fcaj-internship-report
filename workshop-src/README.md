@@ -2,27 +2,30 @@
 
 Mã nguồn cho hệ thống RAG serverless: giao diện web (S3 + CloudFront) → Amazon API Gateway (HTTP API)
 → AWS Lambda → Amazon Bedrock Knowledge Bases (S3 Vectors + Amazon Nova Lite). Region: Asia Pacific (Sydney) `ap-southeast-2`.
-Phần mở rộng (mục 5.9) thêm Amazon Cognito, Amazon DynamoDB, Amazon Bedrock Guardrails và AWS WAF.
+Phần mở rộng (mục 5.9) thêm Amazon Cognito, Amazon DynamoDB, Amazon Bedrock Guardrails, AWS WAF và vai trò Quản lý tài liệu (upload, đổi nhãn, xoá tài liệu ngay trên web).
 
 ## Cấu trúc thư mục
 
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `backend/lambda_function.py` | Lambda `rag-query-handler`: kiểm tra câu hỏi, gọi `RetrieveAndGenerate`, trả `answer` + `sources` |
-| `backend/test_lambda_function.py` | 23 ca kiểm thử đơn vị (10 ca bản cơ bản, 13 ca phần mở rộng), chạy trên máy, không cần tài khoản AWS |
+| `backend/test_lambda_function.py` | 32 ca kiểm thử đơn vị (10 ca bản cơ bản, 13 ca phần mở rộng, 9 ca vai trò Quản lý tài liệu), chạy trên máy, không cần tài khoản AWS |
 | `backend/kb_sync_function.py` | Lambda `rag-kb-sync` (mở rộng): nhận sự kiện S3, tự chạy `StartIngestionJob` khi tài liệu đổi |
 | `backend/test_kb_sync_function.py` | 3 ca kiểm thử đơn vị cho `rag-kb-sync` |
 | `backend/events/*.json` | Test event dán vào tab **Test** của console Lambda |
 | `backend/iam-policy.json` | Inline policy quyền tối thiểu cho role của Lambda (thay `<ACCOUNT_ID>`, `<KB_ID>`) |
 | `backend/iam-policy-extension.json` | Quyền thêm cho phần mở rộng: DynamoDB và `bedrock:ApplyGuardrail` |
+| `backend/iam-policy-doc-admin.json` | Quyền thêm cho vai trò Quản lý tài liệu: liệt kê, đọc, ghi, xoá file trong bucket tài liệu và xem trạng thái Sync |
 | `frontend/` | Giao diện chat: `index.html`, `app.js`, `style.css` |
 | `monitoring/logs-insights-queries.md` | Câu truy vấn CloudWatch Logs Insights: độ trễ, lỗi, câu trả lời không có nguồn |
 | `deploy/deploy-aws-cli.sh` | Script AWS CLI dựng Lambda, HTTP API, giao diện S3 + CloudFront và phần giám sát |
 | `deploy/deploy-security.sh` | Script dựng toàn bộ phần mở rộng (mục 5.9), chạy sau `deploy-aws-cli.sh` |
+| `deploy/deploy-doc-admin.sh` | Script dựng vai trò Quản lý tài liệu (mục 5.9, bước 10), chạy sau `deploy-security.sh` |
 | `tests/e2e_test.py` | Kiểm thử đầu cuối 17 ca của mục 5.8 và các ca 18–28 của phần mở rộng qua API thật, ghi bảng kết quả `e2e-results.md` |
-| `tests/invoke_as.py` | Gọi thẳng Lambda dưới vai trò nhân viên hoặc quản lý để thử phân quyền, không cần đăng nhập |
+| `tests/invoke_as.py` | Gọi thẳng Lambda dưới vai trò nhân viên, quản lý hoặc quản lý tài liệu để thử phân quyền, không cần đăng nhập; `--docs` gọi `GET /docs` |
 | `sample-docs/` | Tài liệu mẫu (dữ liệu mô phỏng) để nạp vào Knowledge Base |
 | `sample-docs/mo-rong/` | Tài liệu của phần mở rộng (tài liệu chỉ cho quản lý, PDF scan, tài liệu có lệnh cài sẵn) và `metadata/*.metadata.json` gắn nhãn phân quyền |
+| `sample-docs/quan-ly-tai-lieu/` | Tài liệu mẫu chỉ nhóm Quản lý tài liệu được xem (nhãn `doc_admin`) |
 
 ## Triển khai (tóm tắt, chi tiết xem tài liệu kế hoạch)
 
@@ -58,6 +61,17 @@ KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<ema
 
 Tùy chọn: `DAILY_LIMIT` (mặc định 50), `ENABLE_GROUNDING=1` bật kiểm tra bám nguồn (mặc định tắt vì tier Classic của Guardrails chưa hỗ trợ tiếng Việt), `ENABLE_FM_PARSING=0` bỏ parser nâng cao, `ENABLE_WAF=0` bỏ WAF (WAF tính phí cố định khoảng 7 USD/tháng). Sau khi dựng phần mở rộng, `deploy-aws-cli.sh` tự dừng để không ghi đè cấu hình bảo mật; chỉ đặt `ALLOW_RESET=1` khi thật sự muốn quay về bản cơ bản.
 
+### Vai trò Quản lý tài liệu (mục 5.9, bước 10)
+
+`deploy/deploy-doc-admin.sh` thêm nhóm Cognito `quan-ly-tai-lieu`, quyền IAM `rag-doc-admin`, 4 route `/docs` có JWT authorizer, CORS cho bucket tài liệu, behavior `/docs` và `/docs/*` trên CloudFront và trang Quản lý tài liệu trong giao diện. Chạy sau `deploy-security.sh`:
+
+```bash
+KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<email của bạn> \
+  bash repo/workshop-src/deploy/deploy-doc-admin.sh
+```
+
+`TEST_USERS_EMAIL` tạo user mẫu `<tên>+tailieu@<domain>` thuộc cả `nhan-vien` và `quan-ly-tai-lieu`. Thử quyền nhanh: `python3 tests/invoke_as.py employee --docs` (mong đợi `403`), `python3 tests/invoke_as.py doc_admin --docs` (mong đợi `200`).
+
 ## Chạy kiểm thử trên máy
 
 ```bash
@@ -66,7 +80,7 @@ cd backend
 python -m unittest -v test_lambda_function.py test_kb_sync_function.py
 ```
 
-Kết quả mong đợi: `Ran 26 tests`, `OK`.
+Kết quả mong đợi: `Ran 35 tests`, `OK`.
 
 ## Kiểm thử đầu cuối trên hệ thống thật
 

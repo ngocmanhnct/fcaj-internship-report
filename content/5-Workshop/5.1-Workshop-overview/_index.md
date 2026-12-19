@@ -18,7 +18,7 @@ This workshop builds an **internal document Q&A assistant** with a chat interfac
 + The system finds the most relevant document passages and lets a large language model compose the answer.
 + Every answer comes **with source citations** (file name and excerpt) so users can verify it.
 + If a question is not covered by the documents, the assistant says so instead of making something up.
-+ An administrator only needs to upload new documents to S3 and sync; the assistant can use the new knowledge without any code change.
++ An administrator only needs to upload new documents to S3 and sync; the assistant can use the new knowledge without any code change. In the extension, the people who own the documents (the document manager role) upload, change who can see, and withdraw documents on the web page themselves, with no AWS account.
 
 The technique is **RAG (Retrieval-Augmented Generation)**: before generating an answer, the system retrieves relevant passages and puts them into the prompt, so the model answers from the company's own data rather than from its general knowledge.
 
@@ -31,10 +31,10 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 | Criterion | Result | Details |
 | --- | --- | --- |
 | Correct answers with the right sources | 28/28 test questions with the employee account, 14/14 with the manager account | [Section&nbsp;5.8](../5.8-testing/) |
-| Unit tests | 26/26 pass, run locally without an AWS account | [Section&nbsp;5.8](../5.8-testing/) |
+| Unit tests | 35/35 pass, run locally without an AWS account | [Section&nbsp;5.8](../5.8-testing/) |
 | Latency | 0.94 seconds on average, 1.12 seconds at p90, covering both retrieval and answer generation (measured from CloudShell on 29 November) | [Section&nbsp;5.8](../5.8-testing/) |
 | Security | Cognito sign-in, documents filtered by group at retrieval time, Guardrails blocking prompt attacks and masking ID card and phone numbers, WAF rate limiting | [Section&nbsp;5.9](../5.9-security/) |
-| Knowledge updates | Upload a document to S3 and the Knowledge Base syncs by itself, with no code changes | [Section&nbsp;5.9](../5.9-security/) |
+| Knowledge updates | Upload a document to S3 and the Knowledge Base syncs by itself, with no code changes; the document manager role uploads, relabels and deletes documents on the web page (7/7 test cases pass) | [Section&nbsp;5.9](../5.9-security/) |
 | Running cost for 200 employees | About 8.5 USD per month for the base system based on measured tokens; the extension adds about 10.35 USD per month | [Section&nbsp;5.10](../5.10-cost/) |
 | Clean-up | A step-by-step deletion guide in the right order, with a final checklist | [Section&nbsp;5.11](../5.11-cleanup/) |
 
@@ -51,7 +51,7 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 | Amazon CloudFront | Serves the interface over HTTPS and keeps the bucket private with Origin Access Control |
 | Amazon CloudWatch, Amazon SNS | Logs, metrics, dashboard, alarms and email notifications |
 | AWS IAM | Least-privilege roles for Lambda and the Knowledge Base |
-| Amazon Cognito (extension) | Sign-in, with users split into employee and manager groups |
+| Amazon Cognito (extension) | Sign-in, with users split into employee, manager and document manager groups |
 | Amazon DynamoDB (extension) | Counts each user's questions per day, stores 👍/👎 feedback |
 | Amazon Bedrock Guardrails (extension) | Blocks prompt attacks, masks ID and phone numbers |
 | AWS WAF (extension) | Limits requests per IP, blocks IPs with a bad reputation |
@@ -64,7 +64,7 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 + Host a static web interface securely with a private S3 bucket and CloudFront OAC.
 + Monitor the system with CloudWatch alarms, a dashboard and email notifications through SNS.
 + Test answer quality, measure latency and estimate running costs.
-+ (Extension) Prepare it for real use: sign-in, document access by group, Guardrails, usage limits, WAF, automatic sync when documents change, and reading scanned PDFs.
++ (Extension) Prepare it for real use: sign-in, document access by group, Guardrails, usage limits, WAF, automatic sync when documents change, reading scanned PDFs, and a document management page for people without an AWS account.
 
 #### Workshop roadmap
 
@@ -77,7 +77,7 @@ The technique is **RAG (Retrieval-Augmented Generation)**: before generating an 
 | [5.6 Web interface](../5.6-frontend/) | The chat interface on private S3 with CloudFront OAC | 30 minutes |
 | [5.7 Monitoring](../5.7-monitoring/) | Dashboard, alarms and email alerts through SNS | 30 minutes |
 | [5.8 Testing](../5.8-testing/) | Unit tests, end-to-end tests and latency measurement | 30 minutes |
-| [5.9 Extension](../5.9-security/) | Sign-in, document access control, Guardrails, WAF, automatic sync, scanned PDFs | 60 minutes |
+| [5.9 Extension](../5.9-security/) | Sign-in, document access control, Guardrails, WAF, automatic sync, scanned PDFs, document manager role | 60 minutes |
 | [5.10 Cost](../5.10-cost/) | Estimate, measured figures and optimizations | 10 minutes |
 | [5.11 Clean up](../5.11-cleanup/) | Delete resources in the right order | 20 minutes |
 

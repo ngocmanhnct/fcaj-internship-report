@@ -14,13 +14,14 @@ The system built in sections 5.4–5.8 answers correctly, but it is not yet safe
 | --- | --- | --- | --- | --- |
 | 1 | Anyone can call the API | Outsiders use it for free or flood it and raise the Bedrock bill | Sign-in required (JWT authorizer), 50 questions per user per day, WAF limit per IP, Budgets cost alert | Cognito, API Gateway, DynamoDB, WAF |
 | 2 | Employees can read manager-only documents | Salary, bonus and hiring plans leak | Each document has an `access_level` label; Lambda filters at retrieval time by Cognito group; unlabeled documents are excluded | Cognito, Bedrock Knowledge Bases, S3 Vectors |
-| 3 | Direct prompt injection (typed by the user) and indirect injection (instructions planted in a document) | The assistant follows foreign instructions, leaks its prompt or gives skewed answers | Guardrails filters prompt attacks in questions; the prompt treats documents as data and never follows instructions inside them; only administrators can upload; the model has no tools to act with | Bedrock Guardrails, IAM |
+| 3 | Direct prompt injection (typed by the user) and indirect injection (instructions planted in a document) | The assistant follows foreign instructions, leaks its prompt or gives skewed answers | Guardrails filters prompt attacks in questions; the prompt treats documents as data and never follows instructions inside them; only administrators and the document manager group can upload; the model has no tools to act with | Bedrock Guardrails, IAM |
 | 4 | Personal data inside documents | The assistant reads out an employee's ID or phone number | Guardrails masks ID card and phone numbers with regular expressions; Lambda never logs the question text | Bedrock Guardrails |
 | 5 | Wrong answers that sound confident | Employees act on wrong information | Sources always shown; fixed "not found" sentence; 👍/👎 buttons to collect wrong answers; grounding check (optional, see the limitation in step 5) | Bedrock Guardrails, DynamoDB |
 | 6 | Outdated or conflicting documents | An expired policy gets quoted | Each document has an `owner` and an `effective_date`, shown next to the source; uploading or deleting a file triggers a sync automatically | S3 Event Notifications, Lambda |
 | 7 | Hard-to-read documents (scanned PDFs, tables) | The default parser cannot read text inside images, so the assistant says it found nothing | Advanced parsing with Amazon Nova Lite for PDF files | Bedrock Knowledge Bases |
 | 8 | Calling the API directly to bypass CloudFront and WAF | WAF becomes useless | CloudFront adds a secret header to every request; Lambda rejects requests without it | CloudFront, Lambda |
 | 9 | Data leaving controlled boundaries | Breaking personal data protection rules | Storage and processing stay in the Sydney Region; AWS states that Bedrock does not use prompts and responses to train models; feedback expires after 30 days (TTL); a real company should also check Vietnam's personal data protection rules | (process) |
+| 10 | Document owners have no AWS access | Someone with S3 access has to update documents for them, which is slow; or overly broad S3 permissions go to non-technical staff | Cognito group `quan-ly-tai-lieu`: upload, relabel and delete documents on the web page; Lambda checks permissions, limits file types and sizes, and logs every action | Cognito, API Gateway, Lambda, S3 |
 
 #### Architecture after the extension
 
@@ -43,11 +44,13 @@ The diagram (click it to view full size) keeps the layout from section 5.3; dash
 
 **Document update flow** (A–C replace the manual Sync click from section 5.3):
 
-- **A.** An administrator uploads or deletes a file in the documents bucket (together with its `.metadata.json` file); S3 sends an event to the Lambda function `rag-kb-sync`.
+- **A.** A member of the document manager group uploads, relabels or deletes a document on the web page (step 10), or an administrator works directly in the documents bucket (together with the `.metadata.json` file); S3 sends an event to the Lambda function `rag-kb-sync`.
 - **B.** `rag-kb-sync` calls `StartIngestionJob` (step 7 below explains how several events share one sync).
 - **C.** The Knowledge Base reads the files, splits them into chunks, creates embeddings, writes the new vectors to S3 Vectors and removes the vectors of deleted files.
 
 The monitoring flow is the same as in section 5.3: logs and metrics go to CloudWatch, and alarms email the administrator through SNS.
+
+The document manager role in step 10 adds no new service: it reuses Cognito, CloudFront, API Gateway, the `rag-query-handler` Lambda and the documents bucket, then feeds flow A–C, so the diagram does not draw it separately.
 
 #### How to deploy
 
@@ -170,7 +173,7 @@ A data source's parser cannot be changed after creation (error `parsingConfigura
 
 #### 9. The API behind CloudFront, and AWS WAF
 
-- **Same domain:** CloudFront adds the API Gateway origin for the `/ask` and `/feedback` paths (no caching, all headers forwarded except Host, including Authorization). The interface calls `/ask` on the same domain, so CORS is no longer needed.
+- **Same domain:** CloudFront adds the API Gateway origin for the `/ask` and `/feedback` paths (step 10 adds `/docs` and `/docs/*`; no caching, all headers forwarded except Host, including Authorization). The interface calls `/ask` on the same domain, so CORS is no longer needed.
 - **No back door:** CloudFront adds an `x-origin-verify` header with a secret string to every request it sends to the API. Lambda rejects (`403`) requests without it, so calling the `execute-api` address directly to avoid WAF does not work.
 - **AWS WAF `rag-web-acl`:** WAF for CloudFront is always created in `us-east-1`. Two rules: block an IP that sends more than 200 requests in 5 minutes; and the AWS-maintained list of IPs with a bad reputation (`AWSManagedRulesAmazonIpReputationList`). In a real company many employees share one office IP (NAT), so the per-IP limit must be above the office's total traffic; the per-user limit already exists in step 4.
 
@@ -180,9 +183,72 @@ CloudFront has a free flat-rate plan that includes WAF, but accounts on the AWS 
 
 *Over one day: 415 requests, 137 blocked. The peak around 04:00 on 30 November (Vietnam time) is case 28, blocked by the `gioi-han-moi-ip` rule.*
 
-#### 10. Extension test results
+#### 10. The Document manager role
 
-The cases below ran on 30 November 2026. Signed-in cases run with `tests/e2e_test.py --employee <email> --manager <email>`; the access, Guardrails, limit and feedback cases can also be run with `tests/invoke_as.py`.
+Up to step 9, adding, editing or withdrawing a document meant asking someone with S3 access in the console. In a real company the people who own the documents (administration, HR) usually have no AWS account, and giving them S3 permissions would be far too broad. This step adds a third Cognito group, `quan-ly-tai-lieu` (document manager), so they can do this work on the assistant's own web page.
+
+| Task | On the web page | On AWS |
+| --- | --- | --- |
+| See the documents and the sync status | **Quản lý tài liệu** (Document manager) button in the account bar | `GET /docs`: Lambda lists the bucket, reads the label in each `.metadata.json` file and gets the latest sync (`ListIngestionJobs`) |
+| Upload a new document or replace one | Pick the file, who can see it, the effective date and the owning department | `POST /docs/upload-url`: Lambda writes the label file **first**, then returns a presigned URL; the browser uploads straight to S3 |
+| Change who can see a document | Pick another value in the "Ai được xem" (who can see) column | `POST /docs/label`: Lambda rewrites the `.metadata.json` file |
+| Withdraw a document | **Xoá** (Delete) button, clicked again within 4 seconds to confirm | `POST /docs/delete`: Lambda deletes the document and its label file |
+
+Every change creates an S3 event, so the `rag-kb-sync` function from step 7 syncs by itself; the page shows the sync status and refreshes every 10 seconds until it finishes.
+
+Design decisions:
+
+- **An added permission, not a different role.** A document manager account belongs to both `nhan-vien` and `quan-ly-tai-lieu`: it asks questions like an employee and also gets the management page. The `quan-ly` (manager) group does not get this right, because reading confidential documents is not the same as editing documents.
+- **A new access level, `doc_admin`** ("document managers only"), for this group's own working documents such as `quy-trinh-quan-ly-tai-lieu.md`. The filter from step 3 becomes: employees `all`, managers add `manager`, document managers add `doc_admin`.
+- **Permissions are checked in Lambda**, from the groups in the verified token. The interface only shows or hides the button; calling `/docs` directly with an employee token still returns `403`.
+- **Files never pass through Lambda.** API Gateway limits the request size, so Lambda only issues an upload URL valid for 5 minutes (presigned POST). The `content-length-range` condition in the signature caps files at 10 MB; editing the form to send a larger file gets rejected by S3. The bucket's CORS only allows `POST` from the assistant's CloudFront domain.
+- **The label comes before the document.** Lambda writes `.metadata.json` before issuing the upload URL, so a document is never in the bucket without a label (unlabeled documents are excluded by the filter, see step 3).
+- **Safe file names.** Lambda strips Vietnamese diacritics, turns spaces and unusual characters into `-`, accepts only `.md .txt .html .csv .pdf .docx .xlsx`, and rejects `/` and `..` (nothing is written outside the bucket root and label files cannot be touched). A name that already exists returns `409` unless the user ticks "replace the old version" (the bucket has versioning, so the old version can still be restored).
+- **An audit trail.** Every action writes one JSON log line (`doc_upload_url`, `doc_label`, `doc_delete`) with the user, the file name and the label, searchable in CloudWatch Logs Insights.
+- **Least-privilege IAM.** Lambda only gains `s3:ListBucket` on the documents bucket, `s3:GetObject`/`PutObject`/`DeleteObject` inside it, and `bedrock:ListIngestionJobs` on the Knowledge Base (`workshop-src/backend/iam-policy-doc-admin.json`).
+
+Deployment (run after `deploy-security.sh`):
+
+```bash
+KB_ID=<Knowledge Base ID> DOCS_BUCKET=<documents bucket> TEST_USERS_EMAIL=<your email> \
+  bash repo/workshop-src/deploy/deploy-doc-admin.sh
+```
+
+The script creates the `quan-ly-tai-lieu` group and a sample user `<name>+tailieu@<domain>`, attaches the IAM policy, updates the Lambda code and environment variables, adds the 4 `/docs` routes with the JWT authorizer, the bucket CORS, two CloudFront behaviors `/docs` and `/docs/*`, the new interface and the sample document `quy-trinh-quan-ly-tai-lieu.md`. At the end it checks itself: calling `/docs` without signing in must return `401`.
+
+**Test results (19 December 2026).** Cases 36, 37 and 42 use `tests/invoke_as.py` (which gained a `doc_admin` role and a `--docs` option to call `GET /docs`); the others were done in the interface with the `+tailieu` account, then checked again with `invoke_as.py`. The test document was `Thông báo nghỉ Tết 2027.md` (simulated data, a Tet holiday notice), deleted after the test.
+
+| # | Test case | Expected | Actual result |
+| --- | --- | --- | --- |
+| 36 | Employee calls `GET /docs` | 403 | 403 "Chỉ vai trò Quản lý tài liệu được dùng chức năng này." (only the document manager role may use this) |
+| 37 | Manager calls `GET /docs` | 403 | 403 |
+| 38 | Upload `Thông báo nghỉ Tết 2027.md`, labelled "everyone" | File renamed to `thong-bao-nghi-tet-2027.md`, synced automatically, answerable | The sync ran by itself and finished in about a minute (1 added); asking for the first working day after Tet 2027 returned "Monday 15/02/2027" with its source |
+| 39 | Upload the same name again without "replace" | 409 | 409, asking the user to tick "replace" to overwrite |
+| 40 | Relabel that document to "managers only" | The document manager can no longer get the answer, a manager can | Correct: the document manager got "not found", the manager got "15/02/2027" |
+| 41 | Delete that document | The sync removes its vectors, nobody gets the answer any more | The sync ran by itself (1 deleted); the manager now gets "not found"; the document and its label file are gone from the bucket; the log has a `doc_delete` line |
+| 42 | Ask about `quy-trinh-quan-ly-tai-lieu.md` (label `doc_admin`) with all three roles | Only the document manager gets an answer | Employee and manager: "not found"; document manager: "within 2 working days of the new document taking effect", with its source |
+
+Nine unit tests were added for this role (employees and managers rejected, file name cleaning, label written before the URL is issued, size limit in the signature, duplicate names, invalid input, relabelling, `../` blocked on delete, the `doc_admin` filter when asking): 35/35 pass in total.
+
+![The document manager page right after an upload](/images/5-Workshop/5.9-Security/10-doc-manager-upload.png)
+
+*Case 38: the upload is done and the file name has been converted to plain ASCII; the top line is the sync status. The email is masked.*
+
+![The document manager asks about the new document and a doc_admin document](/images/5-Workshop/5.9-Security/11-doc-manager-answers.png)
+
+*Cases 38 and 42 in the interface: both answers carry their source and effective date.*
+
+![Permission checks with invoke_as.py in CloudShell](/images/5-Workshop/5.9-Security/12-doc-manager-roles.png)
+
+*Cases 36, 37, 42: `invoke_as.py <role> --docs`, then `invoke_as.py <role> "Văn bản hết hiệu lực phải được xoá trong bao lâu?"` (how soon must an expired document be deleted?) for employee, manager and document manager.*
+
+![After deleting the test document](/images/5-Workshop/5.9-Security/13-doc-manager-deleted.png)
+
+*Case 41: the deletion message, and the status line showing that the automatic sync removed 1 document.*
+
+#### 11. Extension test results
+
+The cases below ran on 30 November 2026. Signed-in cases run with `tests/e2e_test.py --employee <email> --manager <email>`; the access, Guardrails, limit and feedback cases can also be run with `tests/invoke_as.py`. Cases 36–42 for the document manager role are in step 10.
 
 | # | Test case | Expected | Actual |
 | --- | --- | --- | --- |
@@ -215,10 +281,11 @@ The screenshots below were taken on the interface on 02/12/2026 with the employe
 
 *Case 26: the answer comes from `bang-phu-cap-ban-scan.pdf`, a file that contains only a scanned image. The source excerpt is the text the parser read from the image: a few diacritics are wrong ("phu cấp", "thự việc"), but the amount of 400,000 VND is correct.*
 
-#### 11. Problems found while testing (2 December 2026)
+#### 12. Problems found while testing
 
-1. **The source excerpt was not masked.** Guardrails only masks the answer written by the model. The "Nguồn" (sources) part of the interface shows the first 300 characters of the original document passage, which Lambda returned as is. In case 25 the excerpt stopped at "mã tài sản I…", about 120 characters before the line with the ID card number, so nothing leaked that time; but any passage with an ID card or phone number in its first 300 characters would show the number when the user opens the source. The fix: Lambda masks the excerpt with the same two regular expressions as the guardrail (`\b\d{12}\b` becomes `{CCCD}`, `\b0\d{9}\b` becomes `{SO_DIEN_THOAI}`), before cutting the excerpt so half a number cannot show at the cut; a new unit test was added (26 of 26 pass), Lambda was redeployed and the main cases were rerun, all still matching. The more thorough approach that AWS recommends is to redact personal data before the documents are ingested into the Knowledge Base.
-2. **A manager got no answer to a shared question.** See the row "Manager asks the case 17 question" in the table above and [section 5.8](../5.8-testing/): fixed by raising `MAX_RESULTS` from 7 to 10.
+1. **The source excerpt was not masked (2 December 2026).** Guardrails only masks the answer written by the model. The "Nguồn" (sources) part of the interface shows the first 300 characters of the original document passage, which Lambda returned as is. In case 25 the excerpt stopped at "mã tài sản I…", about 120 characters before the line with the ID card number, so nothing leaked that time; but any passage with an ID card or phone number in its first 300 characters would show the number when the user opens the source. The fix: Lambda masks the excerpt with the same two regular expressions as the guardrail (`\b\d{12}\b` becomes `{CCCD}`, `\b0\d{9}\b` becomes `{SO_DIEN_THOAI}`), before cutting the excerpt so half a number cannot show at the cut; a new unit test was added (26 of 26 pass), Lambda was redeployed and the main cases were rerun, all still matching. The more thorough approach that AWS recommends is to redact personal data before the documents are ingested into the Knowledge Base.
+2. **A manager got no answer to a shared question (2 December 2026).** See the row "Manager asks the case 17 question" in the table above and [section 5.8](../5.8-testing/): fixed by raising `MAX_RESULTS` from 7 to 10.
+3. **The delete button moved away from the pointer (19 December 2026).** While waiting for confirmation, the button text changed to "Bấm lần nữa để xoá" (click again to delete), much longer than "Xoá", so the last column widened, the table gained a horizontal scrollbar and the button shifted right: a second click in the same place missed it. Fix: a short confirmation label, "Xoá?", with the full hint in a tooltip, and a fixed minimum button width, so the table layout no longer changes on click. Rechecked with an automated browser at 1280 px and 390 px: the button keeps its position and width and the table no longer scrolls sideways.
 
 #### Clean-up
 

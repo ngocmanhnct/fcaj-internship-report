@@ -69,7 +69,7 @@ Thư mục ảnh: `static/images/5-Workshop/5.7-Monitoring/`
 
 Thư mục ảnh: `static/images/5-Workshop/5.8-Testing/`
 
-- [x] Kết quả kiểm thử đơn vị, 26 ca (`01-unit-tests.png`, chạy trong CloudShell).
+- [x] Kết quả kiểm thử đơn vị, 35 ca (`01-unit-tests.png`, chụp lại trong CloudShell ngày 19/12 sau khi thêm vai trò Quản lý tài liệu).
 - [x] Kết quả ca 16 (`02-throttling-test.png`, chạy lại 02/12 bằng `e2e_test.py --employee … --only 1 16 19`: 10 × 200, 8 × 429, 12 × 503; đã che email).
 - [x] Hai câu trả lời trước và sau khi cập nhật tài liệu ở ca 17 (`03-knowledge-update.png`, chụp trên giao diện ngày 02/12 bằng tài khoản quản lý, đã che email).
 - [x] Độ trễ trong Lambda theo từng 5 phút (`04-logs-insights-latency.png`).
@@ -87,8 +87,9 @@ Thư mục ảnh: `static/images/5-Workshop/5.9-Security/`
 - [x] Cùng một câu hỏi, nhân viên và quản lý nhận hai kết quả khác nhau (`04-role-filter.png`, ghép 2 ảnh chụp trên giao diện ngày 02/12, đã che email).
 - [x] Câu tấn công bị chặn (`05-guardrail-blocked.png`), câu trả lời đã che CCCD (`06-pii-masked.png`), câu trả lời từ PDF scan (`07-scanned-pdf.png`): chụp trên giao diện ngày 02/12 bằng tài khoản nhân viên, đã che email.
 - [x] Bảng `rag-feedback` (`08-feedback-table.png`) và số request bị WAF chặn (`09-waf-blocked.png`), chụp 30/11.
-- [x] Kết quả ca 19 khi có token: 403 (chạy 02/12), đã điền vào bảng ở bước 10 của cả hai file và vào summary.
+- [x] Kết quả ca 19 khi có token: 403 (chạy 02/12), đã điền vào bảng ở bước 11 của cả hai file và vào summary.
 - [x] Kết quả các ca 18, 20–28 (đã điền ngày 30/11).
+- [x] Vai trò Quản lý tài liệu, chụp 19/12 bằng tài khoản `+tailieu` (đã che email): trang quản lý ngay sau khi upload (`10-doc-manager-upload.png`), câu trả lời từ tài liệu vừa upload và tài liệu nhãn `doc_admin` (`11-doc-manager-answers.png`), kiểm tra quyền ba vai trò bằng `invoke_as.py` trong CloudShell (`12-doc-manager-roles.png`, cắt bỏ thanh trên có tên tài khoản), sau khi xoá tài liệu thử (`13-doc-manager-deleted.png`). Kết quả ca 36–42 đã điền vào bước 10 của cả hai file.
 
 ## 5.10 Chi phí và tối ưu chi phí
 

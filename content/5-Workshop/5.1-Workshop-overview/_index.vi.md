@@ -18,7 +18,7 @@ Workshop xây dựng một **trợ lý hỏi đáp tài liệu nội bộ** dạ
 + Hệ thống tìm các đoạn tài liệu liên quan nhất, rồi để mô hình ngôn ngữ lớn tổng hợp câu trả lời.
 + Mỗi câu trả lời **kèm nguồn trích dẫn** (tên file và đoạn trích) để người dùng tự kiểm chứng.
 + Câu hỏi không có trong tài liệu thì trợ lý nói rõ là không tìm thấy, không tự bịa.
-+ Quản trị viên chỉ cần tải tài liệu mới lên S3 và đồng bộ, trợ lý sẽ dùng được kiến thức mới mà không cần sửa code.
++ Quản trị viên chỉ cần tải tài liệu mới lên S3 và đồng bộ, trợ lý sẽ dùng được kiến thức mới mà không cần sửa code. Ở phần mở rộng, người giữ tài liệu (vai trò Quản lý tài liệu) tự upload, đổi người được xem và thu hồi tài liệu ngay trên trang web, không cần tài khoản AWS.
 
 Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trước khi sinh câu trả lời, hệ thống truy xuất các đoạn tài liệu liên quan và đưa vào prompt. Nhờ vậy mô hình trả lời dựa trên dữ liệu của công ty thay vì kiến thức chung của nó.
 
@@ -31,10 +31,10 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 | Tiêu chí | Kết quả | Chi tiết |
 | --- | --- | --- |
 | Trả lời đúng, kèm đúng nguồn | 28/28 câu hỏi kiểm thử với tài khoản nhân viên, 14/14 với tài khoản quản lý | [Mục&nbsp;5.8](../5.8-testing/) |
-| Kiểm thử đơn vị | 26/26 ca đạt, chạy trên máy, không cần tài khoản AWS | [Mục&nbsp;5.8](../5.8-testing/) |
+| Kiểm thử đơn vị | 35/35 ca đạt, chạy trên máy, không cần tài khoản AWS | [Mục&nbsp;5.8](../5.8-testing/) |
 | Độ trễ | Trung bình 0,94 giây, p90 1,12 giây cho cả tìm đoạn lẫn sinh câu trả lời (đo từ CloudShell ngày 29/11) | [Mục&nbsp;5.8](../5.8-testing/) |
 | Bảo mật | Đăng nhập bằng Cognito, lọc tài liệu theo nhóm ngay ở bước truy xuất, Guardrails chặn tấn công prompt và che số CCCD, số điện thoại, WAF giới hạn request | [Mục&nbsp;5.9](../5.9-security/) |
-| Cập nhật kiến thức | Tải tài liệu lên S3 là Knowledge Base tự Sync, không cần sửa code | [Mục&nbsp;5.9](../5.9-security/) |
+| Cập nhật kiến thức | Tải tài liệu lên S3 là Knowledge Base tự Sync, không cần sửa code; vai trò Quản lý tài liệu upload, đổi nhãn, xoá tài liệu ngay trên web (7/7 ca kiểm thử đạt) | [Mục&nbsp;5.9](../5.9-security/) |
 | Chi phí vận hành cho 200 nhân viên | Khoảng 8,5 USD/tháng cho bản cơ bản theo số token đo thật; phần mở rộng thêm khoảng 10,35 USD/tháng | [Mục&nbsp;5.10](../5.10-cost/) |
 | Dọn dẹp | Hướng dẫn xoá từng tài nguyên theo thứ tự, kèm bảng kiểm tra lại | [Mục&nbsp;5.11](../5.11-cleanup/) |
 
@@ -51,7 +51,7 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 | Amazon CloudFront | Phân phối giao diện qua HTTPS, giữ bucket private nhờ Origin Access Control |
 | Amazon CloudWatch, Amazon SNS | Log, metric, dashboard, alarm và email cảnh báo |
 | AWS IAM | Role quyền tối thiểu cho Lambda và Knowledge Base |
-| Amazon Cognito (mở rộng) | Đăng nhập, chia người dùng thành nhóm nhân viên và quản lý |
+| Amazon Cognito (mở rộng) | Đăng nhập, chia người dùng thành nhóm nhân viên, quản lý và quản lý tài liệu |
 | Amazon DynamoDB (mở rộng) | Đếm số câu hỏi mỗi người mỗi ngày, lưu phản hồi 👍/👎 |
 | Amazon Bedrock Guardrails (mở rộng) | Chặn tấn công prompt, che số CCCD và số điện thoại |
 | AWS WAF (mở rộng) | Giới hạn số request mỗi IP, chặn IP có tiếng xấu |
@@ -64,7 +64,7 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 + Host giao diện web tĩnh an toàn bằng S3 private kết hợp CloudFront OAC.
 + Giám sát hệ thống bằng CloudWatch alarm, dashboard và email qua SNS.
 + Kiểm thử chất lượng câu trả lời, đo độ trễ và ước tính chi phí vận hành.
-+ (Mở rộng) Chuẩn bị cho môi trường thật: đăng nhập, phân quyền tài liệu theo nhóm, Guardrails, giới hạn sử dụng, WAF, tự Sync khi tài liệu đổi và đọc PDF scan.
++ (Mở rộng) Chuẩn bị cho môi trường thật: đăng nhập, phân quyền tài liệu theo nhóm, Guardrails, giới hạn sử dụng, WAF, tự Sync khi tài liệu đổi, đọc PDF scan và trang quản lý tài liệu cho người không có tài khoản AWS.
 
 #### Lộ trình workshop
 
@@ -77,7 +77,7 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 | [5.6 Giao diện](../5.6-frontend/) | Giao diện chat trên S3 private và CloudFront OAC | 30 phút |
 | [5.7 Giám sát](../5.7-monitoring/) | Dashboard, alarm và email cảnh báo qua SNS | 30 phút |
 | [5.8 Kiểm thử](../5.8-testing/) | Kiểm thử đơn vị, kiểm thử đầu cuối, đo độ trễ | 30 phút |
-| [5.9 Mở rộng](../5.9-security/) | Đăng nhập, phân quyền tài liệu, Guardrails, WAF, tự Sync, đọc PDF scan | 60 phút |
+| [5.9 Mở rộng](../5.9-security/) | Đăng nhập, phân quyền tài liệu, Guardrails, WAF, tự Sync, đọc PDF scan, vai trò Quản lý tài liệu | 60 phút |
 | [5.10 Chi phí](../5.10-cost/) | Dự toán, số đo thực tế và các cách tối ưu | 10 phút |
 | [5.11 Dọn dẹp](../5.11-cleanup/) | Xoá tài nguyên theo đúng thứ tự | 20 phút |
 

@@ -9,13 +9,13 @@ pre : " <b> 5.8. </b> "
 This section tests the system at two levels: unit tests for the Lambda code (run locally, no AWS account needed) and end-to-end tests on the live system with 17 cases.
 
 {{% notice info %}}
-**Results at a glance:** unit tests pass 26/26. End-to-end tests, 17 cases on the live system (29 November): 11/11 correct answers, 2/2 with no made-up answer, 2/2 bad inputs handled, 0.94 seconds average latency. After adding six documents and the extension (2 December): 28/28 cases with the employee account and 14/14 with the manager account. Details in parts 3 and 4 below.
+**Results at a glance:** unit tests pass 35/35. End-to-end tests, 17 cases on the live system (29 November): 11/11 correct answers, 2/2 with no made-up answer, 2/2 bad inputs handled, 0.94 seconds average latency. After adding six documents and the extension (2 December): 28/28 cases with the employee account and 14/14 with the manager account. Details in parts 3 and 4 below.
 {{% /notice %}}
 
 
 #### 1. Unit tests for the Lambda code
 
-`workshop-src/backend/test_lambda_function.py` contains 10 test cases for the base system and 13 for the extension (section 5.9); `test_kb_sync_function.py` contains 3 for the automatic sync function. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
+`workshop-src/backend/test_lambda_function.py` contains 10 test cases for the base system, 13 for the extension and 9 for the document manager role (section 5.9); `test_kb_sync_function.py` contains 3 for the automatic sync function. botocore's Stubber plays the role of Bedrock: it checks that the parameters sent by the code match the API structure and returns a prepared response. The tests therefore run on your computer and cost nothing.
 
 ```bash
 pip install boto3
@@ -57,11 +57,25 @@ The extension cases (each one turns on only the feature it tests, so the 10 case
 | 25 | Automatic sync: no sync running | A sync is started |
 | 26 | Automatic sync: an earlier sync still running | Waits for it, then starts a new one |
 
-Expected last lines: `Ran 26 tests` and `OK`.
+Cases for the document manager role (section 5.9, step 10; S3 is also replaced by Stubber):
+
+| # | Test case | Expected |
+| --- | --- | --- |
+| 27 | Employee calls a `/docs` route | `403` |
+| 28 | Manager calls `GET /docs` | `403`: managers do not get document management rights automatically |
+| 29 | File name with diacritics, spaces, `../`, an unusual extension | The name is cleaned; `../` and disallowed extensions are rejected |
+| 30 | Request an upload URL | `.metadata.json` is written first; a presigned POST with a `content-length-range` condition of at most 10 MB is returned |
+| 31 | Upload an existing name without "replace" | `409` |
+| 32 | Wrong access level, file over 10 MB, badly formatted date | `400` |
+| 33 | Relabel | The `.metadata.json` file is rewritten with the new label |
+| 34 | Delete a document | Both the document and its label file are deleted; names containing `../` are blocked |
+| 35 | A document manager asks a question | The retrieval filter contains `all` and `doc_admin` |
+
+Expected last lines: `Ran 35 tests` and `OK`.
 
 ![Unit test results](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
 
-*Run in CloudShell (Sydney Region) on 13 December; the Lambda JSON logs and the class names in parentheses are hidden to keep it short.*
+*Run in CloudShell (Sydney Region) on 19 December, after adding the document manager role; the command adds `2>&1 >/dev/null | sed -E 's/ \([^)]*\)//'` to hide the Lambda JSON logs and the class names in parentheses.*
 
 #### 2. End-to-end tests
 

@@ -6,7 +6,7 @@ chapter : false
 pre : " <b> 5.11. </b> "
 ---
 
-Xin chúc mừng bạn đã hoàn thành workshop! Bạn đã xây dựng một trợ lý hỏi đáp tài liệu nội bộ chạy hoàn toàn serverless: Knowledge Base với S3 Vectors, Lambda và HTTP API, giao diện qua CloudFront OAC, cùng hệ thống giám sát bằng CloudWatch và SNS. Nếu làm cả mục 5.9, hệ thống còn có đăng nhập bằng Cognito, phân quyền tài liệu, Guardrails, giới hạn sử dụng và WAF.
+Xin chúc mừng bạn đã hoàn thành workshop! Bạn đã xây dựng một trợ lý hỏi đáp tài liệu nội bộ chạy hoàn toàn serverless: Knowledge Base với S3 Vectors, Lambda và HTTP API, giao diện qua CloudFront OAC, cùng hệ thống giám sát bằng CloudWatch và SNS. Nếu làm cả mục 5.9, hệ thống còn có đăng nhập bằng Cognito, phân quyền tài liệu, Guardrails, giới hạn sử dụng, WAF và vai trò Quản lý tài liệu.
 
 Hãy xóa tài nguyên theo đúng thứ tự dưới đây để không phát sinh chi phí. Thứ tự này đi từ phía người dùng vào trong, để không tài nguyên nào còn trỏ tới một tài nguyên đã bị xóa.
 
@@ -26,7 +26,7 @@ Xóa phần mở rộng trước, bắt đầu từ AWS WAF vì đây là khoả
 6. **Lambda tự Sync:** **S3** → bucket tài liệu → tab **Properties** → **Event notifications** → chọn `rag-kb-sync` → **Delete**. Sau đó **Lambda** → `rag-kb-sync` → **Actions** → **Delete**, và **CloudWatch** → **Log groups** → xóa `/aws/lambda/rag-kb-sync`.
 7. **IAM:** **IAM** → **Roles** → xóa `rag-kb-sync-role`.
 
-Các phần còn lại của phần mở rộng mất theo tài nguyên chứa chúng ở các bước sau: origin và behavior `/ask`, `/feedback` theo distribution (bước 1); JWT authorizer và route `/feedback` theo HTTP API (bước 3); data source `rag-docs-nova` theo Knowledge Base (bước 6); file metadata theo bucket tài liệu (bước 8); inline policy `rag-extension` và `rag-kb-parsing` theo role (bước 9).
+Các phần còn lại của phần mở rộng mất theo tài nguyên chứa chúng ở các bước sau: origin và behavior `/ask`, `/feedback`, `/docs`, `/docs/*` theo distribution (bước 1); JWT authorizer, route `/feedback` và 4 route `/docs` theo HTTP API (bước 3); nhóm `quan-ly-tai-lieu` theo user pool `rag-users` (mục 3 của danh sách trên); data source `rag-docs-nova` theo Knowledge Base (bước 6); file metadata và cấu hình CORS theo bucket tài liệu (bước 8); inline policy `rag-extension`, `rag-doc-admin` và `rag-kb-parsing` theo role (bước 9).
 
 #### 1. CloudFront
 
@@ -71,7 +71,7 @@ Xóa Knowledge Base không xóa vector store đã tạo bằng Quick create.
 
 #### 9. IAM
 
-1. **IAM** → **Roles** → tìm `rag-query-handler` → xóa role của Lambda (inline policy `rag-bedrock-query`, và `rag-extension` nếu làm phần mở rộng, bị xóa theo).
+1. **IAM** → **Roles** → tìm `rag-query-handler` → xóa role của Lambda (inline policy `rag-bedrock-query`, và `rag-extension`, `rag-doc-admin` nếu làm phần mở rộng, bị xóa theo).
 2. Tìm `AmazonBedrockExecutionRoleForKnowledgeBase` → xóa service role của Knowledge Base (kèm inline policy `rag-kb-parsing` nếu làm phần mở rộng).
 3. **IAM** → **Policies** → lọc **Customer managed**, tìm các policy có chữ `KnowledgeBase` do Bedrock tạo kèm service role → **Delete**.
 

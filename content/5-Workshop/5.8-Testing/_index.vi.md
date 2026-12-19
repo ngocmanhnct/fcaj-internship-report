@@ -9,13 +9,13 @@ pre : " <b> 5.8. </b> "
 Phần này kiểm tra hệ thống ở hai mức: kiểm thử đơn vị cho code Lambda (chạy trên máy, không cần tài khoản AWS) và kiểm thử đầu cuối trên hệ thống thật với 17 ca.
 
 {{% notice info %}}
-**Tóm tắt kết quả:** kiểm thử đơn vị đạt 26/26. Kiểm thử đầu cuối 17 ca trên hệ thống thật (29/11): trả lời đúng 11/11, không bịa 2/2, xử lý đầu vào lỗi 2/2, độ trễ trung bình 0,94 giây. Sau khi thêm 6 tài liệu và phần mở rộng (02/12): 28/28 ca với tài khoản nhân viên và 14/14 ca với tài khoản quản lý. Chi tiết ở phần 3 và 4 bên dưới.
+**Tóm tắt kết quả:** kiểm thử đơn vị đạt 35/35. Kiểm thử đầu cuối 17 ca trên hệ thống thật (29/11): trả lời đúng 11/11, không bịa 2/2, xử lý đầu vào lỗi 2/2, độ trễ trung bình 0,94 giây. Sau khi thêm 6 tài liệu và phần mở rộng (02/12): 28/28 ca với tài khoản nhân viên và 14/14 ca với tài khoản quản lý. Chi tiết ở phần 3 và 4 bên dưới.
 {{% /notice %}}
 
 
 #### 1. Kiểm thử đơn vị code Lambda
 
-`workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử cho bản cơ bản và 13 ca cho phần mở rộng (mục 5.9); `test_kb_sync_function.py` có 3 ca cho Lambda tự Sync. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
+`workshop-src/backend/test_lambda_function.py` có 10 ca kiểm thử cho bản cơ bản, 13 ca cho phần mở rộng và 9 ca cho vai trò Quản lý tài liệu (mục 5.9); `test_kb_sync_function.py` có 3 ca cho Lambda tự Sync. Thư viện botocore Stubber đóng vai Bedrock: nó kiểm tra tham số code gửi đi có đúng cấu trúc API không, rồi trả về kết quả giả định sẵn. Nhờ vậy kiểm thử chạy được trên máy, không tốn tiền.
 
 ```bash
 pip install boto3
@@ -57,11 +57,25 @@ Các ca của phần mở rộng (mỗi ca chỉ bật đúng tính năng đang 
 | 25 | Tự Sync: không có lần Sync nào đang chạy | Bắt đầu Sync |
 | 26 | Tự Sync: lần Sync trước đang chạy | Chờ xong rồi mới bắt đầu |
 
-Kết quả mong đợi ở dòng cuối: `Ran 26 tests` và `OK`.
+Các ca của vai trò Quản lý tài liệu (mục 5.9, bước 10; S3 cũng được thay bằng Stubber):
+
+| # | Ca kiểm thử | Mong đợi |
+| --- | --- | --- |
+| 27 | Nhân viên gọi route `/docs` | `403` |
+| 28 | Quản lý gọi `GET /docs` | `403`: quản lý không tự có quyền quản lý tài liệu |
+| 29 | Tên file có dấu, khoảng trắng, `../`, đuôi lạ | Tên được làm sạch; `../` và đuôi không cho phép bị từ chối |
+| 30 | Xin URL upload | Ghi `.metadata.json` trước, trả presigned POST có điều kiện `content-length-range` tối đa 10 MB |
+| 31 | Upload trùng tên, không chọn thay thế | `409` |
+| 32 | Mức xem sai, file quá 10 MB, ngày sai định dạng | `400` |
+| 33 | Đổi nhãn | Ghi lại file `.metadata.json` với nhãn mới |
+| 34 | Xoá tài liệu | Xoá cả tài liệu và file nhãn; tên có `../` bị chặn |
+| 35 | Quản lý tài liệu đặt câu hỏi | Bộ lọc truy xuất gồm `all` và `doc_admin` |
+
+Kết quả mong đợi ở dòng cuối: `Ran 35 tests` và `OK`.
 
 ![Kết quả kiểm thử đơn vị](/images/5-Workshop/5.8-Testing/01-unit-tests.png)
 
-*Chạy trong CloudShell (Region Sydney) ngày 13/12; ảnh ẩn bớt log JSON của Lambda và phần tên lớp trong ngoặc cho gọn.*
+*Chạy trong CloudShell (Region Sydney) ngày 19/12, sau khi thêm vai trò Quản lý tài liệu; lệnh có thêm `2>&1 >/dev/null | sed -E 's/ \([^)]*\)//'` để ẩn log JSON của Lambda và phần tên lớp trong ngoặc cho gọn.*
 
 #### 2. Kiểm thử đầu cuối
 

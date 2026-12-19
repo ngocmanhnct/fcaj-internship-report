@@ -6,7 +6,7 @@ chapter : false
 pre : " <b> 5.11. </b> "
 ---
 
-Congratulations on completing the workshop! You have built a fully serverless internal document Q&A assistant: a Knowledge Base on S3 Vectors, a Lambda function behind an HTTP API, an interface served through CloudFront OAC, and monitoring with CloudWatch and SNS. If you also did section 5.9, it adds Cognito sign-in, document access control, Guardrails, usage limits and WAF.
+Congratulations on completing the workshop! You have built a fully serverless internal document Q&A assistant: a Knowledge Base on S3 Vectors, a Lambda function behind an HTTP API, an interface served through CloudFront OAC, and monitoring with CloudWatch and SNS. If you also did section 5.9, it adds Cognito sign-in, document access control, Guardrails, usage limits, WAF and the document manager role.
 
 Delete the resources in the order below to avoid further charges. The order goes from the user-facing side inwards, so no remaining resource points to one that has already been deleted.
 
@@ -26,7 +26,7 @@ Delete the extension first, starting with AWS WAF because it has a fixed hourly 
 6. **Automatic sync Lambda:** **S3** → documents bucket → **Properties** tab → **Event notifications** → select `rag-kb-sync` → **Delete**. Then **Lambda** → `rag-kb-sync` → **Actions** → **Delete**, and **CloudWatch** → **Log groups** → delete `/aws/lambda/rag-kb-sync`.
 7. **IAM:** **IAM** → **Roles** → delete `rag-kb-sync-role`.
 
-The rest of the extension goes with the resources that contain it in the steps below: the `rag-api` origin and the `/ask`, `/feedback` behaviors with the distribution (step 1); the JWT authorizer and the `/feedback` route with the HTTP API (step 3); the `rag-docs-nova` data source with the Knowledge Base (step 6); the metadata files with the documents bucket (step 8); the inline policies `rag-extension` and `rag-kb-parsing` with their roles (step 9).
+The rest of the extension goes with the resources that contain it in the steps below: the `rag-api` origin and the `/ask`, `/feedback`, `/docs`, `/docs/*` behaviors with the distribution (step 1); the JWT authorizer, the `/feedback` route and the 4 `/docs` routes with the HTTP API (step 3); the `quan-ly-tai-lieu` group with the `rag-users` user pool (item 3 of the list above); the `rag-docs-nova` data source with the Knowledge Base (step 6); the metadata files and the CORS configuration with the documents bucket (step 8); the inline policies `rag-extension`, `rag-doc-admin` and `rag-kb-parsing` with their roles (step 9).
 
 #### 1. CloudFront
 
@@ -71,7 +71,7 @@ Deleting the Knowledge Base does not delete the vector store created with Quick 
 
 #### 9. IAM
 
-1. **IAM** → **Roles** → search for `rag-query-handler` → delete the Lambda role (its inline policy `rag-bedrock-query`, and `rag-extension` if you did the extension, go with it).
+1. **IAM** → **Roles** → search for `rag-query-handler` → delete the Lambda role (its inline policy `rag-bedrock-query`, and `rag-extension` and `rag-doc-admin` if you did the extension, go with it).
 2. Search for `AmazonBedrockExecutionRoleForKnowledgeBase` → delete the Knowledge Base service role (with the inline policy `rag-kb-parsing` if you did the extension).
 3. **IAM** → **Policies** → filter by **Customer managed**, find the policies containing `KnowledgeBase` that Bedrock created with the service role → **Delete**.
 

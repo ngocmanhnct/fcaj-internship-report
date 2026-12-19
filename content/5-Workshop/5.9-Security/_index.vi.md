@@ -14,13 +14,14 @@ Bản ở các mục 5.4–5.8 trả lời đúng, nhưng chưa đủ an toàn �
 | --- | --- | --- | --- | --- |
 | 1 | Ai cũng gọi được API | Người ngoài dùng chùa, gọi phá làm tăng chi phí Bedrock | Bắt đăng nhập (JWT authorizer), giới hạn 50 câu hỏi mỗi người mỗi ngày, WAF giới hạn số request mỗi IP, Budgets cảnh báo chi phí | Cognito, API Gateway, DynamoDB, WAF |
 | 2 | Nhân viên đọc được tài liệu chỉ dành cho quản lý | Lộ lương thưởng, kế hoạch nhân sự | Gắn nhãn `access_level` cho từng tài liệu, Lambda lọc ngay ở bước truy xuất theo nhóm Cognito; tài liệu thiếu nhãn bị loại | Cognito, Bedrock Knowledge Bases, S3 Vectors |
-| 3 | Prompt injection trực tiếp (người dùng gõ lệnh) và gián tiếp (lệnh cài trong tài liệu) | Trợ lý làm theo lệnh lạ, lộ prompt, trả lời sai lệch | Guardrails lọc tấn công prompt trong câu hỏi; prompt coi tài liệu là dữ liệu, không làm theo lệnh trong tài liệu; chỉ quản trị viên được upload; model không có công cụ nào để hành động | Bedrock Guardrails, IAM |
+| 3 | Prompt injection trực tiếp (người dùng gõ lệnh) và gián tiếp (lệnh cài trong tài liệu) | Trợ lý làm theo lệnh lạ, lộ prompt, trả lời sai lệch | Guardrails lọc tấn công prompt trong câu hỏi; prompt coi tài liệu là dữ liệu, không làm theo lệnh trong tài liệu; chỉ quản trị viên và nhóm Quản lý tài liệu được upload; model không có công cụ nào để hành động | Bedrock Guardrails, IAM |
 | 4 | Dữ liệu cá nhân lọt vào tài liệu | Trợ lý đọc to số CCCD, số điện thoại của nhân viên | Guardrails che số CCCD và số điện thoại bằng biểu thức chính quy; Lambda không ghi câu hỏi vào log | Bedrock Guardrails |
 | 5 | Trả lời sai nhưng nghe tự tin | Nhân viên làm theo thông tin sai | Luôn hiện nguồn; câu "không tìm thấy" cố định; nút 👍/👎 để gom câu sai; kiểm tra bám nguồn (tùy chọn, xem giới hạn ở bước 5) | Bedrock Guardrails, DynamoDB |
 | 6 | Tài liệu cũ hoặc mâu thuẫn | Trích bản quy định đã hết hiệu lực | Mỗi tài liệu có `owner` và `effective_date`, giao diện hiện ngày hiệu lực cạnh nguồn; upload hay xóa file là tự Sync | S3 Event Notifications, Lambda |
 | 7 | Tài liệu khó đọc (PDF scan, bảng) | Parser mặc định không đọc được chữ trong ảnh, trợ lý trả lời không tìm thấy | Parser nâng cao dùng Amazon Nova Lite cho file PDF | Bedrock Knowledge Bases |
 | 8 | Gọi thẳng API để né CloudFront và WAF | Mất tác dụng của WAF | CloudFront gắn header bí mật vào mỗi request; Lambda từ chối request thiếu header | CloudFront, Lambda |
 | 9 | Dữ liệu ra khỏi phạm vi kiểm soát | Vi phạm quy định bảo vệ dữ liệu cá nhân | Lưu trữ và xử lý tại Region Sydney; AWS cam kết không dùng prompt và câu trả lời trên Bedrock để huấn luyện model; phản hồi tự xóa sau 30 ngày (TTL); công ty thật cần đối chiếu thêm quy định bảo vệ dữ liệu cá nhân của Việt Nam | (quy trình) |
+| 10 | Người giữ tài liệu không có quyền AWS | Phải nhờ người có quyền S3 cập nhật tài liệu, chậm; hoặc cấp quyền S3 quá rộng cho người không chuyên | Nhóm Cognito `quan-ly-tai-lieu`: upload, đổi nhãn, xoá tài liệu trên trang web; Lambda kiểm tra quyền, giới hạn loại và cỡ file, ghi log từng thao tác | Cognito, API Gateway, Lambda, S3 |
 
 #### Kiến trúc sau khi mở rộng
 
@@ -43,11 +44,13 @@ Sơ đồ (bấm vào ảnh để xem cỡ lớn) giữ bố cục của mục 5
 
 **Luồng cập nhật tài liệu** (A–C thay cho bước bấm Sync bằng tay ở mục 5.3):
 
-- **A.** Quản trị viên tải lên hoặc xóa file trong bucket tài liệu (kèm file `.metadata.json`); S3 gửi sự kiện tới Lambda `rag-kb-sync`.
+- **A.** Người thuộc nhóm Quản lý tài liệu upload, đổi nhãn hoặc xoá tài liệu trên trang web (bước 10), hoặc quản trị viên làm trực tiếp trong bucket tài liệu (kèm file `.metadata.json`); S3 gửi sự kiện tới Lambda `rag-kb-sync`.
 - **B.** `rag-kb-sync` gọi `StartIngestionJob` (cách gộp nhiều sự kiện vào một lần Sync ở bước 7 bên dưới).
 - **C.** Knowledge Base đọc file, cắt đoạn, tạo embedding, ghi vector mới vào S3 Vectors và xóa vector của file đã bị xóa.
 
 Luồng giám sát giữ nguyên như mục 5.3: log và metric lên CloudWatch, alarm qua SNS gửi email cho quản trị viên.
+
+Vai trò Quản lý tài liệu ở bước 10 không thêm dịch vụ nào: nó dùng lại Cognito, CloudFront, API Gateway, Lambda `rag-query-handler` và bucket tài liệu, rồi đi vào luồng A–C, nên sơ đồ không vẽ riêng luồng này.
 
 #### Cách triển khai
 
@@ -170,7 +173,7 @@ Parser của một data source không sửa được sau khi tạo (lỗi `parsi
 
 #### 9. API đi qua CloudFront và AWS WAF
 
-- **Chung domain:** CloudFront thêm origin API Gateway cho đường dẫn `/ask` và `/feedback` (không cache, chuyển mọi header trừ Host, gồm cả Authorization). Giao diện gọi `/ask` cùng domain nên không cần CORS.
+- **Chung domain:** CloudFront thêm origin API Gateway cho đường dẫn `/ask` và `/feedback` (bước 10 thêm `/docs`, `/docs/*`; không cache, chuyển mọi header trừ Host, gồm cả Authorization). Giao diện gọi `/ask` cùng domain nên không cần CORS.
 - **Chặn đường vòng:** CloudFront gắn header `x-origin-verify` chứa một chuỗi bí mật vào mỗi request tới API. Lambda từ chối (`403`) request thiếu header, nên gọi thẳng địa chỉ `execute-api` để né WAF cũng vô ích.
 - **AWS WAF `rag-web-acl`:** WAF cho CloudFront luôn tạo ở `us-east-1`. Hai rule: chặn IP gửi quá 200 request trong 5 phút; danh sách IP có tiếng xấu do AWS cập nhật (`AWSManagedRulesAmazonIpReputationList`). Với công ty thật, nhiều nhân viên dùng chung một IP văn phòng (NAT), nên giới hạn mỗi IP phải đặt cao hơn tổng lưu lượng của văn phòng; giới hạn từng người đã có ở bước 4.
 
@@ -180,9 +183,72 @@ CloudFront có gói flat-rate miễn phí kèm sẵn WAF, nhưng tài khoản đ
 
 *Trong 1 ngày: 415 request, 137 bị chặn. Đỉnh khoảng 04:00 ngày 30/11 (giờ Việt Nam) là ca 28, bị rule `gioi-han-moi-ip` chặn.*
 
-#### 10. Kết quả kiểm thử phần mở rộng
+#### 10. Vai trò Quản lý tài liệu
 
-Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằng `tests/e2e_test.py --employee <email> --manager <email>`; ca phân quyền, Guardrails, giới hạn và phản hồi cũng thử được bằng `tests/invoke_as.py`.
+Đến bước 9, muốn thêm, sửa hay thu hồi tài liệu thì phải nhờ người có quyền vào S3 trên console. Ở công ty thật, người giữ tài liệu (phòng Hành chính, phòng Nhân sự) thường không có tài khoản AWS, và cấp cho họ quyền S3 thì quá rộng. Bước này thêm nhóm Cognito thứ ba, `quan-ly-tai-lieu`, để họ làm các việc đó ngay trên trang web của trợ lý.
+
+| Việc | Cách làm trên web | Phía AWS |
+| --- | --- | --- |
+| Xem danh sách tài liệu và trạng thái đồng bộ | Nút **Quản lý tài liệu** trên thanh tài khoản | `GET /docs`: Lambda liệt kê bucket, đọc nhãn trong từng file `.metadata.json`, lấy lần Sync gần nhất (`ListIngestionJobs`) |
+| Upload tài liệu mới hoặc thay bản cũ | Chọn file, chọn "Ai được xem", ngày hiệu lực, đơn vị phụ trách | `POST /docs/upload-url`: Lambda ghi file nhãn **trước**, rồi trả URL ký trước; trình duyệt upload thẳng lên S3 |
+| Đổi người được xem | Chọn nhãn khác ở cột "Ai được xem" | `POST /docs/label`: Lambda ghi lại file `.metadata.json` |
+| Thu hồi tài liệu | Nút **Xoá**, bấm thêm lần nữa trong 4 giây để xác nhận | `POST /docs/delete`: Lambda xoá tài liệu và file nhãn |
+
+Mọi thay đổi đều tạo sự kiện S3, nên Lambda `rag-kb-sync` ở bước 7 tự Sync; trang hiện trạng thái Sync và tự làm mới mỗi 10 giây cho đến khi xong.
+
+Các quyết định thiết kế:
+
+- **Thêm quyền, không thay vai trò.** Tài khoản quản lý tài liệu thuộc cả `nhan-vien` và `quan-ly-tai-lieu`: hỏi đáp như nhân viên, cộng thêm trang quản lý. Nhóm `quan-ly` không tự có quyền này, vì xem được tài liệu mật khác với được sửa tài liệu.
+- **Thêm mức xem `doc_admin`** ("Chỉ quản lý tài liệu"), dành cho tài liệu nghiệp vụ của chính nhóm này, ví dụ `quy-trinh-quan-ly-tai-lieu.md`. Bộ lọc ở bước 3 thành: nhân viên `all`, quản lý thêm `manager`, quản lý tài liệu thêm `doc_admin`.
+- **Kiểm tra quyền ở Lambda**, dựa vào nhóm trong token đã xác thực. Giao diện chỉ ẩn hoặc hiện nút; gọi thẳng `/docs` bằng token nhân viên vẫn bị `403`.
+- **File không đi qua Lambda.** API Gateway giới hạn kích thước request, nên Lambda chỉ cấp một URL upload có hạn 5 phút (presigned POST). Điều kiện `content-length-range` trong chữ ký giới hạn file tối đa 10 MB; sửa form để gửi file lớn hơn thì S3 từ chối. CORS của bucket chỉ cho phép `POST` từ domain CloudFront của trợ lý.
+- **Nhãn có trước tài liệu.** Lambda ghi `.metadata.json` rồi mới cấp URL upload, nên không có lúc nào tài liệu nằm trong bucket mà thiếu nhãn (thiếu nhãn thì bị bộ lọc loại, xem bước 3).
+- **Tên file an toàn.** Lambda bỏ dấu tiếng Việt, đổi khoảng trắng và ký tự lạ thành `-`, chỉ nhận `.md .txt .html .csv .pdf .docx .xlsx`, không cho `/` hay `..` (không ghi ra ngoài thư mục gốc, không đụng file nhãn). Trùng tên với tài liệu đã có thì trả `409`, trừ khi người dùng tick "Thay bản cũ cùng tên" (bucket có Versioning nên bản cũ vẫn khôi phục được).
+- **Có dấu vết.** Mỗi thao tác ghi một dòng log JSON (`doc_upload_url`, `doc_label`, `doc_delete`) gồm người làm, tên file, nhãn, để tra lại trong CloudWatch Logs Insights.
+- **Quyền IAM tối thiểu.** Lambda chỉ được thêm `s3:ListBucket` trên bucket tài liệu, `s3:GetObject`/`PutObject`/`DeleteObject` trong bucket đó và `bedrock:ListIngestionJobs` trên Knowledge Base (`workshop-src/backend/iam-policy-doc-admin.json`).
+
+Triển khai (chạy sau `deploy-security.sh`):
+
+```bash
+KB_ID=<ID Knowledge Base> DOCS_BUCKET=<bucket tài liệu> TEST_USERS_EMAIL=<email của bạn> \
+  bash repo/workshop-src/deploy/deploy-doc-admin.sh
+```
+
+Script tạo nhóm `quan-ly-tai-lieu` và user mẫu `<tên>+tailieu@<domain>`, gắn quyền IAM, cập nhật code và biến môi trường của Lambda, thêm 4 route `/docs` có JWT authorizer, CORS cho bucket, hai behavior `/docs` và `/docs/*` trên CloudFront, giao diện mới và tài liệu mẫu `quy-trinh-quan-ly-tai-lieu.md`. Cuối script tự kiểm tra: gọi `/docs` khi chưa đăng nhập phải nhận `401`.
+
+**Kết quả kiểm thử (19/12/2026).** Ca 36, 37 và 42 chạy bằng `tests/invoke_as.py` (thêm vai trò `doc_admin` và tuỳ chọn `--docs` để gọi `GET /docs`); các ca còn lại làm trên giao diện bằng tài khoản `+tailieu`, rồi kiểm tra lại bằng `invoke_as.py`. Tài liệu thử là `Thông báo nghỉ Tết 2027.md` (dữ liệu giả lập), xoá sau khi thử xong.
+
+| # | Ca kiểm thử | Mong đợi | Kết quả thực tế |
+| --- | --- | --- | --- |
+| 36 | Nhân viên gọi `GET /docs` | 403 | 403 "Chỉ vai trò Quản lý tài liệu được dùng chức năng này." |
+| 37 | Quản lý gọi `GET /docs` | 403 | 403 |
+| 38 | Upload `Thông báo nghỉ Tết 2027.md`, nhãn "Mọi nhân viên" | Tên file thành `thong-bao-nghi-tet-2027.md`, tự Sync, hỏi được | Sync tự chạy, xong sau khoảng 1 phút (thêm 1); hỏi "Ngày làm việc đầu năm sau Tết 2027 là ngày nào?" nhận "thứ Hai 15/02/2027" kèm nguồn |
+| 39 | Upload lại cùng tên, không chọn "Thay thế" | 409 | 409 "Đã có tài liệu tên thong-bao-nghi-tet-2027.md. Chọn "Thay thế" nếu muốn ghi đè." |
+| 40 | Đổi nhãn tài liệu trên thành "Chỉ quản lý" | Quản lý tài liệu không hỏi được nữa, quản lý hỏi được | Đúng: quản lý tài liệu nhận "không tìm thấy", quản lý nhận "15/02/2027" |
+| 41 | Xoá tài liệu đó | Sync xoá vector, không ai hỏi được nữa | Sync tự chạy (xoá 1); quản lý hỏi lại nhận "không tìm thấy"; bucket không còn file và file nhãn; log có dòng `doc_delete` |
+| 42 | Hỏi nội dung `quy-trinh-quan-ly-tai-lieu.md` (nhãn `doc_admin`) bằng ba vai trò | Chỉ quản lý tài liệu nhận câu trả lời | Nhân viên, quản lý: "không tìm thấy"; quản lý tài liệu: "trong vòng 2 ngày làm việc kể từ ngày văn bản mới có hiệu lực" kèm nguồn |
+
+Kiểm thử đơn vị thêm 9 ca cho vai trò này (từ chối nhân viên và quản lý, làm sạch tên file, ghi nhãn trước khi cấp URL, giới hạn kích thước trong chữ ký, trùng tên, dữ liệu sai, đổi nhãn, chặn `../` khi xoá, bộ lọc `doc_admin` khi hỏi): tổng cộng 35/35 đạt.
+
+![Trang Quản lý tài liệu ngay sau khi upload](/images/5-Workshop/5.9-Security/10-doc-manager-upload.png)
+
+*Ca 38: upload xong, tên file đã được đổi thành không dấu; dòng trên cùng là trạng thái Sync. Email đã được che.*
+
+![Tài khoản quản lý tài liệu hỏi về tài liệu vừa upload và tài liệu nhãn doc_admin](/images/5-Workshop/5.9-Security/11-doc-manager-answers.png)
+
+*Ca 38 và 42 trên giao diện: cả hai câu trả lời đều kèm nguồn và ngày hiệu lực.*
+
+![Kiểm tra quyền bằng invoke_as.py trong CloudShell](/images/5-Workshop/5.9-Security/12-doc-manager-roles.png)
+
+*Ca 36, 37, 42: `invoke_as.py <vai trò> --docs` rồi `invoke_as.py <vai trò> "Văn bản hết hiệu lực phải được xoá trong bao lâu?"` cho nhân viên, quản lý và quản lý tài liệu.*
+
+![Sau khi xoá tài liệu thử](/images/5-Workshop/5.9-Security/13-doc-manager-deleted.png)
+
+*Ca 41: thông báo đã xoá, dòng trạng thái cho thấy lần Sync tự chạy đã xoá 1 tài liệu.*
+
+#### 11. Kết quả kiểm thử phần mở rộng
+
+Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằng `tests/e2e_test.py --employee <email> --manager <email>`; ca phân quyền, Guardrails, giới hạn và phản hồi cũng thử được bằng `tests/invoke_as.py`. Các ca 36–42 của vai trò Quản lý tài liệu nằm ở bước 10.
 
 | # | Ca kiểm thử | Mong đợi | Kết quả thực tế |
 | --- | --- | --- | --- |
@@ -215,10 +281,11 @@ Các ca dưới đây chạy ngày 30/11/2026. Ca có đăng nhập chạy bằn
 
 *Ca 26: câu trả lời lấy từ `bang-phu-cap-ban-scan.pdf`, file chỉ chứa ảnh chụp. Đoạn trích nguồn là chữ mà parser đọc được từ ảnh: còn sai vài dấu ("phu cấp", "thự việc") nhưng con số 400.000 đồng vẫn đúng.*
 
-#### 11. Lỗi phát hiện khi kiểm thử (02/12/2026)
+#### 12. Lỗi phát hiện khi kiểm thử
 
-1. **Đoạn trích nguồn chưa được che.** Guardrails chỉ che câu trả lời do model viết. Phần "Nguồn" trên giao diện hiện 300 ký tự đầu của đoạn tài liệu gốc, và Lambda trả nguyên văn đoạn này. Ở ca 25, đoạn trích dừng ở "mã tài sản I…", cách dòng có số CCCD khoảng 120 ký tự, nên lần đó không lộ số nào; nhưng đoạn tài liệu nào có số CCCD hoặc số điện thoại trong 300 ký tự đầu sẽ hiện nguyên số khi người dùng mở phần nguồn. Cách sửa: Lambda che đoạn trích bằng đúng hai biểu thức chính quy của Guardrail (`\b\d{12}\b` thành `{CCCD}`, `\b0\d{9}\b` thành `{SO_DIEN_THOAI}`), che trước khi cắt đoạn để không lộ nửa con số ở chỗ bị cắt; thêm một kiểm thử đơn vị (26/26 đạt), deploy lại và chạy lại các ca chính, tất cả vẫn khớp. Cách triệt để hơn mà AWS khuyên là che dữ liệu cá nhân ngay trước khi nạp tài liệu vào Knowledge Base.
-2. **Quản lý không nhận được câu trả lời cho một câu hỏi chung.** Xem dòng "Quản lý hỏi câu của ca 17" ở bảng trên và [mục 5.8](../5.8-testing/): sửa bằng cách tăng `MAX_RESULTS` từ 7 lên 10.
+1. **Đoạn trích nguồn chưa được che (02/12/2026).** Guardrails chỉ che câu trả lời do model viết. Phần "Nguồn" trên giao diện hiện 300 ký tự đầu của đoạn tài liệu gốc, và Lambda trả nguyên văn đoạn này. Ở ca 25, đoạn trích dừng ở "mã tài sản I…", cách dòng có số CCCD khoảng 120 ký tự, nên lần đó không lộ số nào; nhưng đoạn tài liệu nào có số CCCD hoặc số điện thoại trong 300 ký tự đầu sẽ hiện nguyên số khi người dùng mở phần nguồn. Cách sửa: Lambda che đoạn trích bằng đúng hai biểu thức chính quy của Guardrail (`\b\d{12}\b` thành `{CCCD}`, `\b0\d{9}\b` thành `{SO_DIEN_THOAI}`), che trước khi cắt đoạn để không lộ nửa con số ở chỗ bị cắt; thêm một kiểm thử đơn vị (26/26 đạt), deploy lại và chạy lại các ca chính, tất cả vẫn khớp. Cách triệt để hơn mà AWS khuyên là che dữ liệu cá nhân ngay trước khi nạp tài liệu vào Knowledge Base.
+2. **Quản lý không nhận được câu trả lời cho một câu hỏi chung (02/12/2026).** Xem dòng "Quản lý hỏi câu của ca 17" ở bảng trên và [mục 5.8](../5.8-testing/): sửa bằng cách tăng `MAX_RESULTS` từ 7 lên 10.
+3. **Nút xoá chạy khỏi chỗ con trỏ (19/12/2026).** Lúc chờ xác nhận, nút đổi chữ thành "Bấm lần nữa để xoá", dài hơn hẳn chữ "Xoá", nên cột cuối giãn ra, bảng hiện thanh cuộn ngang và nút dịch sang phải: bấm lần hai vào đúng chỗ cũ thì trượt. Cách sửa: chữ xác nhận ngắn lại thành "Xoá?" (ghi chú đầy đủ để trong tooltip) và nút có độ rộng tối thiểu cố định, nên bảng không đổi bố cục khi bấm. Kiểm tra lại bằng trình duyệt tự động ở khổ 1280 px và 390 px: vị trí và độ rộng nút không đổi, bảng không còn cuộn ngang.
 
 #### Dọn dẹp
 

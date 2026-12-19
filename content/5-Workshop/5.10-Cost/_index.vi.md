@@ -66,6 +66,7 @@ Các khoản dưới đây tính theo bảng giá công khai của [Amazon Bedro
 | Bedrock Guardrails – regex CCCD, số điện thoại | Áp dụng cho câu trả lời | 0,00 USD (bộ lọc regex miễn phí) |
 | AWS WAF | 1 web ACL (5 USD), 2 rule (1 USD mỗi rule), khoảng 50.000 request (0,60 USD/triệu) | 7,03 USD |
 | Lambda `rag-kb-sync`, S3 Event Notifications | Vài chục lần chạy mỗi tháng | 0,00 USD (trong Free Tier) |
+| Vai trò Quản lý tài liệu (`/docs`, URL upload ký trước) | Vài chục thao tác mỗi tháng, file đi thẳng lên S3 | 0,00 USD (trong Free Tier) |
 | Parser Nova Lite | Chỉ file PDF, vài trang mỗi lần cập nhật | dưới 0,01 USD |
 | **Cộng thêm** | | **10,35 USD/tháng** |
 | Kiểm tra bám nguồn (nếu bật) | 22.000 câu × khoảng 8 text unit (đoạn tài liệu, câu hỏi và câu trả lời đều tính), 0,10 USD/1.000 text unit | 17,60 USD |

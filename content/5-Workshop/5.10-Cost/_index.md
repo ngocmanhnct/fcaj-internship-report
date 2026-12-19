@@ -66,6 +66,7 @@ The items below are calculated from the public price lists of [Amazon Bedrock](h
 | Bedrock Guardrails – regex for ID and phone numbers | Applied to answers | 0.00 USD (regex filters are free) |
 | AWS WAF | 1 web ACL (5 USD), 2 rules (1 USD each), about 50,000 requests (0.60 USD per million) | 7.03 USD |
 | Lambda `rag-kb-sync`, S3 Event Notifications | A few dozen runs per month | 0.00 USD (within the Free Tier) |
+| Document manager role (`/docs`, presigned upload URLs) | A few dozen actions per month, files go straight to S3 | 0.00 USD (within the Free Tier) |
 | Nova Lite parser | PDF files only, a few pages per update | under 0.01 USD |
 | **Extension subtotal** | | **10.35 USD per month** |
 | Grounding check (if enabled) | 22,000 questions × about 8 text units (retrieved passages, question and answer all count), 0.10 USD per 1,000 text units | 17.60 USD |
