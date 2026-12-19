@@ -91,8 +91,8 @@ Kỹ thuật được dùng là **RAG (Retrieval-Augmented Generation)**: trư�
 
 #### Demo
 
-Giao diện đang chạy: <https://d1bq1lk7wg4hpm.cloudfront.net>. Trang yêu cầu đăng nhập bằng tài khoản Cognito (hai tài khoản mẫu nhân viên và quản lý, không công khai). Sau khi bài được duyệt, hệ thống sẽ được xóa theo mục 5.11 và link này không còn hoạt động.
+Giao diện đang chạy: <https://d1bq1lk7wg4hpm.cloudfront.net>. Trang yêu cầu đăng nhập bằng tài khoản Cognito (ba tài khoản mẫu nhân viên, quản lý và quản lý tài liệu, không công khai). Sau khi bài được duyệt, hệ thống sẽ được xóa theo mục 5.11 và link này không còn hoạt động.
 
-{{% notice note %}}
-**Cần bổ sung:** link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
-{{% /notice %}}
+Video demo (4:46): <https://youtu.be/RjkagTCufV0>. Video quay trên hệ thống thật: hỏi đáp có trích nguồn, phân quyền theo vai trò, Guardrails, bảo vệ tầng API, tự đồng bộ khi upload, vai trò Quản lý tài liệu, giám sát, kiểm thử và chi phí. Giọng đọc tạo bằng ElevenLabs (elevenlabs.io); email và mã tài nguyên trong video đã được che.
+
+{{< youtube RjkagTCufV0 >}}

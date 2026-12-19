@@ -4,7 +4,7 @@ Serverless RAG chat assistant that answers employees' questions from company doc
 
 - Workshop site: https://ngocmanhnct.github.io/fcaj-internship-report/
 - Source code: https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src
-- Demo video: [TO FILL: video link]
+- Demo video: https://youtu.be/RjkagTCufV0
 - Region: Asia Pacific (Sydney) `ap-southeast-2`
 
 ## Problem Statement

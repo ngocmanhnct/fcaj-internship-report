@@ -4,7 +4,7 @@ Trợ lý chat RAG serverless trả lời câu hỏi của nhân viên dựa tr�
 
 - Website Workshop: https://ngocmanhnct.github.io/fcaj-internship-report/
 - Mã nguồn: https://github.com/ngocmanhnct/fcaj-internship-report/tree/main/workshop-src
-- Video demo: [CẦN ĐIỀN: link video]
+- Video demo: https://youtu.be/RjkagTCufV0
 - Region: Asia Pacific (Sydney) `ap-southeast-2`
 
 ## Problem Statement

@@ -16,7 +16,7 @@ Không chụp lộ Account ID đầy đủ, access key, email cá nhân nếu kh
 Thư mục ảnh: `static/images/5-Workshop/5.1-Workshop-overview/`
 
 - [x] Link giao diện đang chạy (đã điền 02/12).
-- [ ] Cần bổ sung: link video demo 3–5 phút (YouTube chế độ Unlisted hoặc Google Drive).
+- [x] Link video demo: https://youtu.be/RjkagTCufV0 (4:46, YouTube Unlisted, đăng 19/12).
 
 ## 5.4 Bước 1: Tạo Knowledge Base
 
