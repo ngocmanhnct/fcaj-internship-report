@@ -23,27 +23,9 @@ The project uses simulated data: an employee handbook written for a fictional co
 
 ## Proposed Solution
 
-A serverless Retrieval-Augmented Generation (RAG) application on AWS:
+A serverless Retrieval-Augmented Generation (RAG) chat assistant on AWS. Employees ask questions in Vietnamese on a web page; the system retrieves the most relevant passages from the company's documents in Amazon Bedrock Knowledge Bases (vectors stored in Amazon S3 Vectors) and lets Amazon Nova Lite write an answer grounded only in those passages, always with its sources and effective dates. Questions outside the documents get a fixed "not found" answer instead of a made-up one.
 
-- **Amazon S3 (documents bucket)**: stores the source documents; private, Versioning enabled, encrypted with SSE-S3.
-- **Amazon Bedrock Knowledge Bases**: managed RAG pipeline that chunks documents (default chunking, about 300 tokens), creates embeddings, retrieves relevant chunks and generates answers with citations through the `RetrieveAndGenerate` API.
-- **Amazon S3 Vectors**: vector store for the chunk embeddings. Chosen over Amazon OpenSearch Serverless (billed by the OCUs provisioned each hour) because it needs no capacity provisioned up front; it is charged only for storage and queries.
-- **Amazon Bedrock models**: Cohere Embed Multilingual v3 (1024-dimension embeddings with Vietnamese support) and Amazon Nova Lite (small, inexpensive generation model available in-Region in Sydney).
-- **AWS Lambda (`rag-query-handler`, Python 3.13, arm64, 512 MB, 25 s timeout)**: validates the question (non-empty, at most 500 characters), calls `RetrieveAndGenerate` with a Vietnamese prompt that restricts the model to the retrieved passages, limits answers to 400 tokens at temperature 0.2, merges citations into a source list, maps errors to clear HTTP codes (400, 429, 502, 504) and writes one JSON log line per request.
-- **Amazon API Gateway (HTTP API `rag-api`, route `POST /ask`)**: exposes the Lambda function with CORS restricted to the CloudFront domain and throttling of 5 requests per second (burst 10).
-- **Amazon CloudFront + Amazon S3 (frontend bucket)**: serves the static chat interface (HTML, CSS, JavaScript) over HTTPS; the bucket stays private through Origin Access Control (OAC).
-- **Amazon CloudWatch + Amazon SNS**: log retention of 14 days, Logs Insights queries, a dashboard, and three alarms (Lambda errors, Lambda duration, API 5xx) that email the administrator through SNS. AWS Budgets adds a cost alert.
-- **AWS IAM**: least-privilege roles. The Lambda role may only retrieve from this one Knowledge Base and invoke only Nova Lite (`bedrock:RetrieveAndGenerate` requires `Resource: "*"`); the Knowledge Base service role is created by Bedrock and scoped to the documents bucket and the vector store. No access keys exist in the code.
-- **Security and operations extension (deployed, Workshop section 5.9)**:
-  - **Amazon Cognito** (user pool `rag-users`, groups `nhan-vien`, `quan-ly` and `quan-ly-tai-lieu`): sign-in through managed login with the Authorization Code + PKCE flow; only administrators create accounts.
-  - **JWT authorizer** on `POST /ask` and `POST /feedback`: requests without a valid token get 401 at API Gateway, and Lambda does not run.
-  - **Document access control**: every document has a `.metadata.json` file with `access_level`, `effective_date` and `owner`; Lambda filters retrieval by the caller's Cognito group (employees see `all`, managers also see `manager`); unlabeled documents are excluded.
-  - **Amazon DynamoDB**: the `rag-usage` table limits each user to 50 questions per day with one conditional update; the `rag-feedback` table stores 👍/👎 feedback (no names or emails); both expire old items through TTL.
-  - **Amazon Bedrock Guardrails** (`rag-guardrail`, a published version): blocks prompt attacks in questions and masks ID card and phone numbers with regular expressions; the grounding check is available but off by default (see the limitation). The prompt treats documents as reference data and never follows instructions planted in them.
-  - **AWS WAF** (`rag-web-acl`, attached to CloudFront): at most 200 requests per 5 minutes per IP, plus the AWS-maintained list of IPs with a bad reputation. The API is served through CloudFront on the same domain as the interface; CloudFront adds a secret header and Lambda rejects requests that call the API directly.
-  - **Lambda `rag-kb-sync`**: S3 events for added or deleted documents start a Sync automatically, merging events that arrive close together.
-  - **Advanced parsing with Amazon Nova Lite** for PDF files: scanned PDFs without a text layer become readable.
-  - **Document manager role** (group `quan-ly-tai-lieu`, added on 19/12/2026): document owners upload, change who can see, and delete documents on the web page, with no AWS account. Lambda checks the group in the token, writes the label file before issuing a presigned upload URL (10 MB maximum, valid for 5 minutes, the file goes straight to S3), cleans file names and logs every action; a new `doc_admin` access level covers this group's own documents.
+For real use, the extension adds sign-in with Amazon Cognito, document access by role (employee, manager, document manager), a daily question limit, Amazon Bedrock Guardrails, AWS WAF, automatic sync when documents change, and a web page where document owners upload, relabel and delete documents without an AWS account. Everything is serverless, so the cost follows usage and is close to zero when idle. Each service's responsibility is listed in "AWS Service Responsibilities" below.
 
 ## End-to-End Workflow
 
@@ -71,6 +53,28 @@ Document updates: (A) uploading or deleting a document (with its `.metadata.json
 Monitoring: Lambda and API Gateway metrics and the Lambda JSON logs go to CloudWatch. Handled Bedrock failures return 502 and are caught by the API 5xx alarm; unhandled failures (missing configuration, timeouts) are caught by the Lambda errors alarm. Alarms notify the SNS topic, which emails the administrator.
 
 The base version (Workshop sections 5.4–5.8) has no WAF, Cognito, DynamoDB, Guardrails or `access_level` filter: the browser calls the HTTP API directly, and an administrator starts the Sync by hand instead of steps A–B.
+
+## AWS Service Responsibilities
+
+- **Amazon S3 (documents bucket)**: stores the source documents; private, Versioning enabled, encrypted with SSE-S3.
+- **Amazon Bedrock Knowledge Bases**: managed RAG pipeline that chunks documents (default chunking, about 300 tokens), creates embeddings, retrieves relevant chunks and generates answers with citations through the `RetrieveAndGenerate` API.
+- **Amazon S3 Vectors**: vector store for the chunk embeddings. Chosen over Amazon OpenSearch Serverless (billed by the OCUs provisioned each hour) because it needs no capacity provisioned up front; it is charged only for storage and queries.
+- **Amazon Bedrock models**: Cohere Embed Multilingual v3 (1024-dimension embeddings with Vietnamese support) and Amazon Nova Lite (small, inexpensive generation model available in-Region in Sydney).
+- **AWS Lambda (`rag-query-handler`, Python 3.13, arm64, 512 MB, 25 s timeout)**: validates the question (non-empty, at most 500 characters), calls `RetrieveAndGenerate` with a Vietnamese prompt that restricts the model to the retrieved passages, limits answers to 400 tokens at temperature 0.2, merges citations into a source list, maps errors to clear HTTP codes (400, 429, 502, 504) and writes one JSON log line per request.
+- **Amazon API Gateway (HTTP API `rag-api`, route `POST /ask`)**: exposes the Lambda function with CORS restricted to the CloudFront domain and throttling of 5 requests per second (burst 10).
+- **Amazon CloudFront + Amazon S3 (frontend bucket)**: serves the static chat interface (HTML, CSS, JavaScript) over HTTPS; the bucket stays private through Origin Access Control (OAC).
+- **Amazon CloudWatch + Amazon SNS**: log retention of 14 days, Logs Insights queries, a dashboard, and three alarms (Lambda errors, Lambda duration, API 5xx) that email the administrator through SNS. AWS Budgets adds a cost alert.
+- **AWS IAM**: least-privilege roles. The Lambda role may only retrieve from this one Knowledge Base and invoke only Nova Lite (`bedrock:RetrieveAndGenerate` requires `Resource: "*"`); the Knowledge Base service role is created by Bedrock and scoped to the documents bucket and the vector store. No access keys exist in the code.
+- **Security and operations extension (deployed, Workshop section 5.9)**:
+  - **Amazon Cognito** (user pool `rag-users`, groups `nhan-vien`, `quan-ly` and `quan-ly-tai-lieu`): sign-in through managed login with the Authorization Code + PKCE flow; only administrators create accounts.
+  - **JWT authorizer** on `POST /ask` and `POST /feedback`: requests without a valid token get 401 at API Gateway, and Lambda does not run.
+  - **Document access control**: every document has a `.metadata.json` file with `access_level`, `effective_date` and `owner`; Lambda filters retrieval by the caller's Cognito group (employees see `all`, managers also see `manager`); unlabeled documents are excluded.
+  - **Amazon DynamoDB**: the `rag-usage` table limits each user to 50 questions per day with one conditional update; the `rag-feedback` table stores 👍/👎 feedback (no names or emails); both expire old items through TTL.
+  - **Amazon Bedrock Guardrails** (`rag-guardrail`, a published version): blocks prompt attacks in questions and masks ID card and phone numbers with regular expressions; the grounding check is available but off by default (see the limitation). The prompt treats documents as reference data and never follows instructions planted in them.
+  - **AWS WAF** (`rag-web-acl`, attached to CloudFront): at most 200 requests per 5 minutes per IP, plus the AWS-maintained list of IPs with a bad reputation. The API is served through CloudFront on the same domain as the interface; CloudFront adds a secret header and Lambda rejects requests that call the API directly.
+  - **Lambda `rag-kb-sync`**: S3 events for added or deleted documents start a Sync automatically, merging events that arrive close together.
+  - **Advanced parsing with Amazon Nova Lite** for PDF files: scanned PDFs without a text layer become readable.
+  - **Document manager role** (group `quan-ly-tai-lieu`, added on 19/12/2026): document owners upload, change who can see, and delete documents on the web page, with no AWS account. Lambda checks the group in the token, writes the label file before issuing a presigned upload URL (10 MB maximum, valid for 5 minutes, the file goes straight to S3), cleans file names and logs every action; a new `doc_admin` access level covers this group's own documents.
 
 ## Additional (Optional)
 

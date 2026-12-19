@@ -23,27 +23,9 @@ Dự án dùng dữ liệu mô phỏng: bộ sổ tay nhân viên của công ty
 
 ## Proposed Solution
 
-Ứng dụng RAG (Retrieval-Augmented Generation) serverless trên AWS:
+Trợ lý chat RAG (Retrieval-Augmented Generation) serverless trên AWS. Nhân viên đặt câu hỏi bằng tiếng Việt trên trang web; hệ thống tìm các đoạn liên quan nhất trong tài liệu công ty bằng Amazon Bedrock Knowledge Bases (vector lưu trên Amazon S3 Vectors) rồi để Amazon Nova Lite viết câu trả lời chỉ dựa trên các đoạn đó, luôn kèm nguồn và ngày hiệu lực. Câu hỏi ngoài tài liệu nhận câu "không tìm thấy" cố định thay vì câu trả lời bịa.
 
-- **Amazon S3 (bucket tài liệu)**: lưu tài liệu gốc; private, bật Versioning, mã hóa SSE-S3.
-- **Amazon Bedrock Knowledge Bases**: RAG được AWS quản lý: cắt đoạn (chunking mặc định, khoảng 300 token), tạo embedding, truy xuất và sinh câu trả lời kèm trích dẫn qua API `RetrieveAndGenerate`.
-- **Amazon S3 Vectors**: nơi lưu vector. Chọn thay Amazon OpenSearch Serverless (tính phí theo số OCU được cấp mỗi giờ) vì S3 Vectors không cần cấp năng lực trước, chỉ tính theo dung lượng và số truy vấn.
-- **Model trên Amazon Bedrock**: Cohere Embed Multilingual v3 (vector 1024 chiều, hỗ trợ tiếng Việt) và Amazon Nova Lite (model sinh cỡ nhỏ, rẻ, chạy ngay tại Sydney).
-- **AWS Lambda (`rag-query-handler`, Python 3.13, arm64, 512 MB, timeout 25 giây)**: kiểm tra câu hỏi (không rỗng, tối đa 500 ký tự), gọi `RetrieveAndGenerate` với prompt tiếng Việt chỉ cho phép dùng các đoạn tài liệu tìm được, giới hạn câu trả lời 400 token với temperature 0,2, gộp trích dẫn thành danh sách nguồn, trả mã lỗi rõ ràng (400, 429, 502, 504) và ghi một dòng log JSON cho mỗi request.
-- **Amazon API Gateway (HTTP API `rag-api`, route `POST /ask`)**: đưa Lambda ra ngoài, CORS chỉ cho domain CloudFront, throttling 5 request/giây (burst 10).
-- **Amazon CloudFront + Amazon S3 (bucket giao diện)**: phân phối giao diện chat tĩnh (HTML, CSS, JavaScript) qua HTTPS; bucket vẫn private nhờ Origin Access Control (OAC).
-- **Amazon CloudWatch + Amazon SNS**: log lưu 14 ngày, câu truy vấn Logs Insights, dashboard và 3 alarm (lỗi Lambda, thời gian chạy Lambda, lỗi 5xx của API) gửi email qua SNS. AWS Budgets cảnh báo chi phí.
-- **AWS IAM**: role quyền tối thiểu. Role của Lambda chỉ được truy xuất đúng một Knowledge Base và chỉ gọi Nova Lite (`bedrock:RetrieveAndGenerate` bắt buộc dùng `Resource: "*"`); service role của Knowledge Base do Bedrock tạo, giới hạn trong bucket tài liệu và vector store. Không có access key trong code.
-- **Phần mở rộng bảo mật và vận hành (đã triển khai, mục 5.9 của Workshop)**:
-  - **Amazon Cognito** (user pool `rag-users`, nhóm `nhan-vien`, `quan-ly` và `quan-ly-tai-lieu`): đăng nhập bằng managed login theo luồng Authorization Code + PKCE; chỉ quản trị viên tạo tài khoản.
-  - **JWT authorizer** trên `POST /ask` và `POST /feedback`: request không có token hợp lệ bị trả 401 ngay tại API Gateway, Lambda không chạy.
-  - **Phân quyền tài liệu**: mỗi tài liệu có file `.metadata.json` với `access_level`, `effective_date`, `owner`; Lambda lọc kết quả truy xuất theo nhóm Cognito của người hỏi (nhân viên chỉ thấy `all`, quản lý thấy thêm `manager`); tài liệu thiếu nhãn bị loại.
-  - **Amazon DynamoDB**: bảng `rag-usage` giới hạn 50 câu hỏi mỗi người mỗi ngày bằng một lệnh cập nhật có điều kiện; bảng `rag-feedback` lưu phản hồi 👍/👎 (không lưu tên hay email); cả hai tự xóa bản ghi cũ bằng TTL.
-  - **Amazon Bedrock Guardrails** (`rag-guardrail`, dùng phiên bản đã publish): chặn tấn công prompt trong câu hỏi, che số CCCD và số điện thoại bằng regex; kiểm tra bám nguồn có sẵn nhưng tắt mặc định (xem giới hạn). Prompt coi tài liệu chỉ là dữ liệu tham khảo, không làm theo lệnh cài trong tài liệu.
-  - **AWS WAF** (`rag-web-acl`, gắn vào CloudFront): tối đa 200 request mỗi 5 phút cho mỗi IP và danh sách IP có tiếng xấu do AWS cập nhật. API đi qua CloudFront cùng domain với giao diện; CloudFront gắn header bí mật, Lambda từ chối request gọi thẳng API.
-  - **Lambda `rag-kb-sync`**: sự kiện S3 khi thêm hoặc xóa tài liệu tự chạy Sync, gộp các sự kiện gần nhau.
-  - **Parser nâng cao bằng Amazon Nova Lite** cho file PDF: đọc được PDF scan không có lớp chữ.
-  - **Vai trò Quản lý tài liệu** (nhóm `quan-ly-tai-lieu`, thêm ngày 19/12/2026): người giữ tài liệu upload, đổi người được xem và xoá tài liệu ngay trên trang web, không cần tài khoản AWS. Lambda kiểm tra quyền theo nhóm trong token, ghi file nhãn trước rồi mới cấp URL upload ký trước (tối đa 10 MB, hạn 5 phút, file đi thẳng lên S3), làm sạch tên file, ghi log từng thao tác; có thêm mức xem `doc_admin` cho tài liệu riêng của nhóm này.
+Để dùng thật, phần mở rộng thêm đăng nhập bằng Amazon Cognito, phân quyền tài liệu theo vai trò (nhân viên, quản lý, quản lý tài liệu), giới hạn câu hỏi mỗi ngày, Amazon Bedrock Guardrails, AWS WAF, tự đồng bộ khi tài liệu thay đổi và trang web để người giữ tài liệu tự upload, đổi nhãn, xoá tài liệu mà không cần tài khoản AWS. Toàn bộ là serverless nên chi phí theo mức sử dụng và gần như bằng 0 khi không ai dùng. Nhiệm vụ của từng dịch vụ nằm ở mục "AWS Service Responsibilities" bên dưới.
 
 ## End-to-End Workflow
 
@@ -71,6 +53,28 @@ Cập nhật tài liệu: (A) tải lên hoặc xóa tài liệu (kèm file `.me
 Giám sát: metric của Lambda, API Gateway và log JSON của Lambda được gửi lên CloudWatch. Lỗi Bedrock đã được xử lý trả 502 và được alarm 5xx của API phát hiện; lỗi không xử lý được (thiếu cấu hình, timeout) được alarm lỗi Lambda phát hiện. Alarm gửi tới SNS topic, SNS gửi email cho quản trị viên.
 
 Bản cơ bản (mục 5.4–5.8 của Workshop) không có WAF, Cognito, DynamoDB, Guardrails và bộ lọc `access_level`: trình duyệt gọi thẳng HTTP API, quản trị viên tự bấm Sync thay cho bước A–B.
+
+## AWS Service Responsibilities
+
+- **Amazon S3 (bucket tài liệu)**: lưu tài liệu gốc; private, bật Versioning, mã hóa SSE-S3.
+- **Amazon Bedrock Knowledge Bases**: RAG được AWS quản lý: cắt đoạn (chunking mặc định, khoảng 300 token), tạo embedding, truy xuất và sinh câu trả lời kèm trích dẫn qua API `RetrieveAndGenerate`.
+- **Amazon S3 Vectors**: nơi lưu vector. Chọn thay Amazon OpenSearch Serverless (tính phí theo số OCU được cấp mỗi giờ) vì S3 Vectors không cần cấp năng lực trước, chỉ tính theo dung lượng và số truy vấn.
+- **Model trên Amazon Bedrock**: Cohere Embed Multilingual v3 (vector 1024 chiều, hỗ trợ tiếng Việt) và Amazon Nova Lite (model sinh cỡ nhỏ, rẻ, chạy ngay tại Sydney).
+- **AWS Lambda (`rag-query-handler`, Python 3.13, arm64, 512 MB, timeout 25 giây)**: kiểm tra câu hỏi (không rỗng, tối đa 500 ký tự), gọi `RetrieveAndGenerate` với prompt tiếng Việt chỉ cho phép dùng các đoạn tài liệu tìm được, giới hạn câu trả lời 400 token với temperature 0,2, gộp trích dẫn thành danh sách nguồn, trả mã lỗi rõ ràng (400, 429, 502, 504) và ghi một dòng log JSON cho mỗi request.
+- **Amazon API Gateway (HTTP API `rag-api`, route `POST /ask`)**: đưa Lambda ra ngoài, CORS chỉ cho domain CloudFront, throttling 5 request/giây (burst 10).
+- **Amazon CloudFront + Amazon S3 (bucket giao diện)**: phân phối giao diện chat tĩnh (HTML, CSS, JavaScript) qua HTTPS; bucket vẫn private nhờ Origin Access Control (OAC).
+- **Amazon CloudWatch + Amazon SNS**: log lưu 14 ngày, câu truy vấn Logs Insights, dashboard và 3 alarm (lỗi Lambda, thời gian chạy Lambda, lỗi 5xx của API) gửi email qua SNS. AWS Budgets cảnh báo chi phí.
+- **AWS IAM**: role quyền tối thiểu. Role của Lambda chỉ được truy xuất đúng một Knowledge Base và chỉ gọi Nova Lite (`bedrock:RetrieveAndGenerate` bắt buộc dùng `Resource: "*"`); service role của Knowledge Base do Bedrock tạo, giới hạn trong bucket tài liệu và vector store. Không có access key trong code.
+- **Phần mở rộng bảo mật và vận hành (đã triển khai, mục 5.9 của Workshop)**:
+  - **Amazon Cognito** (user pool `rag-users`, nhóm `nhan-vien`, `quan-ly` và `quan-ly-tai-lieu`): đăng nhập bằng managed login theo luồng Authorization Code + PKCE; chỉ quản trị viên tạo tài khoản.
+  - **JWT authorizer** trên `POST /ask` và `POST /feedback`: request không có token hợp lệ bị trả 401 ngay tại API Gateway, Lambda không chạy.
+  - **Phân quyền tài liệu**: mỗi tài liệu có file `.metadata.json` với `access_level`, `effective_date`, `owner`; Lambda lọc kết quả truy xuất theo nhóm Cognito của người hỏi (nhân viên chỉ thấy `all`, quản lý thấy thêm `manager`); tài liệu thiếu nhãn bị loại.
+  - **Amazon DynamoDB**: bảng `rag-usage` giới hạn 50 câu hỏi mỗi người mỗi ngày bằng một lệnh cập nhật có điều kiện; bảng `rag-feedback` lưu phản hồi 👍/👎 (không lưu tên hay email); cả hai tự xóa bản ghi cũ bằng TTL.
+  - **Amazon Bedrock Guardrails** (`rag-guardrail`, dùng phiên bản đã publish): chặn tấn công prompt trong câu hỏi, che số CCCD và số điện thoại bằng regex; kiểm tra bám nguồn có sẵn nhưng tắt mặc định (xem giới hạn). Prompt coi tài liệu chỉ là dữ liệu tham khảo, không làm theo lệnh cài trong tài liệu.
+  - **AWS WAF** (`rag-web-acl`, gắn vào CloudFront): tối đa 200 request mỗi 5 phút cho mỗi IP và danh sách IP có tiếng xấu do AWS cập nhật. API đi qua CloudFront cùng domain với giao diện; CloudFront gắn header bí mật, Lambda từ chối request gọi thẳng API.
+  - **Lambda `rag-kb-sync`**: sự kiện S3 khi thêm hoặc xóa tài liệu tự chạy Sync, gộp các sự kiện gần nhau.
+  - **Parser nâng cao bằng Amazon Nova Lite** cho file PDF: đọc được PDF scan không có lớp chữ.
+  - **Vai trò Quản lý tài liệu** (nhóm `quan-ly-tai-lieu`, thêm ngày 19/12/2026): người giữ tài liệu upload, đổi người được xem và xoá tài liệu ngay trên trang web, không cần tài khoản AWS. Lambda kiểm tra quyền theo nhóm trong token, ghi file nhãn trước rồi mới cấp URL upload ký trước (tối đa 10 MB, hạn 5 phút, file đi thẳng lên S3), làm sạch tên file, ghi log từng thao tác; có thêm mức xem `doc_admin` cho tài liệu riêng của nhóm này.
 
 ## Additional (Optional)
 

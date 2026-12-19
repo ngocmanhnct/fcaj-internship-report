@@ -5,7 +5,7 @@ Nộp tại https://fcajsubmission.vercel.app/ . Bạn làm một mình nên là
 
 | File | Dùng để | Trước khi nộp |
 | --- | --- | --- |
-| `summary.md` | File summary .md, bản tiếng Anh, đủ 5 mục: Problem Statement, Proposed Solution, End-to-End Workflow, Additional (Optional), Cost | Thay các chỗ `[TO FILL: ...]` bằng kết quả thật; không chèn ảnh; dưới 2 MB |
+| `summary.md` | File summary .md, bản tiếng Anh, đủ 6 mục theo thông báo nộp bài: Problem Statement, Proposed Solution, End-to-End Workflow, AWS Service Responsibilities, Additional (Optional), Cost | Thay các chỗ `[TO FILL: ...]` bằng kết quả thật; không chèn ảnh; dưới 2 MB |
 | `summary.vi.md` | Bản tiếng Việt cùng nội dung, dùng nếu ban tổ chức yêu cầu tiếng Việt | Thay các chỗ `[CẦN ĐIỀN: ...]` |
 | `architecture.xml` | File AWS Architecture .xml | Bản sao sơ đồ kiến trúc đầy đủ (gồm phần mở rộng) `static/images/5-Workshop/5.9-Security/architecture-extended.drawio`, dạng XML không nén; số 1–10, A–C và D–E trên sơ đồ khớp mục End-to-End Workflow của hai file summary. Nếu sửa sơ đồ, export lại: draw.io → File → Export as → XML → bỏ chọn Compressed |
 
