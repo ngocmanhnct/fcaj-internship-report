@@ -350,5 +350,119 @@ class ExtensionTests(unittest.TestCase):
         self.assertIn("Số điện thoại: {SO_DIEN_THOAI}", excerpt)
 
 
+DOC_ADMIN = {"sub": "user-doc-admin", "cognito:groups": "[nhan-vien quan-ly-tai-lieu]"}
+
+
+@mock.patch.object(fn, "DOCS_BUCKET", "rag-docs-demo")
+class DocAdminTests(unittest.TestCase):
+    """Vai trò Quản lý tài liệu (mục 5.9, phần 10): S3 được thay bằng Stubber, không cần AWS thật."""
+
+    def setUp(self):
+        self.s3 = Stubber(fn._s3)
+        self.bedrock = Stubber(fn._bedrock)
+        self.s3.activate()
+        self.bedrock.activate()
+
+    def tearDown(self):
+        self.s3.deactivate()
+        self.bedrock.deactivate()
+
+    def call(self, route, body="", claims=DOC_ADMIN):
+        result = fn.lambda_handler(http_event(body, route=route, claims=claims), FakeContext())
+        return result["statusCode"], json.loads(result["body"])
+
+    def test_nhan_vien_goi_route_quan_ly_tai_lieu_bi_403(self):
+        status, body = self.call("POST /docs/delete", json.dumps({"key": "chinh-sach-nghi-phep.md"}), claims=EMPLOYEE)
+        self.assertEqual(status, 403)
+        self.assertIn("Quản lý tài liệu", body["error"])
+        self.s3.assert_no_pending_responses()  # bị chặn trước khi chạm vào bucket
+
+    def test_quan_ly_khong_tu_dong_co_quyen_quan_ly_tai_lieu(self):
+        status, _ = self.call("GET /docs", claims=MANAGER)
+        self.assertEqual(status, 403)
+
+    def test_ten_file_duoc_lam_sach(self):
+        self.assertEqual(fn._safe_file_name("Quy định Đào tạo 2027.PDF"), "quy-dinh-dao-tao-2027.pdf")
+        self.assertEqual(fn._safe_file_name("C:\\tmp\\Báo cáo quý.docx"), "bao-cao-quy.docx")
+        self.assertIsNone(fn._safe_file_name("cai-dat.exe"))
+        self.assertIsNone(fn._safe_file_name("khong-co-duoi"))
+
+    def test_upload_ghi_nhan_truoc_roi_cap_url_co_gioi_han_dung_luong(self):
+        self.s3.add_client_error("head_object", "404", http_status_code=404,
+                                 expected_params={"Bucket": "rag-docs-demo", "Key": "quy-dinh-dao-tao.md"})
+        self.s3.add_response("put_object", {}, {
+            "Bucket": "rag-docs-demo", "Key": "quy-dinh-dao-tao.md.metadata.json",
+            "Body": ANY, "ContentType": "application/json",
+        })
+        status, body = self.call("POST /docs/upload-url", json.dumps({
+            "fileName": "Quy định đào tạo.md", "size": 2048, "accessLevel": "all", "effectiveDate": "2027-01-01",
+        }))
+        self.assertEqual(status, 200)
+        self.assertEqual(body["key"], "quy-dinh-dao-tao.md")
+        self.assertIn("policy", body["fields"])  # presigned POST mang điều kiện content-length-range
+        policy = json.loads(base64.b64decode(body["fields"]["policy"]))
+        self.assertIn(["content-length-range", 1, fn.MAX_UPLOAD_BYTES], policy["conditions"])
+        self.s3.assert_no_pending_responses()
+
+    def test_upload_trung_ten_tra_409_neu_khong_chon_thay_the(self):
+        self.s3.add_response("head_object", {}, {"Bucket": "rag-docs-demo", "Key": "chinh-sach-nghi-phep.md"})
+        status, body = self.call("POST /docs/upload-url", json.dumps({
+            "fileName": "chinh-sach-nghi-phep.md", "size": 100, "accessLevel": "all",
+        }))
+        self.assertEqual(status, 409)
+        self.assertEqual(body["key"], "chinh-sach-nghi-phep.md")
+
+    def test_upload_sai_muc_xem_hoac_qua_lon_tra_400(self):
+        for payload in ({"fileName": "a.md", "size": 10, "accessLevel": "public"},
+                        {"fileName": "a.md", "size": 20 * 1024 * 1024, "accessLevel": "all"},
+                        {"fileName": "a.md", "size": 10, "accessLevel": "all", "effectiveDate": "01/01/2027"}):
+            status, _ = self.call("POST /docs/upload-url", json.dumps(payload))
+            self.assertEqual(status, 400)
+        self.s3.assert_no_pending_responses()
+
+    def test_doi_nhan_ghi_lai_file_metadata(self):
+        self.s3.add_response("head_object", {}, {"Bucket": "rag-docs-demo", "Key": "quy-che-luong-thuong.md"})
+        self.s3.add_response("put_object", {}, {
+            "Bucket": "rag-docs-demo", "Key": "quy-che-luong-thuong.md.metadata.json",
+            "Body": ANY, "ContentType": "application/json",
+        })
+        status, _ = self.call("POST /docs/label", json.dumps({"key": "quy-che-luong-thuong.md", "accessLevel": "manager"}))
+        self.assertEqual(status, 200)
+        self.s3.assert_no_pending_responses()
+
+    def test_xoa_tai_lieu_xoa_ca_file_metadata_va_chan_duong_dan_la(self):
+        status, _ = self.call("POST /docs/delete", json.dumps({"key": "../bi-mat.md"}))
+        self.assertEqual(status, 400)
+        self.s3.add_response("head_object", {}, {"Bucket": "rag-docs-demo", "Key": "quy-dinh-cu.md"})
+        self.s3.add_response("delete_objects", {}, {
+            "Bucket": "rag-docs-demo",
+            "Delete": {"Objects": [{"Key": "quy-dinh-cu.md"}, {"Key": "quy-dinh-cu.md.metadata.json"}], "Quiet": True},
+        })
+        status, _ = self.call("POST /docs/delete", json.dumps({"key": "quy-dinh-cu.md"}))
+        self.assertEqual(status, 200)
+        self.s3.assert_no_pending_responses()
+
+    @mock.patch.object(fn, "ENABLE_ACCESS_FILTER", True)
+    def test_quan_ly_tai_lieu_xem_them_muc_doc_admin_khi_hoi(self):
+        expected = {
+            "input": {"text": "Quy trình gắn nhãn tài liệu?"},
+            "retrieveAndGenerateConfiguration": {
+                "type": "KNOWLEDGE_BASE",
+                "knowledgeBaseConfiguration": {
+                    "knowledgeBaseId": "TESTKB1234", "modelArn": os.environ["MODEL_ARN"],
+                    "retrievalConfiguration": {"vectorSearchConfiguration": {
+                        "numberOfResults": 5,
+                        "filter": {"in": {"key": "access_level", "value": ["all", "doc_admin"]}},
+                    }},
+                    "generationConfiguration": ANY,
+                },
+            },
+        }
+        self.bedrock.add_response("retrieve_and_generate", SAMPLE_RESPONSE, expected)
+        status, _ = self.call("POST /ask", json.dumps({"question": "Quy trình gắn nhãn tài liệu?"}))
+        self.assertEqual(status, 200)
+        self.bedrock.assert_no_pending_responses()
+
+
 if __name__ == "__main__":
     unittest.main()

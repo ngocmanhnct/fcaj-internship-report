@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListDocuments",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::<DOCS_BUCKET>"
+    },
+    {
+      "Sid": "ManageDocuments",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::<DOCS_BUCKET>/*"
+    },
+    {
+      "Sid": "ReadSyncStatus",
+      "Effect": "Allow",
+      "Action": "bedrock:ListIngestionJobs",
+      "Resource": "arn:aws:bedrock:ap-southeast-2:<ACCOUNT_ID>:knowledge-base/<KB_ID>"
+    }
+  ]
+}

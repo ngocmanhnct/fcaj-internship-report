@@ -1,7 +1,8 @@
 /*
  * Giao diện chat – Trợ lý hỏi đáp tài liệu nội bộ (FCAJ Workshop)
  * Gửi câu hỏi tới HTTP API (POST /ask), hiển thị câu trả lời và danh sách nguồn.
- * Phần mở rộng (mục 5.9): đăng nhập Amazon Cognito, phản hồi 👍/👎, ngày hiệu lực của nguồn.
+ * Phần mở rộng (mục 5.9): đăng nhập Amazon Cognito, phản hồi 👍/👎, ngày hiệu lực của nguồn,
+ * trang Quản lý tài liệu cho nhóm quan-ly-tai-lieu.
  */
 
 // 1. Địa chỉ API: thay bằng Invoke URL của HTTP API (Phần 2) và thêm "/ask" ở cuối.
@@ -16,6 +17,11 @@ const COGNITO_CLIENT_ID = ""; // App client ID của user pool
 
 const AUTH_ENABLED = Boolean(COGNITO_DOMAIN && COGNITO_CLIENT_ID);
 const FEEDBACK_URL = API_URL.replace(/\/ask$/, "/feedback"); // Route POST /feedback chỉ có ở bản mở rộng
+const DOCS_URL = API_URL.replace(/\/ask$/, "/docs");         // Các route /docs của vai trò Quản lý tài liệu
+const MANAGER_GROUP = "quan-ly";
+const DOC_ADMIN_GROUP = "quan-ly-tai-lieu";
+const LEVEL_LABELS = { all: "Mọi nhân viên", manager: "Chỉ quản lý", doc_admin: "Chỉ quản lý tài liệu" };
+const SYNC_POLL_MS = 10000;
 const REDIRECT_URI = window.location.origin + "/";
 const TOKEN_KEY = "rag.tokens";
 const PKCE_KEY = "rag.pkce";
@@ -37,6 +43,18 @@ const els = {
   userInfo: document.getElementById("user-info"),
   loginCard: document.getElementById("login-card"),
   loginMessage: document.getElementById("login-message"),
+  docsToggle: document.getElementById("docs-toggle"),
+  docsPanel: document.getElementById("docs-panel"),
+  docsBody: document.getElementById("docs-body"),
+  docsMessage: document.getElementById("docs-message"),
+  syncStatus: document.getElementById("sync-status"),
+  uploadForm: document.getElementById("upload-form"),
+  uploadFile: document.getElementById("upload-file"),
+  uploadLevel: document.getElementById("upload-level"),
+  uploadDate: document.getElementById("upload-date"),
+  uploadOwner: document.getElementById("upload-owner"),
+  uploadReplace: document.getElementById("upload-replace"),
+  uploadSubmit: document.getElementById("upload-submit"),
 };
 
 let busy = false;
@@ -67,6 +85,10 @@ document.querySelectorAll("[data-question]").forEach((button) => {
 
 document.getElementById("login").addEventListener("click", login);
 document.getElementById("logout").addEventListener("click", logout);
+els.docsToggle.addEventListener("click", openDocs);
+document.getElementById("docs-close").addEventListener("click", closeDocs);
+document.getElementById("docs-refresh").addEventListener("click", () => loadDocs());
+els.uploadForm.addEventListener("submit", uploadDocument);
 initAuth();
 
 // 3. Gửi câu hỏi.
@@ -129,19 +151,23 @@ async function ask(question) {
   throw makeError(message, retryable);
 }
 
-async function postJson(url, payload) {
+function postJson(url, payload) {
+  return requestJson("POST", url, payload);
+}
+
+async function requestJson(method, url, payload) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  const headers = { "Content-Type": "application/json" };
+  const headers = payload === undefined ? {} : { "Content-Type": "application/json" };
   const tokens = currentTokens();
   if (AUTH_ENABLED && tokens) headers.Authorization = `Bearer ${tokens.access}`;
 
   let response;
   try {
     response = await fetch(url, {
-      method: "POST",
+      method,
       headers,
-      body: JSON.stringify(payload),
+      body: payload === undefined ? undefined : JSON.stringify(payload),
       signal: controller.signal,
     });
   } catch (error) {
@@ -260,6 +286,8 @@ function currentTokens() {
 }
 
 function showLogin(message) {
+  els.docsPanel.hidden = true;
+  els.docsToggle.hidden = true;
   els.loginCard.hidden = false;
   els.loginMessage.textContent = message || "";
   els.loginMessage.hidden = !message;
@@ -272,8 +300,11 @@ function showUser() {
   // Chỉ để hiển thị: vai trò thật do API Gateway và Lambda kiểm tra từ token, không dựa vào đoạn này.
   const claims = decodeJwt(currentTokens().id);
   const groups = claims["cognito:groups"] || [];
-  const role = groups.includes("quan-ly") ? "Quản lý" : "Nhân viên";
-  els.userInfo.textContent = `${claims.email || "Đã đăng nhập"} · ${role}`;
+  const roles = [groups.includes(MANAGER_GROUP) ? "Quản lý" : "Nhân viên"];
+  const docAdmin = groups.includes(DOC_ADMIN_GROUP);
+  if (docAdmin) roles.push("Quản lý tài liệu");
+  els.userInfo.textContent = `${claims.email || "Đã đăng nhập"} · ${roles.join(" · ")}`;
+  els.docsToggle.hidden = !docAdmin;
   els.userBar.hidden = false;
   els.loginCard.hidden = true;
   els.conversation.hidden = false;
@@ -396,6 +427,230 @@ function renderError(message) {
   p.textContent = message;
   article.append(p);
   return article;
+}
+
+
+// 6b. [Quản lý tài liệu] Upload, đổi nhãn, xoá tài liệu. Lambda kiểm tra nhóm trong token ở mọi request.
+let syncTimer = null;
+
+function openDocs() {
+  els.docsPanel.hidden = false;
+  els.conversation.hidden = true;
+  els.form.hidden = true;
+  els.docsToggle.hidden = true;
+  loadDocs();
+}
+
+function closeDocs() {
+  els.docsPanel.hidden = true;
+  els.conversation.hidden = false;
+  els.form.hidden = false;
+  els.docsToggle.hidden = false;
+  clearTimeout(syncTimer);
+}
+
+async function loadDocs(quiet) {
+  let result;
+  try {
+    result = await requestJson("GET", DOCS_URL);
+  } catch (error) {
+    if (!quiet) showDocsMessage(error.message, true);
+    return;
+  }
+  const { response, data } = result;
+  if (!response.ok) {
+    if (!quiet) showDocsMessage(data.error || defaultMessage(response.status), true);
+    return;
+  }
+  renderSync(data.lastSync);
+  renderDocs(Array.isArray(data.documents) ? data.documents : []);
+  // Đang Sync thì tự làm mới trạng thái cho tới khi xong.
+  clearTimeout(syncTimer);
+  if (data.lastSync && ["STARTING", "IN_PROGRESS", "STOPPING"].includes(data.lastSync.status) && !els.docsPanel.hidden) {
+    syncTimer = setTimeout(() => loadDocs(true), SYNC_POLL_MS);
+  }
+}
+
+function renderSync(sync) {
+  if (!sync) {
+    els.syncStatus.textContent = "Chưa có thông tin đồng bộ.";
+    return;
+  }
+  const names = { COMPLETE: "Hoàn tất", FAILED: "Lỗi", STARTING: "Đang bắt đầu", IN_PROGRESS: "Đang đồng bộ", STOPPING: "Đang dừng", STOPPED: "Đã dừng" };
+  const parts = [`Đồng bộ Knowledge Base gần nhất: ${names[sync.status] || sync.status}`];
+  if (sync.startedAt) parts.push(`lúc ${formatDateTime(sync.startedAt)}`);
+  if (sync.status === "COMPLETE") parts.push(`(thêm ${sync.added}, cập nhật ${sync.modified}, xoá ${sync.deleted}${sync.failed ? `, lỗi ${sync.failed}` : ""})`);
+  els.syncStatus.textContent = parts.join(" ");
+}
+
+function renderDocs(documents) {
+  els.docsBody.replaceChildren();
+  if (documents.length === 0) {
+    const row = element("tr");
+    const cell = element("td");
+    cell.colSpan = 5;
+    cell.textContent = "Chưa có tài liệu nào.";
+    row.append(cell);
+    els.docsBody.append(row);
+    return;
+  }
+  for (const doc of documents) {
+    const row = element("tr");
+
+    const name = element("td", "file");
+    name.textContent = doc.key;
+    const size = element("span", "size");
+    size.textContent = `${formatSize(doc.size)}${doc.owner ? ` · ${doc.owner}` : ""}`;
+    name.append(size);
+
+    const levelCell = element("td");
+    const select = element("select");
+    select.setAttribute("aria-label", `Ai được xem ${doc.key}`);
+    if (!doc.accessLevel) {
+      const option = element("option");
+      option.value = "";
+      option.textContent = "Chưa gắn nhãn";
+      select.title = "Chưa gắn nhãn: bộ lọc quyền loại tài liệu này, không ai hỏi được";
+      select.append(option);
+    }
+    for (const [value, label] of Object.entries(LEVEL_LABELS)) {
+      const option = element("option");
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    }
+    select.value = doc.accessLevel || "";
+    select.addEventListener("change", () => changeLabel(doc, select));
+    levelCell.append(select);
+
+    const date = element("td", "nowrap");
+    date.textContent = doc.effectiveDate ? formatDate(doc.effectiveDate) : "—";
+    const updated = element("td", "nowrap");
+    updated.textContent = doc.lastModified ? formatDateTime(doc.lastModified) : "";
+
+    const actions = element("td");
+    const remove = element("button", "danger-button");
+    remove.type = "button";
+    remove.textContent = "Xoá";
+    remove.addEventListener("click", () => deleteDocument(doc, remove));
+    actions.append(remove);
+
+    row.append(name, levelCell, date, updated, actions);
+    els.docsBody.append(row);
+  }
+}
+
+async function uploadDocument(event) {
+  event.preventDefault();
+  const file = els.uploadFile.files[0];
+  if (!file) {
+    showDocsMessage("Hãy chọn một tài liệu.", true);
+    return;
+  }
+  els.uploadSubmit.disabled = true;
+  els.uploadSubmit.textContent = "Đang upload…";
+  try {
+    // Bước 1: Lambda kiểm tra quyền, tên file, dung lượng, ghi nhãn rồi cấp URL upload có hạn 5 phút.
+    const { response, data } = await postJson(`${DOCS_URL}/upload-url`, {
+      fileName: file.name,
+      size: file.size,
+      accessLevel: els.uploadLevel.value,
+      effectiveDate: els.uploadDate.value || "",
+      owner: els.uploadOwner.value.trim(),
+      replace: els.uploadReplace.checked,
+    });
+    if (!response.ok) {
+      showDocsMessage(data.error || defaultMessage(response.status), true);
+      return;
+    }
+    // Bước 2: trình duyệt gửi file thẳng lên S3, file không đi qua Lambda hay API Gateway.
+    const form = new FormData();
+    for (const [key, value] of Object.entries(data.fields)) form.append(key, value);
+    form.append("file", file);
+    const upload = await fetch(data.url, { method: "POST", body: form });
+    if (!upload.ok) {
+      showDocsMessage("S3 từ chối file (có thể quá 10 MB hoặc URL đã hết hạn). Vui lòng thử lại.", true);
+      return;
+    }
+    showDocsMessage(`Đã upload ${data.key}. Knowledge Base đang tự đồng bộ, khoảng 1 phút sau là hỏi được.`);
+    els.uploadForm.reset();
+    setTimeout(() => loadDocs(true), 3000);
+  } catch (error) {
+    showDocsMessage(error.message || "Upload chưa thành công, vui lòng thử lại.", true);
+  } finally {
+    els.uploadSubmit.disabled = false;
+    els.uploadSubmit.textContent = "Upload";
+  }
+}
+
+async function changeLabel(doc, select) {
+  if (!select.value) return;
+  select.disabled = true;
+  try {
+    const { response, data } = await postJson(`${DOCS_URL}/label`, {
+      key: doc.key,
+      accessLevel: select.value,
+      effectiveDate: doc.effectiveDate || "",
+      owner: doc.owner || "",
+    });
+    if (!response.ok) {
+      showDocsMessage(data.error || defaultMessage(response.status), true);
+      select.value = doc.accessLevel || "";
+      return;
+    }
+    doc.accessLevel = select.value;
+    showDocsMessage(`Đã đổi quyền xem của ${doc.key} thành "${LEVEL_LABELS[select.value]}". Knowledge Base đang tự đồng bộ.`);
+    setTimeout(() => loadDocs(true), 3000);
+  } catch (error) {
+    showDocsMessage(error.message, true);
+    select.value = doc.accessLevel || "";
+  } finally {
+    select.disabled = false;
+  }
+}
+
+// Xoá cần bấm hai lần (nút đổi thành "Bấm lần nữa để xoá" trong 4 giây), không dùng hộp thoại confirm().
+async function deleteDocument(doc, button) {
+  if (!button.classList.contains("confirm")) {
+    button.classList.add("confirm");
+    button.textContent = "Bấm lần nữa để xoá";
+    setTimeout(() => {
+      button.classList.remove("confirm");
+      button.textContent = "Xoá";
+    }, 4000);
+    return;
+  }
+  button.disabled = true;
+  try {
+    const { response, data } = await postJson(`${DOCS_URL}/delete`, { key: doc.key });
+    if (!response.ok) {
+      showDocsMessage(data.error || defaultMessage(response.status), true);
+      button.disabled = false;
+      return;
+    }
+    showDocsMessage(`Đã xoá ${doc.key}. Knowledge Base đang tự đồng bộ để bỏ tài liệu này khỏi câu trả lời.`);
+    loadDocs(true);
+  } catch (error) {
+    showDocsMessage(error.message, true);
+    button.disabled = false;
+  }
+}
+
+function showDocsMessage(text, isError) {
+  els.docsMessage.textContent = text;
+  els.docsMessage.className = isError ? "docs-message error" : "docs-message";
+  els.docsMessage.hidden = false;
+}
+
+function formatSize(bytes) {
+  if (!bytes) return "0 KB";
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function formatDateTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 // 7. Tiện ích nhỏ.

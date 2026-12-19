@@ -15,6 +15,7 @@
       <p class="lead">Hỏi về nghỉ phép, công tác phí, quy định IT… Câu trả lời chỉ dựa trên tài liệu của công ty và luôn kèm nguồn.</p>
       <div id="user-bar" class="user-bar" hidden>
         <span id="user-info"></span>
+        <button type="button" id="docs-toggle" class="link-button" hidden>Quản lý tài liệu</button>
         <button type="button" id="logout" class="link-button">Đăng xuất</button>
       </div>
     </header>
@@ -29,6 +30,59 @@
         <p class="login-text">Trợ lý chỉ trả lời từ những tài liệu mà tài khoản của bạn được phép xem.</p>
         <p id="login-message" class="login-message" role="status" hidden></p>
         <button type="button" id="login" class="send">Đăng nhập bằng tài khoản công ty</button>
+      </section>
+
+      <!-- Vai trò Quản lý tài liệu (mục 5.9, phần 10): chỉ hiện khi token có nhóm quan-ly-tai-lieu.
+           Lambda vẫn kiểm tra quyền ở mọi request, phần ẩn/hiện này chỉ để giao diện gọn. -->
+      <section id="docs-panel" class="docs-panel" hidden aria-label="Quản lý tài liệu">
+        <div class="docs-head">
+          <div>
+            <p class="docs-title">Quản lý tài liệu</p>
+            <p id="sync-status" class="docs-sync" role="status">Đang tải trạng thái đồng bộ…</p>
+          </div>
+          <div class="docs-actions">
+            <button type="button" id="docs-refresh" class="link-button">Làm mới</button>
+            <button type="button" id="docs-close" class="link-button">Quay lại hỏi đáp</button>
+          </div>
+        </div>
+
+        <form id="upload-form" class="upload-form" novalidate>
+          <label class="field field-file">
+            <span>Tài liệu (.md, .txt, .html, .csv, .pdf, .docx, .xlsx; tối đa 10 MB)</span>
+            <input type="file" id="upload-file" accept=".md,.txt,.html,.csv,.pdf,.docx,.xlsx" required>
+          </label>
+          <label class="field">
+            <span>Ai được xem</span>
+            <select id="upload-level">
+              <option value="all">Mọi nhân viên</option>
+              <option value="manager">Chỉ quản lý</option>
+              <option value="doc_admin">Chỉ quản lý tài liệu</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Ngày hiệu lực</span>
+            <input type="date" id="upload-date">
+          </label>
+          <label class="field">
+            <span>Đơn vị phụ trách</span>
+            <input type="text" id="upload-owner" maxlength="100" placeholder="Ví dụ: Phòng Nhân sự">
+          </label>
+          <label class="field field-check">
+            <input type="checkbox" id="upload-replace">
+            <span>Thay thế nếu đã có tài liệu cùng tên</span>
+          </label>
+          <button type="submit" id="upload-submit" class="send">Upload</button>
+        </form>
+        <p id="docs-message" class="docs-message" role="status" hidden></p>
+
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead>
+              <tr><th>Tài liệu</th><th>Ai được xem</th><th>Hiệu lực</th><th>Cập nhật</th><th></th></tr>
+            </thead>
+            <tbody id="docs-body"></tbody>
+          </table>
+        </div>
       </section>
 
       <section id="conversation" class="conversation" aria-live="polite" aria-label="Hội thoại">
