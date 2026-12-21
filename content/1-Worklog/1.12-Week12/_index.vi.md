@@ -7,7 +7,7 @@ pre: " <b> 1.12. </b> "
 ---
 
 {{% notice info %}}
-Tuần đang diễn ra (17/12–23/12/2026). Nội dung cập nhật đến 19/12; phần nộp bài và các buổi văn phòng tiếp theo sẽ ghi khi hoàn tất.
+Tuần đang diễn ra (17/12–23/12/2026). Nội dung cập nhật đến 21/12; kết quả duyệt và các buổi văn phòng tiếp theo sẽ ghi khi hoàn tất.
 {{% /notice %}}
 
 ### Tuần 12 (17/12–23/12/2026)
@@ -17,27 +17,31 @@ Tuần đang diễn ra (17/12–23/12/2026). Nội dung cập nhật đến 19/1
 - Hoàn thiện và nộp Workshop cùng FCAJ Submission trước hạn 20/12/2026.
 - Theo dõi xác nhận nộp và chuẩn bị các bước chốt kỳ thực tập.
 
-### Công việc đã làm (đến 19/12)
+### Công việc đã làm (đến 21/12)
 
 - Thêm vai trò Quản lý tài liệu: tải lên, đổi nhãn quyền và xoá tài liệu ngay trên web. Triển khai lên AWS, kiểm thử trên hệ thống thật (ca 36–42) và unit test đạt 35/35.
 - Vẽ thêm luồng D–E vào sơ đồ kiến trúc mở rộng; cập nhật mục 5.9, Proposal và bộ file nộp.
 - Quay lại video demo (4:46) có vai trò mới, đăng lên YouTube và gắn vào mục 5.1.
 - Tham gia [Event 3](../../4-eventparticipated/4.3-event3/) "The Software Factory" ngày 19/12 và viết trang Event.
 - Viết Tự đánh giá (mục 6) và Feedback (mục 7); bổ sung phần AWS Service Responsibilities cho summary.md.
-- Điền Phiếu nhận xét thực tập tốt nghiệp của trường để xin mộc.
+- Nộp link Workshop trên Portal và nộp summary.md cùng architecture.xml qua cổng FCAJ Submission ngày 19/12, trước hạn 20/12.
+- Ghi 5 buổi văn phòng vào worklog kèm giờ check-in, check-out theo Portal; viết lại tuần 10–12 theo kết quả thực tế.
+- Điền Phiếu nhận xét thực tập tốt nghiệp của trường (cán bộ hướng dẫn: anh Lữ Hoàn Thiện) để xin mộc.
+- Viết Báo cáo thực tập tốt nghiệp theo mẫu của Khoa Công nghệ Thông tin (20/12).
 
 ### Việc còn lại
 
-- Nộp link Workshop trên Portal và nộp summary.md cùng architecture.xml trước 20/12.
-- Lên văn phòng thêm 2 buổi, dự kiến tuần sau.
-- Theo dõi trạng thái duyệt; sửa và nộp lại nếu có góp ý.
+- Lên văn phòng thêm 2 buổi trong tuần này.
+- Theo dõi trạng thái duyệt Workshop và FCAJ Submission; sửa và nộp lại nếu có góp ý.
+- Xin mộc Phiếu nhận xét và nộp Báo cáo thực tập tốt nghiệp cho Khoa.
 - Sau khi được chấp nhận: dọn tài nguyên AWS theo mục 5.11 (xoá WAF trước), chụp Billing cho mục 5.11 và đổi mật khẩu các tài khoản mẫu.
 
-### Kết quả đến 19/12
+### Kết quả đến 21/12
 
 - Workshop hoàn thiện với 3 vai trò: Nhân viên, Quản lý và Quản lý tài liệu.
 - Đủ 3/3 Event và 3/3 blog; 5 buổi văn phòng có đủ check-in, check-out.
-- Báo cáo đủ 7 mục, bộ file nộp và video demo sẵn sàng.
+- Đã nộp Workshop và FCAJ Submission đúng hạn; báo cáo đủ 7 mục kèm video demo.
+- Báo cáo thực tập tốt nghiệp theo mẫu của Khoa đã hoàn thành.
 
 ### Tài liệu học tập
 
