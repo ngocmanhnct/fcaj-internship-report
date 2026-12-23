@@ -7,7 +7,7 @@ pre: " <b> 1. </b> "
 alwaysopen: true
 ---
 
-Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồm 12 giai đoạn liên tiếp, mỗi giai đoạn 7 ngày, bắt đầu từ 01/10 và kết thúc ngày 23/12. Nội dung cập nhật đến 21/12/2026; tuần 12 đang diễn ra.
+Kỳ thực tập FCAJ diễn ra từ 01/10/2026 đến 01/01/2027. Worklog gồm 12 giai đoạn liên tiếp, mỗi giai đoạn 7 ngày, bắt đầu từ 01/10 và kết thúc ngày 23/12. Nội dung cập nhật đến 23/12/2026, hết tuần 12.
 
 ### Các buổi lên văn phòng
 

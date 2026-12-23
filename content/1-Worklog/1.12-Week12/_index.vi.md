@@ -7,7 +7,7 @@ pre: " <b> 1.12. </b> "
 ---
 
 {{% notice info %}}
-Tuần đang diễn ra (17/12–23/12/2026). Nội dung cập nhật đến 21/12; kết quả duyệt và các buổi văn phòng tiếp theo sẽ ghi khi hoàn tất.
+Tuần đã kết thúc (17/12–23/12/2026). Đến 23/12 Workshop và FCAJ Submission chưa có kết quả duyệt; kết quả sẽ ghi khi có.
 {{% /notice %}}
 
 ### Tuần 12 (17/12–23/12/2026)
@@ -17,7 +17,7 @@ Tuần đang diễn ra (17/12–23/12/2026). Nội dung cập nhật đến 21/1
 - Hoàn thiện và nộp Workshop cùng FCAJ Submission trước hạn 20/12/2026.
 - Theo dõi xác nhận nộp và chuẩn bị các bước chốt kỳ thực tập.
 
-### Công việc đã làm (đến 21/12)
+### Công việc đã làm
 
 - Thêm vai trò Quản lý tài liệu: tải lên, đổi nhãn quyền và xoá tài liệu ngay trên web. Triển khai lên AWS, kiểm thử trên hệ thống thật (ca 36–42) và unit test đạt 35/35.
 - Vẽ thêm luồng D–E vào sơ đồ kiến trúc mở rộng; cập nhật mục 5.9, Proposal và bộ file nộp.
@@ -31,17 +31,18 @@ Tuần đang diễn ra (17/12–23/12/2026). Nội dung cập nhật đến 21/1
 
 ### Việc còn lại
 
-- Lên văn phòng thêm 2 buổi trong tuần này.
+- Lên văn phòng các buổi còn thiếu: trong tuần 12 không có thêm buổi nào, hiện đủ 5/10 buổi.
 - Theo dõi trạng thái duyệt Workshop và FCAJ Submission; sửa và nộp lại nếu có góp ý.
 - Xin mộc Phiếu nhận xét và nộp Báo cáo thực tập tốt nghiệp cho Khoa.
 - Sau khi được chấp nhận: dọn tài nguyên AWS theo mục 5.11 (xoá WAF trước), chụp Billing cho mục 5.11 và đổi mật khẩu các tài khoản mẫu.
 
-### Kết quả đến 21/12
+### Kết quả tuần 12
 
 - Workshop hoàn thiện với 3 vai trò: Nhân viên, Quản lý và Quản lý tài liệu.
 - Đủ 3/3 Event và 3/3 blog; 5 buổi văn phòng có đủ check-in, check-out.
 - Đã nộp Workshop và FCAJ Submission đúng hạn; báo cáo đủ 7 mục kèm video demo.
-- Báo cáo thực tập tốt nghiệp theo mẫu của Khoa đã hoàn thành.
+- Báo cáo thực tập tốt nghiệp theo mẫu của Khoa đã hoàn thành; Phiếu nhận xét chưa đóng mộc và báo cáo chưa nộp cho Khoa.
+- Workshop và FCAJ Submission đang chờ duyệt; tài nguyên AWS giữ nguyên đến khi có kết quả.
 
 ### Tài liệu học tập
 
