@@ -7,7 +7,7 @@ pre: " <b> 1.12. </b> "
 ---
 
 {{% notice info %}}
-Tuần đã kết thúc (17/12–23/12/2026). Đến 23/12 Workshop và FCAJ Submission chưa có kết quả duyệt; kết quả sẽ ghi khi có.
+Tuần đã kết thúc (17/12–23/12/2026).
 {{% /notice %}}
 
 ### Tuần 12 (17/12–23/12/2026)
@@ -41,8 +41,7 @@ Tuần đã kết thúc (17/12–23/12/2026). Đến 23/12 Workshop và FCAJ Sub
 - Workshop hoàn thiện với 3 vai trò: Nhân viên, Quản lý và Quản lý tài liệu.
 - Đủ 3/3 Event và 3/3 blog; 5 buổi văn phòng có đủ check-in, check-out.
 - Đã nộp Workshop và FCAJ Submission đúng hạn; báo cáo đủ 7 mục kèm video demo.
-- Báo cáo thực tập tốt nghiệp theo mẫu của Khoa đã hoàn thành; Phiếu nhận xét chưa đóng mộc và báo cáo chưa nộp cho Khoa.
-- Workshop và FCAJ Submission đang chờ duyệt; tài nguyên AWS giữ nguyên đến khi có kết quả.
+- Báo cáo thực tập tốt nghiệp theo mẫu của Khoa đã hoàn thành.
 
 ### Tài liệu học tập
 

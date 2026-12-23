@@ -7,7 +7,7 @@ pre: " <b> 1.12. </b> "
 ---
 
 {{% notice info %}}
-Week finished (17/12–23/12/2026). As of 23/12 the Workshop and FCAJ Submission have no review result yet; it will be recorded when available.
+Week finished (17/12–23/12/2026).
 {{% /notice %}}
 
 ### Week 12 (17/12–23/12/2026)
@@ -41,8 +41,7 @@ Week finished (17/12–23/12/2026). As of 23/12 the Workshop and FCAJ Submission
 - The Workshop is complete with 3 roles: Employee, Manager and Document manager.
 - 3 of 3 Events and 3 of 3 blogs; 5 office sessions with check-in and check-out.
 - The Workshop and FCAJ Submission were submitted on time; all 7 report sections and the demo video are published.
-- The internship report in the Faculty's format is complete; the evaluation form is not stamped yet and the report has not been submitted to the Faculty.
-- The Workshop and FCAJ Submission are awaiting review; AWS resources stay in place until the result arrives.
+- The internship report in the Faculty's format is complete.
 
 ### Learning resources
 
